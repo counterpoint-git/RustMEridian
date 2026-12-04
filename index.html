@@ -1,0 +1,1017 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Rust MEridian - Coastal City Driving</title>
+<style>
+  :root { --bg: rgba(12,15,22,0.84); --border: rgba(255,255,255,0.14); --accent: #f48c25; --accent2: #3dd5b0; --text: #eef1f6; --muted: #98a2b3; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0e14; color: var(--text); font-family: system-ui, -apple-system, sans-serif; }
+  canvas#game { display: block; width: 100%; height: 100%; touch-action: none; }
+  .hidden { display: none !important; }
+  button { background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--border); padding: 9px 14px; border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer; }
+  button:hover { background: rgba(244,140,37,0.25); border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #111; border-color: var(--accent); }
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+  .card { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 10px 13px; backdrop-filter: blur(6px); }
+  #top-left { position: absolute; top: 14px; left: 14px; display: flex; flex-direction: column; gap: 8px; max-width: 290px; }
+  #top-right { position: absolute; top: 14px; right: 14px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  #minimap-wrap { width: 164px; height: 164px; border-radius: 10px; overflow: hidden; border: 2px solid var(--border); background: #0f1621; position: relative; }
+  #zone-pill { position: absolute; bottom: 4px; left: 4px; right: 4px; text-align: center; background: rgba(0,0,0,0.68); font-size: 10px; padding: 2px 5px; border-radius: 4px; }
+  #bottom-right { position: absolute; right: 16px; bottom: 16px; width: 220px; }
+  .spd-row { display: flex; align-items: baseline; justify-content: space-between; }
+  #spd-val { font-family: var(--mono); font-size: 36px; font-weight: 800; line-height: 1; }
+  #gear-val { font-family: var(--mono); font-size: 22px; font-weight: 800; color: var(--accent); }
+  .bar-wrap { margin-top: 6px; }
+  .bar-lbl { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-bottom: 2px; }
+  .bar-bg { height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 100%; transition: width 0.06s linear; }
+  #bottom-left { position: absolute; left: 16px; bottom: 16px; display: flex; flex-wrap: wrap; gap: 6px; max-width: 440px; }
+  .pill { background: var(--bg); border: 1px solid var(--border); padding: 4px 8px; border-radius: 5px; font-size: 11px; }
+  .pill b { color: var(--accent); font-family: var(--mono); }
+  #toast-area { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .toast { background: rgba(15,19,27,0.94); border-left: 4px solid var(--accent); padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+  #perf-overlay { position: fixed; top: 56px; left: 50%; transform: translateX(-50%); background: rgba(8,10,14,0.88); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-family: var(--mono); font-size: 11px; z-index: 40; pointer-events: none; }
+  #gp-debug { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: rgba(8,10,14,0.92); border: 1px solid var(--accent2); border-radius: 8px; padding: 10px; font-family: var(--mono); font-size: 11px; z-index: 41; max-width: 580px; width: 92vw; }
+  .overlay { position: fixed; inset: 0; background: linear-gradient(90deg, rgba(8,10,15,0.9) 0%, rgba(8,10,15,0.58) 48%, rgba(8,10,15,0.15) 100%); display: flex; align-items: center; padding-left: 6vw; z-index: 25; }
+  .modal { background: rgba(16,20,28,0.92); border: 1px solid var(--border); border-radius: 12px; padding: 22px; max-width: 390px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+  #touch-ui { position: fixed; inset: 0; pointer-events: none; z-index: 15; }
+  .tgroup { position: absolute; bottom: 20px; display: flex; gap: 10px; pointer-events: auto; }
+  .tbtn { width: 60px; height: 60px; border-radius: 12px; background: rgba(15,19,27,0.72); border: 2px solid rgba(255,255,255,0.22); color: #fff; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; touch-action: none; }
+  .tbtn.active { background: rgba(244,140,37,0.5); border-color: var(--accent); }
+  #fatal-screen { position: fixed; inset: 0; z-index: 100; background: #0d1016; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+</style>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.min.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+    "cannon-es": "https://unpkg.com/cannon-es@0.20.0/dist/cannon-es.js"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="top-left">
+    <div class="card">
+      <div style="font-size:13px;font-weight:700;color:var(--accent)">RUST MERIDIAN</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:2px" id="hud-surface">Surface: Asphalt</div>
+      <div style="font-size:12px;color:var(--accent2);margin-top:3px;font-family:var(--mono)" id="hud-drift">Drift: 0 pts | Best Jump: 0m</div>
+    </div>
+  </div>
+  <div id="top-right">
+    <div id="minimap-wrap">
+      <canvas id="minimap" width="164" height="164"></canvas>
+      <div id="zone-pill">Downtown Meridian</div>
+    </div>
+  </div>
+  <div id="bottom-left"></div>
+  <div id="bottom-right" class="card">
+    <div class="spd-row">
+      <div><span id="spd-val">0</span><span style="font-size:11px;color:var(--muted);margin-left:4px">KM/H</span></div>
+      <div id="gear-val">N</div>
+    </div>
+    <div class="bar-wrap"><div class="bar-lbl"><span>RPM</span><span id="rpm-num">850</span></div><div class="bar-bg"><div class="bar-fill" id="rpm-fill" style="width:12%;background:linear-gradient(90deg,#3dd5b0,#f48c25 75%,#e84855)"></div></div></div>
+    <div class="bar-wrap"><div class="bar-lbl"><span>BOOST</span><span id="boost-num">100%</span></div><div class="bar-bg"><div class="bar-fill" id="boost-fill" style="width:100%;background:#38bdf8"></div></div></div>
+  </div>
+  <div id="toast-area"></div>
+</div>
+
+<div id="touch-ui" class="hidden">
+  <div class="tgroup" style="left:16px"><div class="tbtn" data-t="left">&larr;</div><div class="tbtn" data-t="right">&rarr;</div></div>
+  <div class="tgroup" style="right:16px"><div class="tbtn" data-t="hb">HB</div><div class="tbtn" data-t="boost">NOS</div><div class="tbtn" data-t="brake">BRK</div><div class="tbtn" style="height:76px" data-t="gas">GAS</div></div>
+</div>
+
+<div id="perf-overlay" class="hidden"></div>
+<div id="gp-debug" class="hidden"></div>
+
+<div id="main-menu" class="overlay">
+  <div class="modal">
+    <h1 style="margin:0 0 6px;font-size:27px;color:var(--accent)">RUST MERIDIAN</h1>
+    <p style="margin:0 0 14px;font-size:13px;color:var(--muted);line-height:1.45">
+      Golden-hour coastal city &amp; sandy beach. Powered by Three.js + cannon-es RaycastVehicle physics.
+    </p>
+    <div id="menu-gp" style="font-size:12px;color:var(--accent2);margin-bottom:12px"></div>
+    <div style="display:flex;flex-direction:column;gap:9px">
+      <button class="primary" id="btn-play">Hit the Road</button>
+      <button id="btn-reset-car">Reset Car to Downtown</button>
+    </div>
+    <div style="margin-top:14px;font-size:11px;color:var(--muted);line-height:1.5">
+      <b>WASD / Arrows</b> Drive &middot; <b>Space</b> Handbrake Drift &middot; <b>Shift</b> Boost &middot; <b>C</b> Camera &middot; <b>R</b> Reset &middot; <b>F3</b> Stats &middot; <b>F4</b> Gamepad
+    </div>
+  </div>
+</div>
+
+<div id="fatal-screen" class="hidden">
+  <div class="modal" style="margin:auto">
+    <h2 id="fatal-title" style="margin-top:0">WebGL2 Unavailable</h2>
+    <p id="fatal-msg" style="font-size:13px;color:var(--muted)">This game requires WebGL2 and CDN access for Three.js + cannon-es.</p>
+    <button class="primary" onclick="location.reload()">Reload</button>
+  </div>
+</div>
+
+<script>
+window.__dqReady = false;
+setTimeout(() => {
+  if (!window.__dqReady) {
+    document.getElementById('fatal-title').textContent = 'Engine Load Failed';
+    document.getElementById('fatal-msg').textContent = 'Could not load Three.js or cannon-es from unpkg CDN. Check internet connection or serve over http://localhost.';
+    document.getElementById('fatal-screen').classList.remove('hidden');
+  }
+}, 7500);
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import * as CANNON from 'cannon-es';
+
+// ============================================================================
+// 1. CONFIG
+// ============================================================================
+const CONFIG = {
+  FIXED_DT: 1 / 120,
+  MAX_FRAME_DT: 0.05,
+  CAR: {
+    mass: 1280,
+    engineForce: 4600,
+    boostForce: 7200,
+    brakeForce: 58,
+    hbBrakeForce: 68,
+    maxSteerLow: 0.50,
+    maxSteerHigh: 0.22,
+    suspStiff: 38,
+    suspDampRelax: 2.8,
+    suspDampComp: 4.4,
+    suspRest: 0.34,
+    suspTravel: 0.28,
+    rollInfluence: 0.10,
+    wheelRadius: 0.37,
+    frontGrip: 2.75,
+    rearGrip: 2.45,
+    rearDriftGrip: 0.72
+  },
+  BEACH_X: 165,
+  WATER_X: 255,
+  CITY_BLOCKS: [-150, -75, 0, 75, 150]
+};
+
+const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _q1 = new THREE.Quaternion(), _m1 = new THREE.Matrix4(), _c1 = new THREE.Color();
+
+// ============================================================================
+// 2. RENDERER, GOLDEN-HOUR LIGHTING & SKY
+// ============================================================================
+const canvas = document.getElementById('game');
+window.__dqReady = true;
+const gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' });
+if (!gl) {
+  document.getElementById('fatal-screen').classList.remove('hidden');
+  throw new Error('WebGL2 unavailable');
+}
+
+const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+renderer.setSize(window.innerWidth, window.innerHeight, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  document.getElementById('fatal-title').textContent = 'WebGL Context Lost';
+  document.getElementById('fatal-screen').classList.remove('hidden');
+});
+canvas.addEventListener('webglcontextrestored', () => document.getElementById('fatal-screen').classList.add('hidden'));
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0xe6b587, 0.00145);
+const camera = new THREE.PerspectiveCamera(66, window.innerWidth / window.innerHeight, 0.25, 1200);
+
+// Golden-hour DirectionalLight with 2048x2048 shadow map & tight block bounds + HemisphereLight
+const hemiLight = new THREE.HemisphereLight(0x9fd0ff, 0x5c4734, 0.85);
+scene.add(hemiLight);
+
+const sunDir = new THREE.Vector3(0.75, 0.34, 0.56).normalize();
+const dirLight = new THREE.DirectionalLight(0xffcb88, 2.7);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.set(2048, 2048);
+dirLight.shadow.camera.near = 10;
+dirLight.shadow.camera.far = 360;
+const SHADOW_BOUND = 115;
+dirLight.shadow.camera.left = -SHADOW_BOUND;
+dirLight.shadow.camera.right = SHADOW_BOUND;
+dirLight.shadow.camera.top = SHADOW_BOUND;
+dirLight.shadow.camera.bottom = -SHADOW_BOUND;
+dirLight.shadow.bias = -0.0005;
+scene.add(dirLight, dirLight.target);
+
+// Golden-hour gradient sky dome
+const skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false,
+  uniforms: { uSun: { value: sunDir } },
+  vertexShader: `varying vec3 vDir; void main(){ vDir=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+  fragmentShader: `
+    uniform vec3 uSun; varying vec3 vDir;
+    void main(){
+      float h = clamp(vDir.y, 0.0, 1.0);
+      vec3 top = vec3(0.16, 0.36, 0.66);
+      vec3 hor = vec3(0.95, 0.68, 0.44);
+      vec3 col = mix(hor, top, pow(h, 0.55));
+      float s = max(dot(normalize(vDir), normalize(uSun)), 0.0);
+      col += vec3(1.0, 0.84, 0.55) * pow(s, 180.0) * 1.6 + vec3(1.0, 0.58, 0.28) * pow(s, 10.0) * 0.35;
+      gl_FragColor = vec4(col, 1.0);
+    }`
+});
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(950, 24, 14), skyMat);
+scene.add(skyDome);
+
+// ============================================================================
+// 3. PROCEDURAL TEXTURES
+// ============================================================================
+function makeTex(w, h, fn, rep = 1, srgb = true) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  fn(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  if (rep !== 1) t.repeat.set(rep, rep);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+const asphaltTex = makeTex(128, 128, (ctx, w, h) => {
+  ctx.fillStyle = '#2b2f38'; ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 1800; i++) {
+    const v = 35 + ((Math.random() * 26) | 0);
+    ctx.fillStyle = `rgb(${v},${v + 2},${v + 5})`;
+    ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+  }
+}, 20);
+
+const sandTex = makeTex(128, 128, (ctx, w, h) => {
+  ctx.fillStyle = '#d9bc86'; ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 1400; i++) {
+    ctx.fillStyle = Math.random() < 0.5 ? 'rgba(255,245,215,0.22)' : 'rgba(165,130,82,0.2)';
+    ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+  }
+}, 24);
+
+const facadeTex = makeTex(128, 256, (ctx, w, h) => {
+  ctx.fillStyle = '#79818f'; ctx.fillRect(0, 0, w, h);
+  for (let y = 10; y < h - 18; y += 18) {
+    for (let x = 8; x < w - 10; x += 16) {
+      ctx.fillStyle = Math.random() < 0.35 ? '#ffd485' : '#232c3b';
+      ctx.fillRect(x, y, 10, 12);
+    }
+  }
+}, 1);
+
+const facadeEmissive = makeTex(128, 256, (ctx, w, h) => {
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
+  for (let y = 10; y < h - 18; y += 18) {
+    for (let x = 8; x < w - 10; x += 16) {
+      if (Math.random() < 0.42) {
+        ctx.fillStyle = Math.random() < 0.78 ? '#ffd68a' : '#7fe0ff';
+        ctx.fillRect(x, y, 10, 12);
+      }
+    }
+  }
+}, 1);
+
+const waterNorm = makeTex(128, 128, (ctx, w, h) => {
+  ctx.fillStyle = 'rgb(128,128,255)'; ctx.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
+    const dx = Math.sin(x * 0.22 + y * 0.1) * 34 + Math.cos(x * 0.34 - y * 0.2) * 16;
+    const dy = Math.cos(y * 0.24 + x * 0.08) * 34 + Math.sin(y * 0.29 + x * 0.16) * 16;
+    ctx.fillStyle = `rgb(${clamp(128 + dx | 0, 0, 255)},${clamp(128 + dy | 0, 0, 255)},235)`;
+    ctx.fillRect(x, y, 2, 2);
+  }
+}, 28, false);
+
+const particleTex = makeTex(64, 64, (ctx) => {
+  const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
+}, 1);
+particleTex.wrapS = particleTex.wrapT = THREE.ClampToEdgeWrapping;
+
+// ============================================================================
+// 4. CANNON-ES PHYSICS WORLD & COASTAL CITY / BEACH MAP
+// ============================================================================
+const physWorld = new CANNON.World({ gravity: new CANNON.Vec3(0, -9.82, 0) });
+physWorld.broadphase = new CANNON.SAPBroadphase(physWorld);
+physWorld.defaultContactMaterial.friction = 0.28;
+physWorld.defaultContactMaterial.restitution = 0.18;
+
+const groundMat = new CANNON.Material('ground');
+const wheelMat = new CANNON.Material('wheel');
+physWorld.addContactMaterial(new CANNON.ContactMaterial(wheelMat, groundMat, { friction: 0.3, restitution: 0.0, contactEquationStiffness: 1e7 }));
+
+// Base ground plane
+const groundBody = new CANNON.Body({ mass: 0, material: groundMat });
+groundBody.addShape(new CANNON.Plane());
+groundBody.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
+physWorld.addBody(groundBody);
+
+const mapColliders = []; // For minimap rendering
+const minimapBuildings = [];
+const minimapRamps = [];
+
+function buildCoastalCityMap() {
+  // 1. Downtown Ground Base (west of beach)
+  const cityFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(520, 640),
+    new THREE.MeshStandardMaterial({ color: 0x3b4240, roughness: 0.92 })
+  );
+  cityFloor.rotation.x = -Math.PI / 2;
+  cityFloor.position.set(-70, 0, 0);
+  cityFloor.receiveShadow = true;
+  scene.add(cityFloor);
+
+  // 2. Downtown Asphalt Road Grid + Sidewalks + Crosswalk Markings
+  const roadMat = new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.78 });
+  const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x868c94, roughness: 0.88 });
+  const dashMat = new THREE.MeshBasicMaterial({ color: 0xf4c542 });
+  const roadW = 14, blockSpan = 75;
+
+  // North-South & East-West avenues
+  for (const pos of CONFIG.CITY_BLOCKS) {
+    const rNS = new THREE.Mesh(new THREE.PlaneGeometry(roadW, 440), roadMat);
+    rNS.rotation.x = -Math.PI / 2; rNS.position.set(pos, 0.03, 0); rNS.receiveShadow = true;
+    scene.add(rNS);
+
+    const rEW = new THREE.Mesh(new THREE.PlaneGeometry(400, roadW), roadMat);
+    rEW.rotation.x = -Math.PI / 2; rEW.position.set(-10, 0.035, pos); rEW.receiveShadow = true;
+    scene.add(rEW);
+  }
+
+  // Centerline dashes via InstancedMesh
+  const dashGeo = new THREE.PlaneGeometry(0.32, 3.6); dashGeo.rotateX(-Math.PI / 2);
+  const dashes = [];
+  for (const pos of CONFIG.CITY_BLOCKS) {
+    for (let z = -205; z <= 205; z += 11) dashes.push({ x: pos, z, rot: 0 });
+    for (let x = -195; x <= 175; x += 11) dashes.push({ x, z: pos, rot: Math.PI / 2 });
+  }
+  const dashIM = new THREE.InstancedMesh(dashGeo, dashMat, dashes.length);
+  dashes.forEach((d, i) => {
+    _q1.setFromAxisAngle(_v1.set(0, 1, 0), d.rot);
+    _m1.compose(_v2.set(d.x, 0.05, d.z), _q1, _v1.set(1, 1, 1));
+    dashIM.setMatrixAt(i, _m1);
+  });
+  dashIM.instanceMatrix.needsUpdate = true;
+  scene.add(dashIM);
+
+  // Raised Sidewalk Pads + Varied Multi-story Buildings with Lit Windows
+  const bldgMat = new THREE.MeshStandardMaterial({
+    map: facadeTex, emissiveMap: facadeEmissive, emissive: new THREE.Color(0xffd78a),
+    emissiveIntensity: 0.48, roughness: 0.72, metalness: 0.14
+  });
+  const boxGeo = new THREE.BoxGeometry(1, 1, 1); boxGeo.translate(0, 0.5, 0);
+  const swGeo = new THREE.BoxGeometry(blockSpan - roadW - 1.5, 0.22, blockSpan - roadW - 1.5);
+  const bldgData = [];
+  const swData = [];
+
+  const tints = [0x6e7888, 0x8d7b6f, 0x566475, 0x9aa3b2, 0x7c6858, 0x4b5563];
+  for (let gx = -150; gx < 150; gx += blockSpan) {
+    for (let gz = -150; gz < 150; gz += blockSpan) {
+      const cx = gx + blockSpan * 0.5, cz = gz + blockSpan * 0.5;
+      swData.push({ x: cx, z: cz });
+      // Leave central plaza open around (37.5, 37.5) for jump ramp & spawn room
+      if (Math.abs(cx - 37.5) < 5 && Math.abs(cz - 37.5) < 5) continue;
+
+      const subOffsets = [[-14, -14], [14, -14], [-14, 14], [14, 14]];
+      for (const [ox, oz] of subOffsets) {
+        if (Math.random() < 0.16) continue; // occasional alley lot
+        const bw = 15 + Math.random() * 9, bd = 15 + Math.random() * 9;
+        const distCenter = Math.hypot(cx, cz);
+        const bh = distCenter < 110 ? 22 + Math.random() * 44 : 10 + Math.random() * 20;
+        const bx = cx + ox, bz = cz + oz;
+        bldgData.push({ x: bx, z: bz, w: bw, h: bh, d: bd, col: tints[(Math.random() * tints.length) | 0] });
+        minimapBuildings.push({ x: bx, z: bz, w: bw, d: bd });
+
+        const bBody = new CANNON.Body({ mass: 0, position: new CANNON.Vec3(bx, bh * 0.5, bz) });
+        bBody.addShape(new CANNON.Box(new CANNON.Vec3(bw * 0.5, bh * 0.5, bd * 0.5)));
+        physWorld.addBody(bBody);
+        mapColliders.push(bBody);
+      }
+    }
+  }
+
+  const swIM = new THREE.InstancedMesh(swGeo, sidewalkMat, swData.length);
+  swIM.receiveShadow = true;
+  swData.forEach((s, i) => {
+    _m1.compose(_v1.set(s.x, 0.11, s.z), _q1.identity(), _v2.set(1, 1, 1));
+    swIM.setMatrixAt(i, _m1);
+  });
+  swIM.instanceMatrix.needsUpdate = true;
+  scene.add(swIM);
+
+  const bldgIM = new THREE.InstancedMesh(boxGeo, bldgMat, bldgData.length);
+  bldgIM.castShadow = true; bldgIM.receiveShadow = true;
+  bldgData.forEach((b, i) => {
+    _m1.compose(_v1.set(b.x, 0.2, b.z), _q1.identity(), _v2.set(b.w, b.h, b.d));
+    bldgIM.setMatrixAt(i, _m1);
+    bldgIM.setColorAt(i, _c1.setHex(b.col));
+  });
+  bldgIM.instanceMatrix.needsUpdate = true;
+  if (bldgIM.instanceColor) bldgIM.instanceColor.needsUpdate = true;
+  scene.add(bldgIM);
+
+  // 3. Stunt Ramps / Jumps (cannon-es tilted Box bodies + visual meshes)
+  const rampSpecs = [
+    { x: 37.5, z: 37.5, w: 9, len: 16, h: 3.4, yaw: 0 },
+    { x: 0, z: -110, w: 8.5, len: 15, h: 3.2, yaw: Math.PI / 2 },
+    { x: 185, z: -20, w: 10, len: 16, h: 3.8, yaw: Math.PI / 2 }, // Beach jump toward ocean!
+    { x: -75, z: 112, w: 8.5, len: 15, h: 3.0, yaw: 0 }
+  ];
+  const rampMat = new THREE.MeshStandardMaterial({ color: 0xb87a38, roughness: 0.72 });
+  const stripeMat = new THREE.MeshBasicMaterial({ color: 0xf48c25 });
+  for (const r of rampSpecs) {
+    const pitch = Math.atan2(r.h, r.len);
+    const slopeLen = Math.hypot(r.len, r.h);
+    const thick = 0.6;
+    const grp = new THREE.Group();
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(r.w, thick, slopeLen), rampMat);
+    deck.castShadow = true; deck.receiveShadow = true;
+    const tip = new THREE.Mesh(new THREE.BoxGeometry(r.w * 0.92, 0.14, 0.8), stripeMat);
+    tip.position.set(0, thick * 0.5 + 0.04, slopeLen * 0.45);
+    grp.add(deck, tip);
+    grp.position.set(r.x, r.h * 0.5 - 0.15, r.z);
+    grp.rotation.order = 'YXZ';
+    grp.rotation.y = r.yaw;
+    grp.rotation.x = -pitch;
+    scene.add(grp);
+    minimapRamps.push(r);
+
+    const rBody = new CANNON.Body({ mass: 0, material: groundMat, position: new CANNON.Vec3(r.x, r.h * 0.5 - 0.15, r.z) });
+    rBody.addShape(new CANNON.Box(new CANNON.Vec3(r.w * 0.5, thick * 0.5, slopeLen * 0.5)));
+    rBody.quaternion.setFromEuler(-pitch, r.yaw, 0, 'YXZ');
+    physWorld.addBody(rBody);
+  }
+
+  // 4. Open Sandy Beach Coastline (East side) & Animated Blue Ocean Water
+  const beachMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(140, 720, 12, 1),
+    new THREE.MeshStandardMaterial({ map: sandTex, roughness: 0.94, metalness: 0.02 })
+  );
+  beachMesh.rotation.x = -Math.PI / 2;
+  const posAttr = beachMesh.geometry.attributes.position;
+  for (let i = 0; i < posAttr.count; i++) {
+    const lx = posAttr.getX(i); // -70..+70 -> world x = 225 + lx (155..295)
+    const slope = lx > 20 ? -((lx - 20) / 50) * 2.6 : 0.02;
+    posAttr.setZ(i, slope); // plane is rotated X -PI/2, so local Z becomes world Y!
+  }
+  beachMesh.geometry.computeVertexNormals();
+  beachMesh.position.set(225, 0.02, 0);
+  beachMesh.receiveShadow = true;
+  scene.add(beachMesh);
+
+  // Animated Blue Ocean Water
+  const seaMat = new THREE.MeshStandardMaterial({
+    color: 0x0d7ea8, roughness: 0.12, metalness: 0.62,
+    normalMap: waterNorm, normalScale: new THREE.Vector2(0.55, 0.55)
+  });
+  const seaMesh = new THREE.Mesh(new THREE.PlaneGeometry(900, 1400), seaMat);
+  seaMesh.rotation.x = -Math.PI / 2;
+  seaMesh.position.set(700, -0.35, 0);
+  seaMesh.receiveShadow = true;
+  scene.add(seaMesh);
+
+  // Shoreline whitewater foam strip
+  const foamMat = new THREE.MeshBasicMaterial({ color: 0xe8f7ff, transparent: true, opacity: 0.55 });
+  const foamMesh = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 720), foamMat);
+  foamMesh.rotation.x = -Math.PI / 2;
+  foamMesh.position.set(252, -0.28, 0);
+  scene.add(foamMesh);
+
+  // 5. Palm Trees along Coastal Boulevard & Sandy Beach
+  const trunkGeo = new THREE.CylinderGeometry(0.18, 0.34, 7.2, 7); trunkGeo.translate(0, 3.6, 0);
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6e5038, roughness: 0.92 });
+  const frondGeo = new THREE.ConeGeometry(2.6, 1.3, 6); frondGeo.translate(0, 7.2, 0);
+  const frondMat = new THREE.MeshStandardMaterial({ color: 0x3b7d38, roughness: 0.78 });
+
+  const palms = [];
+  for (let z = -220; z <= 220; z += 22) {
+    palms.push({ x: 162, z, tilt: (Math.random() - 0.5) * 0.14, sc: 0.9 + Math.random() * 0.35 });
+    if (Math.random() < 0.7) palms.push({ x: 192 + Math.random() * 34, z: z + 7, tilt: (Math.random() - 0.5) * 0.18, sc: 0.85 + Math.random() * 0.4 });
+  }
+  const pTrunks = new THREE.InstancedMesh(trunkGeo, trunkMat, palms.length);
+  const pFronds = new THREE.InstancedMesh(frondGeo, frondMat, palms.length);
+  pTrunks.castShadow = pFronds.castShadow = true;
+  palms.forEach((p, i) => {
+    _q1.setFromEuler(new THREE.Euler(p.tilt, i * 1.1, p.tilt * 0.7));
+    _m1.compose(_v1.set(p.x, 0, p.z), _q1, _v2.set(p.sc, p.sc, p.sc));
+    pTrunks.setMatrixAt(i, _m1);
+    pFronds.setMatrixAt(i, _m1);
+    const tBody = new CANNON.Body({ mass: 0, position: new CANNON.Vec3(p.x, 2.5, p.z) });
+    tBody.addShape(new CANNON.Cylinder(0.32, 0.36, 5, 6));
+    physWorld.addBody(tBody);
+  });
+  pTrunks.instanceMatrix.needsUpdate = pFronds.instanceMatrix.needsUpdate = true;
+  scene.add(pTrunks, pFronds);
+
+  return { foamMesh };
+}
+const { foamMesh } = buildCoastalCityMap();
+
+// ============================================================================
+// 5. MULTI-PART SPORTS / MUSCLE CAR MESH + CANNON-ES RAYCAST VEHICLE
+// ============================================================================
+function buildSportsCarMesh() {
+  const root = new THREE.Group();
+  const paintMat = new THREE.MeshStandardMaterial({ color: 0xd93829, roughness: 0.24, metalness: 0.62 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0x1a1e26, roughness: 0.65, metalness: 0.3 });
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0x111a26, roughness: 0.08, metalness: 0.9, transparent: true, opacity: 0.88 });
+  const headMat = new THREE.MeshStandardMaterial({ color: 0xfff4d6, emissive: 0xffe4a0, emissiveIntensity: 1.4 });
+  const tailMat = new THREE.MeshStandardMaterial({ color: 0x5c0e14, emissive: 0xff1e2d, emissiveIntensity: 0.45 });
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0xd0d7e2, roughness: 0.25, metalness: 0.85 });
+
+  // Lower body (+Z is front)
+  const lower = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.54, 4.35), paintMat);
+  lower.position.y = 0.04; lower.castShadow = true; lower.receiveShadow = true;
+  root.add(lower);
+
+  // Sloped hood (tilted downward toward +Z front)
+  const hood = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.22, 1.42), paintMat);
+  hood.position.set(0, 0.33, 1.32);
+  hood.rotation.x = 0.085;
+  hood.castShadow = true;
+  root.add(hood);
+
+  // Cabin + Tinted glass windows (front windshield, side & rear)
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.48, 1.82), paintMat);
+  cabin.position.set(0, 0.52, -0.18); cabin.castShadow = true;
+  const glassWrap = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.36, 1.56), glassMat);
+  glassWrap.position.set(0, 0.53, -0.18);
+  const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.42, 0.72), glassMat);
+  windshield.position.set(0, 0.49, 0.68);
+  windshield.rotation.x = -0.68;
+  root.add(cabin, glassWrap, windshield);
+
+  // Side mirrors
+  for (const sx of [-1.04, 1.04]) {
+    const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.16), paintMat);
+    mirror.position.set(sx, 0.38, 0.58);
+    root.add(mirror);
+  }
+
+  // Rear Spoiler (twin uprights + wing)
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.07, 0.34), trimMat);
+  wing.position.set(0, 0.58, -1.98); wing.castShadow = true;
+  const postL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.24, 0.18), trimMat); postL.position.set(-0.62, 0.44, -1.96);
+  const postR = postL.clone(); postR.position.x = 0.62;
+  root.add(wing, postL, postR);
+
+  // Front & rear bumpers + grille
+  const fBump = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.22, 0.18), trimMat); fBump.position.set(0, -0.12, 2.18);
+  const rBump = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.22, 0.18), trimMat); rBump.position.set(0, -0.12, -2.18);
+  root.add(fBump, rBump);
+
+  // Headlights (+Z) & Glowing Red Brake Taillights (-Z)
+  for (const sx of [-0.66, 0.66]) {
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.13, 0.08), headMat); hl.position.set(sx, 0.14, 2.17);
+    const tl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.08), tailMat); tl.position.set(sx, 0.16, -2.17);
+    root.add(hl, tl);
+  }
+  scene.add(root);
+
+  // 4 independent Wheel meshes (cylinder axis aligned to X so cannon-es wheelTransform quaternion matches 1:1)
+  const wRad = CONFIG.CAR.wheelRadius, wThick = 0.28;
+  const tireGeo = new THREE.CylinderGeometry(wRad, wRad, wThick, 18); tireGeo.rotateZ(Math.PI / 2);
+  const rimGeo = new THREE.CylinderGeometry(wRad * 0.58, wRad * 0.58, wThick + 0.02, 10); rimGeo.rotateZ(Math.PI / 2);
+  const spokeGeo = new THREE.BoxGeometry(wThick + 0.03, wRad * 0.95, 0.07);
+  const wheelMeshes = [];
+  for (let i = 0; i < 4; i++) {
+    const wg = new THREE.Group();
+    const tire = new THREE.Mesh(tireGeo, trimMat); tire.castShadow = true;
+    const rim = new THREE.Mesh(rimGeo, rimMat);
+    const s1 = new THREE.Mesh(spokeGeo, trimMat);
+    const s2 = new THREE.Mesh(spokeGeo, trimMat); s2.rotation.x = Math.PI / 2;
+    wg.add(tire, rim, s1, s2);
+    scene.add(wg);
+    wheelMeshes.push(wg);
+  }
+  return { root, wheelMeshes, tailMat };
+}
+
+const carVisual = buildSportsCarMesh();
+
+// Create cannon-es chassis + RaycastVehicle
+const chassisBody = new CANNON.Body({
+  mass: CONFIG.CAR.mass,
+  position: new CANNON.Vec3(0, 1.4, 18),
+  angularDamping: 0.24,
+  linearDamping: 0.04
+});
+chassisBody.allowSleep = false;
+chassisBody.addShape(new CANNON.Box(new CANNON.Vec3(0.96, 0.34, 2.15)));
+
+const vehicle = new CANNON.RaycastVehicle({
+  chassisBody,
+  indexRightAxis: 0,
+  indexUpAxis: 1,
+  indexForwardAxis: 2
+});
+
+const wheelOpts = {
+  radius: CONFIG.CAR.wheelRadius,
+  directionLocal: new CANNON.Vec3(0, -1, 0),
+  suspensionStiffness: CONFIG.CAR.suspStiff,
+  suspensionRestLength: CONFIG.CAR.suspRest,
+  frictionSlip: CONFIG.CAR.frontGrip,
+  dampingRelaxation: CONFIG.CAR.suspDampRelax,
+  dampingCompression: CONFIG.CAR.suspDampComp,
+  maxSuspensionForce: 100000,
+  rollInfluence: CONFIG.CAR.rollInfluence,
+  axleLocal: new CANNON.Vec3(-1, 0, 0),
+  chassisConnectionPointLocal: new CANNON.Vec3(),
+  maxSuspensionTravel: CONFIG.CAR.suspTravel,
+  customSlidingRotationalSpeed: -30,
+  useCustomSlidingRotationalSpeed: true
+};
+
+const axleX = 0.92, frontZ = 1.42, rearZ = -1.42, hubY = -0.10;
+[[axleX, hubY, frontZ], [-axleX, hubY, frontZ], [axleX, hubY, rearZ], [-axleX, hubY, rearZ]].forEach((p, idx) => {
+  const opts = { ...wheelOpts, chassisConnectionPointLocal: new CANNON.Vec3(p[0], p[1], p[2]), isFrontWheel: idx < 2 };
+  opts.frictionSlip = idx < 2 ? CONFIG.CAR.frontGrip : CONFIG.CAR.rearGrip;
+  vehicle.addWheel(opts);
+});
+vehicle.addToWorld(physWorld);
+
+function resetCar() {
+  chassisBody.position.set(0, 1.5, 18);
+  chassisBody.velocity.set(0, 0, 0);
+  chassisBody.angularVelocity.set(0, 0, 0);
+  chassisBody.quaternion.set(0, 0, 0, 1);
+}
+
+// ============================================================================
+// 6. POOLED PARTICLES (Tire Smoke, Beach Sand, Impact Sparks)
+// ============================================================================
+const MAX_PARTICLES = 360;
+const pPool = Array.from({ length: MAX_PARTICLES }, () => ({ life: 0, max: 1, x: 0, y: -99, z: 0, vx: 0, vy: 0, vz: 0, s0: 0.4, s1: 1.5, r: 1, g: 1, b: 1 }));
+let pCursor = 0;
+const pIM = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: particleTex, transparent: true, depthWrite: false, opacity: 0.72 }), MAX_PARTICLES);
+pIM.frustumCulled = false; pIM.setColorAt(0, new THREE.Color(1, 1, 1));
+scene.add(pIM);
+
+function spawnParticle(x, y, z, vx, vy, vz, life, s0, s1, hex) {
+  const p = pPool[pCursor]; pCursor = (pCursor + 1) % MAX_PARTICLES;
+  p.life = p.max = life; p.x = x; p.y = y; p.z = z; p.vx = vx; p.vy = vy; p.vz = vz; p.s0 = s0; p.s1 = s1;
+  _c1.setHex(hex); p.r = _c1.r; p.g = _c1.g; p.b = _c1.b;
+}
+
+// ============================================================================
+// 7. PROCEDURAL WEB AUDIO (Engine, Tire Screech, Collision)
+// ============================================================================
+const audio = {
+  ctx: null, osc1: null, osc2: null, engG: null, scG: null,
+  unlock() {
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    this.ctx = new AC();
+    const master = this.ctx.createGain(); master.gain.value = 0.55; master.connect(this.ctx.destination);
+    this.osc1 = this.ctx.createOscillator(); this.osc1.type = 'sawtooth';
+    this.osc2 = this.ctx.createOscillator(); this.osc2.type = 'triangle';
+    const filt = this.ctx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 420;
+    this.engG = this.ctx.createGain(); this.engG.gain.value = 0;
+    this.osc1.connect(filt); this.osc2.connect(filt); filt.connect(this.engG); this.engG.connect(master);
+    this.osc1.start(); this.osc2.start();
+
+    const buf = this.ctx.createBuffer(1, this.ctx.sampleRate, this.ctx.sampleRate);
+    const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = this.ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1450; bp.Q.value = 4;
+    this.scG = this.ctx.createGain(); this.scG.gain.value = 0;
+    src.connect(bp); bp.connect(this.scG); this.scG.connect(master); src.start();
+  },
+  update(playing, rpmNorm, throttle, slip) {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const t = this.ctx.currentTime;
+    if (!playing) { this.engG.gain.setTargetAtTime(0, t, 0.06); this.scG.gain.setTargetAtTime(0, t, 0.06); return; }
+    const f = 44 + rpmNorm * 135;
+    this.osc1.frequency.setTargetAtTime(f, t, 0.03);
+    this.osc2.frequency.setTargetAtTime(f * 1.98, t, 0.03);
+    this.engG.gain.setTargetAtTime(0.06 + throttle * 0.05 + rpmNorm * 0.04, t, 0.04);
+    this.scG.gain.setTargetAtTime(clamp((slip - 0.35) * 0.14, 0, 0.12), t, 0.04);
+  }
+};
+['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => audio.unlock()));
+
+// ============================================================================
+// 8. INPUT (Keyboard, Touch & ANT Esports GP115 Gamepad)
+// ============================================================================
+const keys = new Set(), just = new Set(), touch = { left: false, right: false, gas: false, brake: false, hb: false, boost: false };
+let gpIdx = null, gpLabel = '';
+window.addEventListener('keydown', (e) => {
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+  if (!keys.has(e.code)) just.add(e.code);
+  keys.add(e.code);
+});
+window.addEventListener('keyup', (e) => keys.delete(e.code));
+window.addEventListener('gamepadconnected', (e) => {
+  gpIdx = e.gamepad.index;
+  const id = e.gamepad.id.toLowerCase();
+  gpLabel = (id.includes('gp115') || id.includes('ant')) ? 'ANT Esports GP115 connected' : `Controller connected (${e.gamepad.mapping || 'DInput'})`;
+  document.getElementById('menu-gp').textContent = gpLabel;
+  toast(gpLabel);
+});
+window.addEventListener('gamepaddisconnected', (e) => { if (gpIdx === e.gamepad.index) { gpIdx = null; toast('Controller disconnected'); } });
+
+document.querySelectorAll('#touch-ui [data-t]').forEach(el => {
+  const k = el.dataset.t;
+  const s = (ev) => { ev.preventDefault(); el.classList.add('active'); touch[k] = true; };
+  const e = (ev) => { ev.preventDefault(); el.classList.remove('active'); touch[k] = false; };
+  el.addEventListener('touchstart', s, { passive: false }); el.addEventListener('touchend', e, { passive: false });
+  el.addEventListener('mousedown', s); el.addEventListener('mouseup', e);
+});
+
+function readInput() {
+  let steer = (keys.has('KeyD') || keys.has('ArrowRight') || touch.right ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') || touch.left ? 1 : 0);
+  let throttle = (keys.has('KeyW') || keys.has('ArrowUp') || touch.gas) ? 1 : 0;
+  let brake = (keys.has('KeyS') || keys.has('ArrowDown') || touch.brake) ? 1 : 0;
+  let hb = keys.has('Space') || touch.hb;
+  let boost = keys.has('ShiftLeft') || keys.has('ShiftRight') || touch.boost;
+  let lookX = 0;
+
+  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  const gp = gpIdx !== null ? pads[gpIdx] : pads.find(p => p && p.connected);
+  if (gp) {
+    const ax = gp.axes[0] || 0;
+    if (Math.abs(ax) > 0.12) steer = Math.sign(ax) * Math.pow((Math.abs(ax) - 0.12) / 0.88, 1.5);
+    const bVal = (i) => gp.buttons[i] ? gp.buttons[i].value : 0;
+    if (gp.mapping === 'standard') {
+      throttle = Math.max(throttle, bVal(7)); brake = Math.max(brake, bVal(6));
+      if (bVal(0) > 0.5) hb = true; if (bVal(1) > 0.5) boost = true;
+      lookX = Math.abs(gp.axes[2] || 0) > 0.15 ? gp.axes[2] : 0;
+    } else {
+      throttle = Math.max(throttle, bVal(7)); brake = Math.max(brake, bVal(6));
+      if (bVal(2) > 0.5) hb = true; if (bVal(1) > 0.5) boost = true;
+    }
+  }
+  return { steer: clamp(steer, -1, 1), throttle, brake, hb, boost, lookX, gp };
+}
+
+function toast(msg) {
+  const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
+  document.getElementById('toast-area').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// ============================================================================
+// 9. UI, MINIMAP & MAIN GAME LOOP
+// ============================================================================
+let playing = false, camMode = 0, boostBar = 100, driftScore = 0, bestJump = 0, airTime = 0, launchPos = new THREE.Vector3();
+let smoothSteer = 0, acc = 0, lastT = performance.now(), avgDt = 0.0083, f3 = false, f4 = false;
+const camPos = new THREE.Vector3();
+
+document.getElementById('btn-play').onclick = () => {
+  playing = true;
+  document.getElementById('main-menu').classList.add('hidden');
+  document.getElementById('hud').classList.remove('hidden');
+  if ('ontouchstart' in window || navigator.maxTouchPoints > 0) document.getElementById('touch-ui').classList.remove('hidden');
+  renderPromptBar();
+};
+document.getElementById('btn-reset-car').onclick = () => { resetCar(); toast('Car reset to Downtown'); };
+
+function renderPromptBar() {
+  const cams = ['Chase', 'Close', 'Hood'];
+  document.getElementById('bottom-left').innerHTML = `
+    <span class="pill"><b>WASD</b> Drive</span>
+    <span class="pill"><b>Space</b> Drift</span>
+    <span class="pill"><b>Shift</b> Boost</span>
+    <span class="pill"><b>C</b> Cam (${cams[camMode]})</span>
+    <span class="pill"><b>R</b> Reset</span>`;
+}
+
+function drawMinimap() {
+  const c = document.getElementById('minimap'), ctx = c.getContext('2d'), S = 164, half = S * 0.5, sc = 0.34;
+  ctx.fillStyle = '#0f1621'; ctx.fillRect(0, 0, S, S);
+  ctx.save(); ctx.translate(half, half);
+  _v1.set(0, 0, 1).applyQuaternion(carVisual.root.quaternion);
+  const pYaw = Math.atan2(_v1.x, _v1.z);
+  ctx.rotate(pYaw - Math.PI);
+
+  const px = chassisBody.position.x, pz = chassisBody.position.z;
+  // Ocean & Beach
+  ctx.fillStyle = '#0d5675'; ctx.fillRect((CONFIG.WATER_X - px) * sc, -400, 400, 800);
+  ctx.fillStyle = '#b59a68'; ctx.fillRect((CONFIG.BEACH_X - px) * sc, -400, (CONFIG.WATER_X - CONFIG.BEACH_X) * sc, 800);
+
+  // Roads
+  ctx.strokeStyle = '#525f73'; ctx.lineWidth = 14 * sc;
+  for (const r of CONFIG.CITY_BLOCKS) {
+    ctx.beginPath(); ctx.moveTo((r - px) * sc, (-220 - pz) * sc); ctx.lineTo((r - px) * sc, (220 - pz) * sc); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo((-210 - px) * sc, (r - pz) * sc); ctx.lineTo((190 - px) * sc, (r - pz) * sc); ctx.stroke();
+  }
+  ctx.fillStyle = '#f48c25';
+  for (const r of minimapRamps) ctx.fillRect((r.x - px) * sc - 3, (r.z - pz) * sc - 3, 6, 6);
+  ctx.restore();
+
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.moveTo(half, half - 7); ctx.lineTo(half - 5, half + 5); ctx.lineTo(half + 5, half + 5); ctx.closePath(); ctx.fill();
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+});
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  const rawDt = Math.min((now - lastT) * 0.001, CONFIG.MAX_FRAME_DT);
+  lastT = now;
+  avgDt = lerp(avgDt, rawDt, 0.06);
+
+  const inp = readInput();
+  if (just.has('KeyC')) { camMode = (camMode + 1) % 3; renderPromptBar(); }
+  if (just.has('KeyR')) resetCar();
+  if (just.has('KeyM')) { playing = !playing; document.getElementById('main-menu').classList.toggle('hidden', playing); }
+  if (just.has('F3')) { f3 = !f3; document.getElementById('perf-overlay').classList.toggle('hidden', !f3); }
+  if (just.has('F4')) { f4 = !f4; document.getElementById('gp-debug').classList.toggle('hidden', !f4); }
+  just.clear();
+
+  // Animate ocean ripples & shoreline
+  waterNorm.offset.x += rawDt * 0.03;
+  waterNorm.offset.y += rawDt * 0.02;
+  foamMesh.position.x = 252 + Math.sin(now * 0.0018) * 1.4;
+
+  // Vehicle controls -> cannon-es RaycastVehicle
+  const speedMs = chassisBody.velocity.length();
+  const kmh = speedMs * 3.6;
+  const onBeach = chassisBody.position.x > CONFIG.BEACH_X;
+  const inWater = chassisBody.position.x > CONFIG.WATER_X;
+
+  if (playing) {
+    const boostOn = inp.boost && boostBar > 2 && inp.throttle > 0.1;
+    boostBar = boostOn ? Math.max(0, boostBar - 26 * rawDt) : Math.min(100, boostBar + 9 * rawDt);
+
+    // Steering with speed-sensitive damping
+    const spdFrac = clamp(kmh / 160, 0, 1);
+    const maxSteer = lerp(CONFIG.CAR.maxSteerLow, CONFIG.CAR.maxSteerHigh, spdFrac);
+    smoothSteer = lerp(smoothSteer, -inp.steer * maxSteer, clamp(rawDt * 9, 0, 1));
+    vehicle.setSteeringValue(smoothSteer, 0);
+    vehicle.setSteeringValue(smoothSteer, 1);
+
+    // Local forward speed (+Z)
+    _v1.set(0, 0, 1).applyQuaternion(carVisual.root.quaternion);
+    const fwdSpeed = _v1.dot(chassisBody.velocity);
+
+    let engF = 0, brkF = 0, hbF = 0;
+    const baseF = boostOn ? CONFIG.CAR.boostForce : CONFIG.CAR.engineForce;
+    if (inp.throttle > 0.02) engF = inp.throttle * baseF;
+    if (inp.brake > 0.02) {
+      if (fwdSpeed > 1.5) brkF = inp.brake * CONFIG.CAR.brakeForce;
+      else engF = -inp.brake * CONFIG.CAR.engineForce * 0.65;
+    }
+    if (inp.hb) hbF = CONFIG.CAR.hbBrakeForce;
+
+    // Surface friction (Asphalt vs Beach Sand vs Shallow Water)
+    const surfMult = inWater ? 0.55 : (onBeach ? 0.68 : 1.0);
+    vehicle.wheelInfos[0].frictionSlip = CONFIG.CAR.frontGrip * surfMult;
+    vehicle.wheelInfos[1].frictionSlip = CONFIG.CAR.frontGrip * surfMult;
+    const rearGrip = (inp.hb ? CONFIG.CAR.rearDriftGrip : CONFIG.CAR.rearGrip) * surfMult;
+    vehicle.wheelInfos[2].frictionSlip = rearGrip;
+    vehicle.wheelInfos[3].frictionSlip = rearGrip;
+
+    // RWD drive + brakes
+    vehicle.applyEngineForce(engF, 2);
+    vehicle.applyEngineForce(engF, 3);
+    vehicle.setBrake(brkF, 0); vehicle.setBrake(brkF, 1);
+    vehicle.setBrake(Math.max(brkF, hbF), 2); vehicle.setBrake(Math.max(brkF, hbF), 3);
+
+    // Subtle water drag
+    if (inWater && chassisBody.position.y < 0.8) {
+      chassisBody.velocity.x *= (1 - 1.4 * rawDt);
+      chassisBody.velocity.z *= (1 - 1.4 * rawDt);
+    }
+
+    // Step cannon-es at fixed 120 Hz
+    acc += rawDt;
+    let steps = 0;
+    while (acc >= CONFIG.FIXED_DT && steps < 6) {
+      physWorld.step(CONFIG.FIXED_DT);
+      acc -= CONFIG.FIXED_DT;
+      steps++;
+    }
+    if (steps === 6) acc = 0;
+  }
+
+  // Sync car mesh & 4 wheels from cannon-es transforms
+  carVisual.root.position.copy(chassisBody.position);
+  carVisual.root.quaternion.copy(chassisBody.quaternion);
+  carVisual.tailMat.emissiveIntensity = (inp.brake > 0.05 || inp.hb) ? 2.8 : 0.45;
+
+  let grounded = 0, maxSlip = 0;
+  for (let i = 0; i < 4; i++) {
+    vehicle.updateWheelTransform(i);
+    const wi = vehicle.wheelInfos[i];
+    carVisual.wheelMeshes[i].position.copy(wi.worldTransform.position);
+    carVisual.wheelMeshes[i].quaternion.copy(wi.worldTransform.quaternion);
+    if (wi.isInContact) grounded++;
+    if (i >= 2 && wi.isInContact && (inp.hb || Math.abs(wi.deltaRotation) > 0.15) && speedMs > 6) {
+      const skidAmt = Math.abs(wi.skidInfo - 1);
+      maxSlip = Math.max(maxSlip, skidAmt + (inp.hb ? 0.6 : 0));
+      if (Math.random() < (inp.hb || onBeach ? 0.65 : 0.25)) {
+        const col = inWater ? 0xdff5ff : (onBeach ? 0xd9bc86 : 0xd8dce3);
+        spawnParticle(wi.worldTransform.position.x, wi.worldTransform.position.y - 0.18, wi.worldTransform.position.z, (Math.random() - 0.5) * 2, 0.8 + Math.random(), (Math.random() - 0.5) * 2, 0.65, 0.35, 1.45, col);
+      }
+    }
+  }
+
+  // Track jumps & drift points
+  if (playing) {
+    if (grounded === 0) {
+      if (airTime === 0) launchPos.copy(carVisual.root.position);
+      airTime += rawDt;
+    } else if (airTime > 0.45) {
+      const d = Math.hypot(carVisual.root.position.x - launchPos.x, carVisual.root.position.z - launchPos.z);
+      if (d > 10) { bestJump = Math.max(bestJump, Math.round(d)); toast(`Airborne! ${Math.round(d)}m`); }
+      airTime = 0;
+    } else airTime = 0;
+
+    if (grounded > 0 && speedMs > 8 && (inp.hb || maxSlip > 0.45)) driftScore += speedMs * rawDt * 18;
+  }
+
+  // Update particles
+  for (let i = 0; i < MAX_PARTICLES; i++) {
+    const p = pPool[i];
+    if (p.life <= 0) { _m1.makeScale(0, 0, 0); pIM.setMatrixAt(i, _m1); continue; }
+    p.life -= rawDt; p.x += p.vx * rawDt; p.y += p.vy * rawDt; p.z += p.vz * rawDt;
+    const u = 1 - clamp(p.life / p.max, 0, 1);
+    const sc = lerp(p.s0, p.s1, u);
+    _m1.compose(_v1.set(p.x, p.y, p.z), camera.quaternion, _v2.set(sc, sc, sc));
+    pIM.setMatrixAt(i, _m1);
+    const fade = 1 - u * u;
+    pIM.setColorAt(i, _c1.setRGB(p.r * fade, p.g * fade, p.b * fade));
+  }
+  pIM.instanceMatrix.needsUpdate = true;
+  if (pIM.instanceColor) pIM.instanceColor.needsUpdate = true;
+
+  // Camera follow + speed FOV
+  if (!playing) {
+    const a = now * 0.00022;
+    camera.position.set(carVisual.root.position.x + Math.cos(a) * 10, 4.2, carVisual.root.position.z + Math.sin(a) * 10);
+    camera.lookAt(carVisual.root.position.x, 1.0, carVisual.root.position.z);
+  } else {
+    camera.fov = lerp(camera.fov, 66 + clamp(kmh * 0.08, 0, 14), clamp(rawDt * 5, 0, 1));
+    camera.updateProjectionMatrix();
+    const fwd = _v1.set(0, 0, 1).applyQuaternion(carVisual.root.quaternion);
+    if (camMode === 2) {
+      camPos.copy(carVisual.root.position).addScaledVector(fwd, 0.55).add(_v2.set(0, 0.92, 0));
+      camera.position.copy(camPos);
+      camera.lookAt(camPos.x + fwd.x * 20, camPos.y + fwd.y * 20, camPos.z + fwd.z * 20);
+    } else {
+      const dist = camMode === 1 ? 5.8 : 8.2, h = camMode === 1 ? 2.3 : 3.2;
+      const lookDir = _v2.copy(fwd).applyAxisAngle(new THREE.Vector3(0, 1, 0), inp.lookX * 1.4);
+      camPos.copy(carVisual.root.position).addScaledVector(lookDir, -dist);
+      camPos.y = Math.max(0.9, camPos.y + h);
+      camera.position.lerp(camPos, clamp(rawDt * 9, 0, 1));
+      camera.lookAt(carVisual.root.position.x + fwd.x * 5, carVisual.root.position.y + 0.9, carVisual.root.position.z + fwd.z * 5);
+    }
+  }
+  skyDome.position.copy(camera.position);
+
+  // Snap golden-hour shadow box to texel increments around player
+  const sx = Math.round(carVisual.root.position.x / 4) * 4;
+  const sz = Math.round(carVisual.root.position.z / 4) * 4;
+  dirLight.position.set(sx + sunDir.x * 160, sunDir.y * 160, sz + sunDir.z * 160);
+  dirLight.target.position.set(sx, 0, sz);
+
+  // HUD & Audio
+  const rpm = clamp(850 + (kmh % 45) * 145 + inp.throttle * 650, 850, 7200);
+  audio.update(playing, (rpm - 850) / 6350, inp.throttle, maxSlip);
+  if (playing) {
+    document.getElementById('spd-val').textContent = Math.round(kmh);
+    document.getElementById('gear-val').textContent = kmh < 2 && inp.throttle < 0.05 ? 'N' : (inp.brake > 0.2 && kmh > 2 ? 'R' : clamp(1 + ((kmh / 38) | 0), 1, 6));
+    document.getElementById('rpm-num').textContent = Math.round(rpm);
+    document.getElementById('rpm-fill').style.width = `${((rpm - 850) / 6350) * 100}%`;
+    document.getElementById('boost-num').textContent = `${Math.round(boostBar)}%`;
+    document.getElementById('boost-fill').style.width = `${boostBar}%`;
+    document.getElementById('hud-surface').textContent = `Surface: ${inWater ? 'Ocean Water' : (onBeach ? 'Beach Sand' : 'City Asphalt')}`;
+    document.getElementById('hud-drift').textContent = `Drift: ${Math.round(driftScore)} pts | Best Jump: ${bestJump}m`;
+    document.getElementById('zone-pill').textContent = inWater ? 'Breakwater Ocean' : (onBeach ? 'Meridian Beach' : 'Downtown Meridian');
+    drawMinimap();
+  }
+  if (f3) {
+    document.getElementById('perf-overlay').innerHTML = `FPS: <b>${Math.round(1 / Math.max(0.001, avgDt))}</b> (${(avgDt * 1000).toFixed(1)} ms) | Calls: ${renderer.info.render.calls} | Tris: ${renderer.info.render.triangles}`;
+  }
+  if (f4) {
+    document.getElementById('gp-debug').innerHTML = inp.gp
+      ? `<b>${inp.gp.id}</b> (${inp.gp.mapping || 'DInput'})<br>Steer: ${inp.steer.toFixed(2)} | Gas: ${inp.throttle.toFixed(2)} | Brake: ${inp.brake.toFixed(2)}`
+      : 'No controller detected. Press any button on your GP115.';
+  }
+
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
