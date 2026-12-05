@@ -340,6 +340,8 @@ setTimeout(() => {
 <script type="module">
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
 // ============================================================================
 // 1. CONFIG
@@ -520,14 +522,25 @@ function makeTex(w, h, fn, rep = 1, srgb = true) {
   return t;
 }
 
-const asphaltTex = makeTex(128, 128, (ctx, w, h) => {
-  ctx.fillStyle = '#2b2f38'; ctx.fillRect(0, 0, w, h);
-  for (let i = 0; i < 1800; i++) {
-    const v = 35 + ((Math.random() * 26) | 0);
+const asphaltTex = makeTex(256, 256, (ctx, w, h) => {
+  ctx.fillStyle = '#252932'; ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 3600; i++) {
+    const v = 30 + ((Math.random() * 28) | 0);
     ctx.fillStyle = `rgb(${v},${v + 2},${v + 5})`;
     ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
   }
-}, 20);
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  ctx.fillRect(4, 0, 3, h); ctx.fillRect(w - 7, 0, 3, h);
+}, 16);
+
+const asphaltBump = makeTex(128, 128, (ctx, w, h) => {
+  ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2000; i++) {
+    const v = 95 + ((Math.random() * 70) | 0);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+  }
+}, 24, false);
 
 const sandTex = makeTex(128, 128, (ctx, w, h) => {
   ctx.fillStyle = '#d9bc86'; ctx.fillRect(0, 0, w, h);
@@ -539,12 +552,44 @@ const sandTex = makeTex(128, 128, (ctx, w, h) => {
 
 const facadeTex = makeTex(128, 256, (ctx, w, h) => {
   ctx.fillStyle = '#79818f'; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = 'rgba(0,0,0,0.14)';
+  for (let y = 0; y < h; y += 18) ctx.fillRect(0, y, w, 2);
   for (let y = 10; y < h - 18; y += 18) {
     for (let x = 8; x < w - 10; x += 16) {
-      ctx.fillStyle = Math.random() < 0.35 ? '#ffd485' : '#232c3b';
+      ctx.fillStyle = Math.random() < 0.35 ? '#ffd485' : '#1e2736';
       ctx.fillRect(x, y, 10, 12);
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      ctx.fillRect(x, y, 10, 2);
     }
   }
+}, 1);
+
+const facadeBump = makeTex(128, 256, (ctx, w, h) => {
+  ctx.fillStyle = '#b0b0b0'; ctx.fillRect(0, 0, w, h);
+  for (let y = 10; y < h - 18; y += 18) {
+    for (let x = 8; x < w - 10; x += 16) {
+      ctx.fillStyle = '#404040'; ctx.fillRect(x, y, 10, 12);
+    }
+  }
+}, 1, false);
+
+const chevronTex = makeTex(128, 256, (ctx, w, h) => {
+  ctx.fillStyle = '#6b7280'; ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 800; i++) {
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.fillRect(Math.random() * w, Math.random() * h, 3, 3);
+  }
+  ctx.strokeStyle = '#f48c25'; ctx.lineWidth = 10;
+  for (let y = 36; y < h; y += 64) {
+    ctx.beginPath(); ctx.moveTo(20, y + 26); ctx.lineTo(w * 0.5, y); ctx.lineTo(w - 20, y + 26); ctx.stroke();
+  }
+}, 1);
+
+const pnsSignTex = makeTex(256, 64, (ctx, w, h) => {
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#3dd5b0'; ctx.lineWidth = 4; ctx.strokeRect(3, 3, w - 6, h - 6);
+  ctx.fillStyle = '#3dd5b0'; ctx.font = 'bold 24px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText("RME PAY 'N' SPRAY", w * 0.5, 41);
 }, 1);
 
 const facadeEmissive = makeTex(128, 256, (ctx, w, h) => {
@@ -616,7 +661,7 @@ function buildCoastalCityMap() {
   shootableObjects.push(cityFloor);
 
   // 2. Downtown Asphalt Road Grid + Sidewalks + Crosswalk Markings
-  const roadMat = new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.78 });
+  const roadMat = new THREE.MeshStandardMaterial({ map: asphaltTex, bumpMap: asphaltBump, bumpScale: 0.04, roughness: 0.76 });
   const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x868c94, roughness: 0.88 });
   const dashMat = new THREE.MeshBasicMaterial({ color: 0xf4c542 });
   const roadW = 14, blockSpan = 75;
@@ -672,10 +717,11 @@ function buildCoastalCityMap() {
   cwIM.instanceMatrix.needsUpdate = true;
   scene.add(cwIM);
 
-  // Raised Sidewalk Pads + Varied Multi-story Buildings with Lit Windows
+  // Raised Sidewalk Pads + Varied Multi-story Buildings with PBR Bump & Lit Windows + Rooftop AC Units
   const bldgMat = new THREE.MeshStandardMaterial({
-    map: facadeTex, emissiveMap: facadeEmissive, emissive: new THREE.Color(0xffd78a),
-    emissiveIntensity: 0.48, roughness: 0.72, metalness: 0.14
+    map: facadeTex, bumpMap: facadeBump, bumpScale: 0.08,
+    emissiveMap: facadeEmissive, emissive: new THREE.Color(0xffd78a),
+    emissiveIntensity: 0.48, roughness: 0.68, metalness: 0.18
   });
   const boxGeo = new THREE.BoxGeometry(1, 1, 1); boxGeo.translate(0, 0.5, 0);
   const swGeo = new THREE.BoxGeometry(blockSpan - roadW - 1.5, 0.22, blockSpan - roadW - 1.5);
@@ -737,6 +783,36 @@ function buildCoastalCityMap() {
   scene.add(bldgIM);
   shootableObjects.push(bldgIM);
 
+  // Rooftop AC Units on Buildings (InstancedMesh)
+  const acGeo = new THREE.BoxGeometry(2.4, 1.1, 2.0);
+  const acMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.55, metalness: 0.4 });
+  const acIM = new THREE.InstancedMesh(acGeo, acMat, bldgData.length);
+  bldgData.forEach((b, i) => {
+    _m1.compose(_v1.set(b.x + 2, b.h + 0.75, b.z - 2), _q1.identity(), _v2.set(1, 1, 1));
+    acIM.setMatrixAt(i, _m1);
+  });
+  acIM.instanceMatrix.needsUpdate = true;
+  scene.add(acIM);
+
+  // Highway Metal Guardrails along Coastal Highway & Boundary Barriers
+  const railGeo = new THREE.BoxGeometry(0.3, 0.75, 10);
+  const railMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.35, metalness: 0.75 });
+  const railSpots = [];
+  for (let z = -190; z <= 230; z += 10.5) {
+    railSpots.push({ x: 158.5, z, r: 0 }, { x: -188, z, r: 0 });
+  }
+  for (let x = -180; x <= 150; x += 10.5) {
+    railSpots.push({ x, z: -205, r: Math.PI / 2 }, { x, z: 262, r: Math.PI / 2 });
+  }
+  const railIM = new THREE.InstancedMesh(railGeo, railMat, railSpots.length);
+  railSpots.forEach((rs, i) => {
+    _q1.setFromAxisAngle(_v1.set(0, 1, 0), rs.r);
+    _m1.compose(_v2.set(rs.x, 0.42, rs.z), _q1, _v1.set(1, 1, 1));
+    railIM.setMatrixAt(i, _m1);
+  });
+  railIM.instanceMatrix.needsUpdate = true;
+  scene.add(railIM);
+
   // 3. Stunt Ramps / Mega Jumps + Speed Booster Pads
   const rampSpecs = [
     { x: 37.5, z: 37.5, w: 9, len: 16, h: 3.6, yaw: 0 },
@@ -759,7 +835,7 @@ function buildCoastalCityMap() {
     pm.rotation.x = -Math.PI / 2; pm.position.set(bp.x, 0.06, bp.z);
     scene.add(pm);
   }
-  const rampMat = new THREE.MeshStandardMaterial({ color: 0xb87a38, roughness: 0.72 });
+  const rampMat = new THREE.MeshStandardMaterial({ map: chevronTex, roughness: 0.65 });
   const stripeMat = new THREE.MeshBasicMaterial({ color: 0xf48c25 });
   for (const r of rampSpecs) {
     const pitch = Math.atan2(r.h, r.len);
@@ -959,7 +1035,7 @@ function buildCoastalCityMap() {
   const pnsPad = new THREE.Mesh(new THREE.PlaneGeometry(12, 14), new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.35 }));
   pnsPad.rotation.x = -Math.PI / 2; pnsPad.position.set(CONFIG.PAY_N_SPRAY.x, 0.06, CONFIG.PAY_N_SPRAY.z);
   const pnsMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.6 });
-  const pnsNeon = new THREE.MeshBasicMaterial({ color: 0x3dd5b0 });
+  const pnsNeon = new THREE.MeshBasicMaterial({ map: pnsSignTex });
   const pnsRoof = new THREE.Mesh(new THREE.BoxGeometry(12, 0.6, 14), pnsMat);
   pnsRoof.position.set(CONFIG.PAY_N_SPRAY.x, 4.8, CONFIG.PAY_N_SPRAY.z);
   const pnsSign = new THREE.Mesh(new THREE.BoxGeometry(10, 0.9, 0.4), pnsNeon);
@@ -1023,6 +1099,8 @@ const plateMat = new THREE.MeshStandardMaterial({ map: plateTex, roughness: 0.35
 function buildSportsCarMesh(paintHex = 0xd93829, isPolice = false) {
   const root = new THREE.Group();
   const bodyGroup = new THREE.Group();
+  const fallbackGroup = new THREE.Group();
+  bodyGroup.add(fallbackGroup);
   root.add(bodyGroup);
   const paintMat = new THREE.MeshStandardMaterial({ color: isPolice ? 0x11151d : paintHex, roughness: 0.22, metalness: 0.65, envMapIntensity: 1.25 });
   const cabinMat = isPolice ? new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.22, metalness: 0.55, envMapIntensity: 1.25 }) : paintMat;
@@ -1032,33 +1110,31 @@ function buildSportsCarMesh(paintHex = 0xd93829, isPolice = false) {
   const tailMat = new THREE.MeshStandardMaterial({ color: 0x5c0e14, emissive: 0xff1e2d, emissiveIntensity: 0.45 });
   const rimMat = new THREE.MeshStandardMaterial({ color: 0xd0d7e2, roughness: 0.25, metalness: 0.85 });
 
-  // Lower body (+Z is front)
-  const lower = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.54, 4.35), paintMat);
+  // Sculpted Fallback Body (+Z is front)
+  const lower = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.52, 4.32), paintMat);
   lower.position.y = 0.04; lower.castShadow = true; lower.receiveShadow = true;
-  bodyGroup.add(lower);
-
-  // Sloped hood (tilted downward toward +Z front)
-  const hood = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.22, 1.42), paintMat);
-  hood.position.set(0, 0.33, 1.32);
-  hood.rotation.x = 0.085;
-  hood.castShadow = true;
-  bodyGroup.add(hood);
-
-  // Cabin + Tinted glass windows (front windshield, side & rear)
-  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.48, 1.82), cabinMat);
+  const hood = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.22, 1.44), paintMat);
+  hood.position.set(0, 0.33, 1.32); hood.rotation.x = 0.095; hood.castShadow = true;
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.60, 0.48, 1.82), cabinMat);
   cabin.position.set(0, 0.52, -0.18); cabin.castShadow = true;
-  const glassWrap = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.36, 1.56), glassMat);
+  const glassWrap = new THREE.Mesh(new THREE.BoxGeometry(1.63, 0.36, 1.56), glassMat);
   glassWrap.position.set(0, 0.53, -0.18);
-  const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.42, 0.72), glassMat);
-  windshield.position.set(0, 0.49, 0.68);
-  windshield.rotation.x = -0.68;
-  bodyGroup.add(cabin, glassWrap, windshield);
+  const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.42, 0.72), glassMat);
+  windshield.position.set(0, 0.49, 0.68); windshield.rotation.x = -0.68;
+  const grille = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.20, 0.08), trimMat);
+  grille.position.set(0, 0.02, 2.18);
+  fallbackGroup.add(lower, hood, cabin, glassWrap, windshield, grille);
 
-  // Side mirrors
+  // Side mirrors & sculpted fender flares
   for (const sx of [-1.04, 1.04]) {
     const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.16), paintMat);
     mirror.position.set(sx, 0.38, 0.58);
-    bodyGroup.add(mirror);
+    fallbackGroup.add(mirror);
+  }
+  for (const [fx, fz] of [[-0.96, 1.42], [0.96, 1.42], [-0.96, -1.42], [0.96, -1.42]]) {
+    const arch = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.92), trimMat);
+    arch.position.set(fx, 0.08, fz);
+    fallbackGroup.add(arch);
   }
 
   // Rear Spoiler (twin uprights + wing)
@@ -1066,9 +1142,9 @@ function buildSportsCarMesh(paintHex = 0xd93829, isPolice = false) {
   wing.position.set(0, 0.58, -1.98); wing.castShadow = true;
   const postL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.24, 0.18), trimMat); postL.position.set(-0.62, 0.44, -1.96);
   const postR = postL.clone(); postR.position.x = 0.62;
-  bodyGroup.add(wing, postL, postR);
+  fallbackGroup.add(wing, postL, postR);
 
-  // Front & rear bumpers + custom RME-01 license plates + dual exhausts
+  // Front & rear bumpers + exhausts (in fallback) + custom RME-01 license plates (always on bodyGroup!)
   const fBump = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.22, 0.18), trimMat); fBump.position.set(0, -0.12, 2.18);
   const rBump = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.22, 0.18), trimMat); rBump.position.set(0, -0.12, -2.18);
   const fPlate = new THREE.Mesh(plateGeo, plateMat); fPlate.position.set(0, -0.10, 2.28);
@@ -1076,13 +1152,14 @@ function buildSportsCarMesh(paintHex = 0xd93829, isPolice = false) {
   const exGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.22, 8); exGeo.rotateX(Math.PI / 2);
   const exL = new THREE.Mesh(exGeo, rimMat); exL.position.set(-0.55, -0.16, -2.24);
   const exR = exL.clone(); exR.position.x = 0.55;
-  bodyGroup.add(fBump, rBump, fPlate, rPlate, exL, exR);
+  fallbackGroup.add(fBump, rBump, exL, exR);
+  bodyGroup.add(fPlate, rPlate);
 
   // Headlights (+Z) & Glowing Red Brake Taillights (-Z)
   for (const sx of [-0.66, 0.66]) {
     const hl = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.13, 0.08), headMat); hl.position.set(sx, 0.14, 2.17);
     const tl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.08), tailMat); tl.position.set(sx, 0.16, -2.17);
-    bodyGroup.add(hl, tl);
+    fallbackGroup.add(hl, tl);
   }
 
   let lightbarL = null, lightbarR = null, lightbarLight = null;
@@ -1117,7 +1194,7 @@ function buildSportsCarMesh(paintHex = 0xd93829, isPolice = false) {
     scene.add(wg);
     wheelMeshes.push(wg);
   }
-  return { root, bodyGroup, wheelMeshes, headMat, tailMat, paintMat, cabinMat, lightbarL, lightbarR, lightbarLight };
+  return { root, bodyGroup, fallbackGroup, wheelMeshes, headMat, tailMat, paintMat, cabinMat, lightbarL, lightbarR, lightbarLight };
 }
 
 function buildMotorbikeMesh(paintHex = 0xf97316) {
@@ -1284,8 +1361,64 @@ function createVehicle({ x, z, yaw = 0, color = 0xd93829, name = 'Sports Car', i
   visual.root.traverse(obj => { if (obj.isMesh) { obj.userData.physBody = chassisBody; obj.userData.carRef = carObj; } });
   chassisBody.userData = { carRef: carObj };
   shootableObjects.push(visual.root);
+  applyGLBToVehicle(carObj);
 
   return carObj;
+}
+
+// Cached .glb Vehicle Loader (Official Khronos CORS-safe models + instant offline fallbacks)
+const glbCache = {};
+const gltfLoader = new GLTFLoader();
+const dracoLoader = new DRACOLoader();
+dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
+gltfLoader.setDRACOLoader(dracoLoader);
+
+function applyGLBToVehicle(carObj) {
+  if (!carObj || carObj.isBike || carObj.glbApplied || !carObj.visual.fallbackGroup) return;
+  const key = carObj.isMonster ? 'truck' : 'car';
+  const tmpl = glbCache[key];
+  if (!tmpl) return;
+  const clone = tmpl.clone(true);
+  const box = new THREE.Box3().setFromObject(clone);
+  const size = box.getSize(new THREE.Vector3());
+  if (size.x > size.z) clone.rotation.y = Math.PI / 2;
+  const rotBox = new THREE.Box3().setFromObject(clone);
+  const rotSize = rotBox.getSize(new THREE.Vector3());
+  const scale = 4.15 / Math.max(0.1, rotSize.z);
+  clone.scale.setScalar(scale);
+  const finalBox = new THREE.Box3().setFromObject(clone);
+  const center = finalBox.getCenter(new THREE.Vector3());
+  clone.position.set(-center.x, -finalBox.min.y - 0.22, -center.z);
+  clone.traverse(o => {
+    if (o.isMesh) {
+      o.castShadow = true; o.receiveShadow = true;
+      o.userData.physBody = carObj.chassisBody;
+      o.userData.carRef = carObj;
+      const n = (o.name || '').toLowerCase();
+      if (!n.includes('wheel') && !n.includes('tire') && !n.includes('glass') && !n.includes('window')) {
+        if (o.material && o.material.color) {
+          const c = o.material.color;
+          if ((c.r + c.g + c.b) > 0.25 && !carObj.isPolice) o.material = carObj.visual.paintMat;
+        }
+      }
+    }
+  });
+  carObj.visual.fallbackGroup.visible = false;
+  carObj.visual.bodyGroup.add(clone);
+  carObj.glbApplied = true;
+}
+
+function preloadVehicleGLBs() {
+  const urls = {
+    car: 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/ToyCar/glTF-Binary/ToyCar.glb',
+    truck: 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CesiumMilkTruck/glTF-Binary/CesiumMilkTruck.glb'
+  };
+  Object.entries(urls).forEach(([key, url]) => {
+    gltfLoader.load(url, (gltf) => {
+      glbCache[key] = gltf.scene;
+      vehicles.forEach(v => applyGLBToVehicle(v));
+    }, undefined, () => {});
+  });
 }
 
 const vehicles = [
@@ -1298,6 +1431,7 @@ const vehicles = [
   createVehicle({ x: 152, z: 8, yaw: 0, color: 0x38bdf8, name: 'Coastal Street Bike', isBike: true }),
   createVehicle({ x: 178, z: -55, yaw: Math.PI * 0.85, color: 0xf97316, name: 'Beach Runner' })
 ];
+preloadVehicleGLBs();
 
 let activeCar = null; // null when on foot, Vehicle object when driving
 let lastCar = vehicles[0];

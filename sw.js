@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rust-meridian-v1';
+const CACHE_NAME = 'rme-cache-v2';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
