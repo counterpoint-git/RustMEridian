@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#d9531e">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <title>Rust MEridian - Coastal City Driving</title>
 <style>
   :root { --bg: rgba(12,15,22,0.84); --border: rgba(255,255,255,0.14); --accent: #f48c25; --accent2: #3dd5b0; --text: #eef1f6; --muted: #98a2b3; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
@@ -241,6 +246,7 @@
     <div id="menu-stats" style="font-size:11px;color:#cbd5e1;font-family:var(--mono);margin-bottom:12px"></div>
     <div style="display:flex;flex-direction:column;gap:9px">
       <button class="primary" id="btn-play">Hit the Road</button>
+      <button id="btn-install-app" class="hidden" style="background:rgba(61,213,176,0.18);border-color:var(--accent2);color:var(--accent2)">INSTALL APP</button>
       <button id="btn-reset-car">Reset Car to Downtown</button>
       <button id="btn-reset-save" style="font-size:12px;color:#fca5a5;border-color:rgba(239,68,68,0.35)">Settings: Reset Save</button>
     </div>
@@ -300,6 +306,28 @@
 
 <script>
 window.__dqReady = false;
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('btn-install-app')?.classList.remove('hidden');
+});
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  document.getElementById('btn-install-app')?.classList.add('hidden');
+});
+document.getElementById('btn-install-app')?.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('btn-install-app')?.classList.add('hidden');
+});
 setTimeout(() => {
   if (!window.__dqReady) {
     document.getElementById('fatal-title').textContent = 'Engine Load Failed';
