@@ -332,11 +332,11 @@ const CONFIG = {
     suspDampComp: 4.4,
     suspRest: 0.34,
     suspTravel: 0.28,
-    rollInfluence: 0.05,
+    rollInfluence: 0.02,
     wheelRadius: 0.37,
-    frontGrip: 3.6,
-    rearGrip: 3.1,
-    rearDriftGrip: 1.15
+    frontGrip: 4.2,
+    rearGrip: 4.4,
+    rearDriftGrip: 1.6
   },
   BIKE: {
     mass: 220,
@@ -1167,7 +1167,7 @@ const wheelOptsBase = {
 
 function createVehicle({ x, z, yaw = 0, color = 0xd93829, name = 'Sports Car', isPolice = false, isBike = false, isMonster = false }) {
   const visual = isBike ? buildMotorbikeMesh(color) : buildSportsCarMesh(color, isPolice);
-  visual.bodyGroup.position.y = isMonster ? 0.35 : 0.18;
+  visual.bodyGroup.position.y = isMonster ? 0.42 : 0.28;
   if (isMonster) {
     visual.bodyGroup.scale.set(1.18, 1.28, 1.12);
     visual.wheelMeshes.forEach(w => w.scale.set(1.55, 1.65, 1.65));
@@ -1176,18 +1176,18 @@ function createVehicle({ x, z, yaw = 0, color = 0xd93829, name = 'Sports Car', i
   const chassisBody = new CANNON.Body({
     mass,
     position: new CANNON.Vec3(x, isMonster ? 1.85 : 1.25, z),
-    angularDamping: isBike ? 0.45 : 0.32,
+    angularDamping: isBike ? 0.45 : 0.36,
     linearDamping: 0.03
   });
   chassisBody.allowSleep = false;
   chassisBody.quaternion.setFromEuler(0, yaw, 0);
-  // Offset collision shape upward so physics Center of Mass sits low near the axles (prevents rollover)
+  // Offset collision shape upward so physics Center of Mass sits close to the wheel axles
   if (isBike) {
-    chassisBody.addShape(new CANNON.Box(new CANNON.Vec3(0.28, 0.34, 1.02)), new CANNON.Vec3(0, 0.18, 0));
+    chassisBody.addShape(new CANNON.Box(new CANNON.Vec3(0.28, 0.34, 1.02)), new CANNON.Vec3(0, 0.24, 0));
   } else if (isMonster) {
-    chassisBody.addShape(new CANNON.Box(new CANNON.Vec3(1.12, 0.45, 2.35)), new CANNON.Vec3(0, 0.24, 0));
+    chassisBody.addShape(new CANNON.Box(new CANNON.Vec3(1.12, 0.45, 2.35)), new CANNON.Vec3(0, 0.32, 0));
   } else {
-    chassisBody.addShape(new CANNON.Box(new CANNON.Vec3(0.96, 0.34, 2.15)), new CANNON.Vec3(0, 0.18, 0));
+    chassisBody.addShape(new CANNON.Box(new CANNON.Vec3(0.96, 0.34, 2.15)), new CANNON.Vec3(0, 0.28, 0));
   }
 
   const vehicle = new CANNON.RaycastVehicle({
@@ -1208,7 +1208,7 @@ function createVehicle({ x, z, yaw = 0, color = 0xd93829, name = 'Sports Car', i
         dampingCompression: CONFIG.BIKE.suspDampComp,
         maxSuspensionTravel: CONFIG.BIKE.suspTravel,
         rollInfluence: 0.02,
-        frictionSlip: idx === 0 ? 3.8 : 3.4,
+        frictionSlip: idx === 0 ? 4.2 : 4.4,
         chassisConnectionPointLocal: new CANNON.Vec3(p[0], p[1], p[2]),
         isFrontWheel: idx === 0
       });
@@ -3139,13 +3139,15 @@ function animate(now) {
         } else if (inp.throttle < 0.02 && Math.abs(fwdSpeed) > 1) {
           brkF = 2.5; // gentle engine braking
         }
+        veh.wheelInfos[0].frictionSlip = 4.2 * surfMult;
+        veh.wheelInfos[1].frictionSlip = (inp.hb ? 1.6 : 4.4) * surfMult;
         veh.applyEngineForce(-engF, 1);
         veh.setBrake(brkF, 0);
         veh.setBrake(brkF, 1);
 
         // Fixed bike lean (turns left -> leans left -Z!) + Wheelie with Space
         const bikeYaw = Math.atan2(_v1.x, _v1.z);
-        const lean = inp.steer * clamp(kmh / 50, 0.12, 1) * 0.40;
+        const lean = inp.steer * clamp(kmh / 50, 0.12, 1) * 0.32;
         const wheelie = (inp.hb && inp.throttle > 0.2 && kmh > 8) ? -0.34 : 0;
         _q1.setFromEuler(new THREE.Euler(wheelie, bikeYaw, lean, 'YXZ'));
         cb.quaternion.slerp(new CANNON.Quaternion(_q1.x, _q1.y, _q1.z, _q1.w), clamp(rawDt * 12, 0, 1), cb.quaternion);
@@ -3177,13 +3179,22 @@ function animate(now) {
         veh.setBrake(brkF, 0); veh.setBrake(brkF, 1);
         veh.setBrake(Math.max(brkF, hbF), 2); veh.setBrake(Math.max(brkF, hbF), 3);
 
-        // Anti-roll bar force comparing left & right wheel suspension compression
+        // Firm anti-roll stabilizer comparing left & right wheel suspension + clamp extreme roll
         const rollDiffF = veh.wheelInfos[0].suspensionLength - veh.wheelInfos[1].suspensionLength;
         const rollDiffR = veh.wheelInfos[2].suspensionLength - veh.wheelInfos[3].suspensionLength;
-        const antiRoll = (rollDiffF + rollDiffR) * 1400;
+        const antiRoll = (rollDiffF + rollDiffR) * 3200;
         const fwdAxis = _v2.set(0, 0, 1).applyQuaternion(activeCar.visual.root.quaternion);
         cb.torque.x += fwdAxis.x * antiRoll;
         cb.torque.z += fwdAxis.z * antiRoll;
+        const rollEuler = new THREE.Euler().setFromQuaternion(activeCar.visual.root.quaternion, 'YXZ');
+        if (Math.abs(rollEuler.z) > 0.12) {
+          rollEuler.z = clamp(rollEuler.z, -0.18, 0.18);
+          _q1.setFromEuler(rollEuler);
+          cb.quaternion.set(_q1.x, _q1.y, _q1.z, _q1.w);
+          const rollVel = fwdAxis.x * cb.angularVelocity.x + fwdAxis.z * cb.angularVelocity.z;
+          cb.angularVelocity.x -= fwdAxis.x * rollVel * 0.6;
+          cb.angularVelocity.z -= fwdAxis.z * rollVel * 0.6;
+        }
       }
 
       // Pay 'n' Spray Garage Repair + Respray + Clear Wanted
@@ -3199,16 +3210,24 @@ function animate(now) {
         }
       }
 
-      // Grounded-only aerodynamic downforce & yaw assist (ZERO downforce while airborne!)
+      // Grounded-only lateral grip damping, aerodynamic downforce & yaw assist (ZERO downforce while airborne!)
       const wheelsTouching = veh.wheelInfos.filter(w => w.isInContact).length;
       if (wheelsTouching >= (activeCar.isBike ? 1 : 2)) {
+        // Lateral grip damping: 35% per 1/60s step normally; reduced to 8% only during deliberate Handbrake drifts
+        const rightAxis = _v2.set(1, 0, 0).applyQuaternion(activeCar.visual.root.quaternion);
+        const latVel = rightAxis.x * cb.velocity.x + rightAxis.z * cb.velocity.z;
+        const latFactor = inp.hb ? 0.08 : 0.35;
+        const latDamp = 1 - Math.pow(1 - latFactor, rawDt * 60);
+        cb.velocity.x -= rightAxis.x * latVel * latDamp;
+        cb.velocity.z -= rightAxis.z * latVel * latDamp;
+
         if (speedMs > 6) {
           const downforce = speedMs * speedMs * (activeCar.isBike ? 0.14 : 0.65);
           cb.applyForce(new CANNON.Vec3(0, -downforce, 0), cb.position);
         }
         if (Math.abs(inp.steer) > 0.05 && speedMs > 4 && !inp.hb) {
           const yawTarget = -inp.steer * clamp(kmh / 55, 0.25, 1.0) * (activeCar.isBike ? 1.8 : 1.35) * (fwdSpeed >= 0 ? 1 : -1);
-          cb.angularVelocity.y = lerp(cb.angularVelocity.y, yawTarget, clamp(rawDt * 4.5, 0, 1));
+          cb.angularVelocity.y = lerp(cb.angularVelocity.y, yawTarget, clamp(rawDt * 5.0, 0, 1));
         }
       } else if (!activeCar.isBike) {
         cb.angularVelocity.x *= 0.96;
@@ -3348,7 +3367,7 @@ function animate(now) {
     v.visual.tailMat.emissiveIntensity = (isActive && (inp.brake > 0.05 || inp.hb)) ? 3.2 : 0.45;
     v.visual.headMat.emissiveIntensity = isNight ? 3.0 : 1.1;
     if (isActive) {
-      const targetRoll = -inp.steer * clamp(kmh / 95, 0, 1) * 0.05;
+      const targetRoll = -inp.steer * clamp(kmh / 110, 0, 1) * 0.022;
       const targetPitch = (inp.brake > 0.05 && kmh > 6) ? 0.04 : (-inp.throttle * 0.02);
       v.visual.bodyGroup.rotation.z = lerp(v.visual.bodyGroup.rotation.z, targetRoll, clamp(rawDt * 8, 0, 1));
       v.visual.bodyGroup.rotation.x = lerp(v.visual.bodyGroup.rotation.x, targetPitch, clamp(rawDt * 8, 0, 1));
