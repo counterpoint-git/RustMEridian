@@ -1410,7 +1410,6 @@ function applyGLBToVehicle(carObj) {
 
 function preloadVehicleGLBs() {
   const urls = {
-    car: 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/ToyCar/glTF-Binary/ToyCar.glb',
     truck: 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CesiumMilkTruck/glTF-Binary/CesiumMilkTruck.glb'
   };
   Object.entries(urls).forEach(([key, url]) => {
@@ -2207,23 +2206,40 @@ const audio = {
 const keys = new Set(), just = new Set(), touch = { left: false, right: false, gas: false, brake: false, hb: false, boost: false, joyX: 0, joyY: 0, fire: false };
 let gpIdx = null, gpLabel = '', touchEnabled = isMobileDevice, slowMo = false;
 let camYaw = Math.PI, camPitch = 0.22, mouseDown = false, mouseJustDown = false;
+let driveCamYaw = 0, driveCamPitch = 0.24, driveLookIdle = 99, rightMouseDrag = false, dragLastX = 0, dragLastY = 0;
 
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 canvas.addEventListener('mousedown', (e) => {
   if (!playing) return;
+  if (e.button === 2) { rightMouseDrag = true; dragLastX = e.clientX; dragLastY = e.clientY; return; }
   if (document.pointerLockElement !== canvas) {
-    canvas.requestPointerLock?.();
+    if (mode === 'driving') { rightMouseDrag = true; dragLastX = e.clientX; dragLastY = e.clientY; }
+    else canvas.requestPointerLock?.();
     return;
   }
   if (e.button === 0) { mouseDown = true; mouseJustDown = true; }
 });
-window.addEventListener('mouseup', (e) => { if (e.button === 0) mouseDown = false; });
+window.addEventListener('mouseup', (e) => {
+  if (e.button === 0) { mouseDown = false; rightMouseDrag = false; }
+  if (e.button === 2) rightMouseDrag = false;
+});
 document.addEventListener('pointerlockchange', () => {
   if (document.pointerLockElement !== canvas) mouseDown = false;
 });
 window.addEventListener('mousemove', (e) => {
-  if (!playing || document.pointerLockElement !== canvas) return;
-  camYaw -= e.movementX * 0.0024;
-  camPitch = clamp(camPitch + e.movementY * 0.0020, -0.45, 1.15);
+  if (!playing) return;
+  let dx = 0, dy = 0;
+  if (document.pointerLockElement === canvas) { dx = e.movementX; dy = e.movementY; }
+  else if (rightMouseDrag) { dx = e.clientX - dragLastX; dy = e.clientY - dragLastY; dragLastX = e.clientX; dragLastY = e.clientY; }
+  else return;
+  if (mode === 'driving') {
+    driveCamYaw -= dx * 0.0032;
+    driveCamPitch = clamp(driveCamPitch + dy * 0.0024, -0.15, 0.95);
+    driveLookIdle = 0;
+  } else {
+    camYaw -= dx * 0.0024;
+    camPitch = clamp(camPitch + dy * 0.0020, -0.45, 1.15);
+  }
 });
 window.addEventListener('keydown', (e) => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
@@ -3650,8 +3666,22 @@ function animate(now) {
       camera.position.copy(camPos);
       camera.lookAt(camPos.x + fwd.x * 20, camPos.y + fwd.y * 20, camPos.z + fwd.z * 20);
     } else {
-      const dist = camMode === 1 ? 5.6 : (activeCar.isBike ? 5.2 : 8.2), h = camMode === 1 ? 2.2 : 3.1;
-      // Blend chase camera toward actual velocity vector for natural drift swing & acceleration lag
+      const dist = camMode === 1 ? 5.6 : (activeCar.isBike ? 5.2 : 8.2);
+      // Q / E or Gamepad right-stick free-look while driving
+      const qLook = (keys.has('KeyQ') ? 1 : 0) - (keys.has('KeyE') ? 1 : 0);
+      if (Math.abs(qLook) > 0 || Math.abs(inp.lookX) > 0.05) {
+        driveCamYaw += (qLook * 2.1 - inp.lookX * 2.2) * rawDt;
+        driveLookIdle = 0;
+      } else {
+        driveLookIdle += rawDt;
+      }
+      // Only gently auto-center back behind vehicle after ~2s of no look input while accelerating
+      if (driveLookIdle > 2.0 && Math.abs(inp.throttle) > 0.1) {
+        driveCamYaw = lerp(driveCamYaw, 0, clamp(rawDt * 2.2, 0, 1));
+        driveCamPitch = lerp(driveCamPitch, 0.24, clamp(rawDt * 2.2, 0, 1));
+      }
+
+      // Blend base direction toward actual velocity vector for natural drift swing & acceleration lag
       const vel = activeCar.chassisBody.velocity;
       const hSpd = Math.hypot(vel.x, vel.z);
       const trackDir = _v2.copy(fwd);
@@ -3659,11 +3689,13 @@ function animate(now) {
         const vNorm = new THREE.Vector3(vel.x / hSpd, 0, vel.z / hSpd);
         trackDir.lerp(vNorm, clamp((hSpd - 4.5) / 14, 0, 0.55)).normalize();
       }
-      trackDir.applyAxisAngle(new THREE.Vector3(0, 1, 0), inp.lookX * 1.4);
-      camPos.copy(activeCar.visual.root.position).addScaledVector(trackDir, -dist);
-      camPos.y = Math.max(0.9, camPos.y + h);
-      camera.position.lerp(camPos, clamp(rawDt * 7.5, 0, 1));
-      camera.lookAt(activeCar.visual.root.position.x + fwd.x * 4.5, activeCar.visual.root.position.y + 0.9, activeCar.visual.root.position.z + fwd.z * 4.5);
+      trackDir.applyAxisAngle(new THREE.Vector3(0, 1, 0), driveCamYaw);
+      const horizD = dist * Math.cos(driveCamPitch);
+      const vertH = (camMode === 1 ? 0.9 : 1.3) + dist * Math.sin(driveCamPitch);
+      camPos.copy(activeCar.visual.root.position).addScaledVector(trackDir, -horizD);
+      camPos.y = Math.max(0.8, activeCar.visual.root.position.y + vertH);
+      camera.position.lerp(camPos, clamp(rawDt * 12, 0, 1));
+      camera.lookAt(activeCar.visual.root.position.x + trackDir.x * 3.5, activeCar.visual.root.position.y + 0.95, activeCar.visual.root.position.z + trackDir.z * 3.5);
     }
   } else {
     // Third-person orbit camera around character (with slight over-shoulder offset when armed)
