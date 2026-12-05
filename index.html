@@ -83,6 +83,12 @@
   .tbtn { width: 56px; height: 56px; border-radius: 12px; background: rgba(15,19,27,0.68); border: 2px solid rgba(255,255,255,0.22); color: #fff; font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; touch-action: none; text-align: center; }
   #rotate-banner { position: fixed; top: 0; left: 0; right: 0; background: rgba(244,140,37,0.94); color: #111; font-size: 12px; font-weight: 800; text-align: center; padding: 5px; z-index: 90; display: none; }
   @media (orientation: portrait) and (max-width: 900px) { #rotate-banner { display: block; } }
+  #profile-modal { position: fixed; inset: 0; z-index: 70; background: rgba(8,10,16,0.82); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  #profile-modal input { width: 100%; padding: 11px 12px; border-radius: 7px; border: 1px solid var(--border); background: rgba(255,255,255,0.08); color: #fff; font: inherit; font-size: 15px; outline: none; margin: 10px 0 14px; }
+  #profile-modal input:focus { border-color: var(--accent); }
+  .swatch-row { display: flex; gap: 6px; justify-content: space-between; padding: 4px 2px; }
+  .swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.3); cursor: pointer; }
+  .swatch.active { border-color: #fff; transform: scale(1.14); }
 </style>
 
 <script type="importmap">
@@ -101,10 +107,16 @@
 <div id="hud" class="hidden">
   <div id="top-left">
     <div class="card">
-      <div style="font-size:13px;font-weight:700;color:var(--accent)">RUST MERIDIAN</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span style="font-size:13px;font-weight:700;color:var(--accent)">RUST MERIDIAN</span>
+        <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:#e2e8f0;font-weight:700">
+          <span id="hud-user">Racer_01</span>
+          <button id="btn-edit-profile" title="Rename Driver" style="padding:2px 5px;font-size:10px;border-radius:4px;pointer-events:auto">&#9998;</button>
+        </span>
+      </div>
       <div style="font-size:12px;color:var(--muted);margin-top:2px" id="hud-surface">Surface: Asphalt</div>
       <div style="font-size:12px;color:var(--accent2);margin-top:3px;font-family:var(--mono)" id="hud-drift">Drift: 0 pts | Best Jump: 0m</div>
-      <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:3px;font-family:var(--mono)"><span id="hud-cash" style="color:#4ade80;font-weight:700">$0</span><span id="hud-escape" style="color:#38bdf8"></span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:3px;font-family:var(--mono)"><span id="hud-cash" style="color:#4ade80;font-weight:800">&#8377;5,000</span><span id="hud-escape" style="color:#38bdf8"></span></div>
       <div class="bar-wrap" style="margin-top:7px"><div class="bar-lbl"><span>HEALTH</span><span id="hp-num">100</span></div><div class="bar-bg"><div class="bar-fill" id="hp-fill" style="width:100%;background:#22c55e"></div></div></div>
     </div>
   </div>
@@ -190,15 +202,28 @@
 
 <div id="phone-modal" class="card hidden">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
-    <span style="font-size:12px;font-weight:800;color:var(--accent)">IBD3D GARAGE PHONE</span>
+    <span style="font-size:12px;font-weight:800;color:var(--accent)">GARAGE &amp; SHOP (<span id="phone-cash" style="color:#4ade80">&#8377;5,000</span>)</span>
     <span style="font-size:10px;color:var(--muted);cursor:pointer" id="btn-phone-close">&#10005;</span>
   </div>
-  <button id="sp-car"><span>Spawn Sports Car</span><span style="color:var(--accent)">#101</span></button>
-  <button id="sp-bike"><span>Spawn Stunt Bike</span><span style="color:var(--accent)">#202</span></button>
-  <button id="sp-cop"><span>Spawn Police Cruiser</span><span style="color:var(--accent)">#911</span></button>
-  <button id="sp-monster"><span>Spawn Monster Truck</span><span style="color:var(--accent)">#777</span></button>
+  <button id="sp-car" data-shop="car"><span>Sports Car</span><span class="shop-tag" style="color:var(--accent2)">SPAWN</span></button>
+  <button id="sp-bike" data-shop="bike"><span>Stunt Bike</span><span class="shop-tag" style="color:var(--accent2)">SPAWN</span></button>
+  <button id="sp-heavybike" data-shop="heavybike"><span>Heavy Stunt Bike</span><span class="shop-tag" style="color:var(--accent)">BUY &#8377;8,500</span></button>
+  <button id="sp-hypercar" data-shop="hypercar"><span>Apex Hypercar</span><span class="shop-tag" style="color:var(--accent)">BUY &#8377;12,000</span></button>
+  <button id="sp-cop" data-shop="police"><span>Police Interceptor</span><span class="shop-tag" style="color:var(--accent)">BUY &#8377;15,000</span></button>
+  <button id="sp-monster" data-shop="monster"><span>Monster Truck</span><span class="shop-tag" style="color:var(--accent)">BUY &#8377;20,000</span></button>
+  <div style="font-size:10px;color:var(--muted);margin-top:2px">GARAGE PAINT</div>
+  <div class="swatch-row" id="paint-swatches">
+    <div class="swatch" data-col="0xd93829" style="background:#d93829"></div>
+    <div class="swatch" data-col="0x2563eb" style="background:#2563eb"></div>
+    <div class="swatch" data-col="0x10b981" style="background:#10b981"></div>
+    <div class="swatch" data-col="0xf59e0b" style="background:#f59e0b"></div>
+    <div class="swatch" data-col="0x8b5cf6" style="background:#8b5cf6"></div>
+    <div class="swatch" data-col="0xf43f5e" style="background:#f43f5e"></div>
+    <div class="swatch" data-col="0xe5e7eb" style="background:#e5e7eb"></div>
+  </div>
   <button id="sp-repair"><span>Repair / Flip Vehicle</span><span style="color:var(--accent2)">FIX</span></button>
   <button id="sp-slowmo"><span>Slow-Mo Stunt Cam</span><span id="slowmo-lbl" style="color:var(--muted)">OFF</span></button>
+  <button id="btn-reset-save-phone" style="border-color:rgba(239,68,68,0.45);color:#fca5a5"><span>Reset Save Data</span><span>&#9888;</span></button>
 </div>
 <div id="rotate-banner">Rotate to Landscape for Best Driving &amp; Touch Experience</div>
 
@@ -212,10 +237,12 @@
     <p style="margin:0 0 14px;font-size:13px;color:var(--muted);line-height:1.45">
       Golden-hour coastal city &amp; sandy beach. Powered by Three.js + cannon-es RaycastVehicle physics.
     </p>
-    <div id="menu-gp" style="font-size:12px;color:var(--accent2);margin-bottom:12px"></div>
+    <div id="menu-gp" style="font-size:12px;color:var(--accent2);margin-bottom:6px"></div>
+    <div id="menu-stats" style="font-size:11px;color:#cbd5e1;font-family:var(--mono);margin-bottom:12px"></div>
     <div style="display:flex;flex-direction:column;gap:9px">
       <button class="primary" id="btn-play">Hit the Road</button>
       <button id="btn-reset-car">Reset Car to Downtown</button>
+      <button id="btn-reset-save" style="font-size:12px;color:#fca5a5;border-color:rgba(239,68,68,0.35)">Settings: Reset Save</button>
     </div>
     <div style="margin-top:14px;font-size:11px;color:var(--muted);line-height:1.5">
       <b>On Foot:</b> WASD Move &middot; Shift Sprint &middot; Space Jump &middot; Click Lock Mouse &middot; 1-3 Weapons &middot; LMB Shoot &middot; <b>F</b> Enter/Exit Car<br>
@@ -252,6 +279,15 @@
   <h1>BUSTED</h1>
   <p style="margin:0;color:#e2e8f0;font-size:15px">Released from Meridian Precinct.</p>
   <button class="primary" id="btn-respawn-busted" style="padding:11px 24px;font-size:15px">Respawn Outside Precinct</button>
+</div>
+
+<div id="profile-modal" class="hidden">
+  <div class="modal" style="max-width:360px">
+    <h2 style="margin:0 0 4px;color:var(--accent);font-size:20px">DRIVER PROFILE</h2>
+    <p style="margin:0;font-size:12px;color:var(--muted)">Enter your Driver Username to save your cash, garage unlocks &amp; stats.</p>
+    <input type="text" id="username-input" maxlength="16" placeholder="Racer_01" autocomplete="off" />
+    <button class="primary" id="btn-save-profile" style="width:100%">Save &amp; Continue</button>
+  </div>
 </div>
 
 <div id="fatal-screen" class="hidden">
@@ -291,9 +327,9 @@ const CONFIG = {
     hbBrakeForce: 85,
     maxSteerLow: 0.56,
     maxSteerHigh: 0.16,
-    suspStiff: 44,
-    suspDampRelax: 5.2,
-    suspDampComp: 4.8,
+    suspStiff: 38,
+    suspDampRelax: 5.0,
+    suspDampComp: 4.4,
     suspRest: 0.34,
     suspTravel: 0.28,
     rollInfluence: 0.05,
@@ -381,15 +417,33 @@ canvas.addEventListener('webglcontextlost', (e) => {
 canvas.addEventListener('webglcontextrestored', () => document.getElementById('fatal-screen').classList.add('hidden'));
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0xe6b587, 0.00145);
+scene.fog = new THREE.FogExp2(0xbad8eb, 0.00115);
 const camera = new THREE.PerspectiveCamera(66, window.innerWidth / window.innerHeight, 0.25, 1200);
 
-// Golden-hour DirectionalLight with 2048x2048 shadow map & tight block bounds + HemisphereLight
-const hemiLight = new THREE.HemisphereLight(0x9fd0ff, 0x5c4734, 0.85);
+// Procedural PMREMGenerator Sky/Ground Environment Reflection Map for Glossy Cars & Chrome
+const pmremGen = new THREE.PMREMGenerator(renderer);
+const envScene = new THREE.Scene();
+envScene.add(new THREE.Mesh(
+  new THREE.SphereGeometry(50, 16, 12),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    vertexShader: `varying vec3 vP; void main(){ vP=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader: `varying vec3 vP; void main(){
+      vec3 sky = mix(vec3(0.75, 0.88, 0.98), vec3(0.22, 0.55, 0.92), clamp(vP.y, 0.0, 1.0));
+      vec3 grd = vec3(0.28, 0.30, 0.26);
+      gl_FragColor = vec4(vP.y >= 0.0 ? sky : mix(vec3(0.55, 0.58, 0.56), grd, clamp(-vP.y * 3.0, 0.0, 1.0)), 1.0);
+    }`
+  })
+));
+scene.environment = pmremGen.fromScene(envScene, 0.04).texture;
+pmremGen.dispose();
+
+// Bright Sunny IBD3D DirectionalLight + HemisphereLight (0x87ceeb sky, 0x556655 ground bounce)
+const hemiLight = new THREE.HemisphereLight(0x87ceeb, 0x556655, 1.05);
 scene.add(hemiLight);
 
-const sunDir = new THREE.Vector3(0.75, 0.34, 0.56).normalize();
-const dirLight = new THREE.DirectionalLight(0xffcb88, 2.7);
+const sunDir = new THREE.Vector3(0.65, 0.72, 0.45).normalize();
+const dirLight = new THREE.DirectionalLight(0xfff1d0, 2.8);
 dirLight.castShadow = true;
 dirLight.shadow.mapSize.set(2048, 2048);
 dirLight.shadow.camera.near = 10;
@@ -411,11 +465,11 @@ const skyMat = new THREE.ShaderMaterial({
     uniform vec3 uSun; varying vec3 vDir;
     void main(){
       float h = clamp(vDir.y, 0.0, 1.0);
-      vec3 top = vec3(0.16, 0.36, 0.66);
-      vec3 hor = vec3(0.95, 0.68, 0.44);
+      vec3 top = vec3(0.20, 0.54, 0.90);
+      vec3 hor = vec3(0.76, 0.89, 0.98);
       vec3 col = mix(hor, top, pow(h, 0.55));
       float s = max(dot(normalize(vDir), normalize(uSun)), 0.0);
-      col += vec3(1.0, 0.84, 0.55) * pow(s, 180.0) * 1.6 + vec3(1.0, 0.58, 0.28) * pow(s, 10.0) * 0.35;
+      col += vec3(1.0, 0.94, 0.78) * pow(s, 180.0) * 1.4 + vec3(1.0, 0.86, 0.60) * pow(s, 12.0) * 0.25;
       float cld = smoothstep(0.45, 0.85, sin(vDir.x * 9.0 + vDir.z * 5.0) * cos(vDir.z * 7.0 - vDir.x * 4.0) * 0.5 + 0.5);
       col = mix(col, vec3(0.98, 0.90, 0.82), cld * smoothstep(0.04, 0.32, h) * 0.28);
       gl_FragColor = vec4(col, 1.0);
@@ -497,7 +551,7 @@ particleTex.wrapS = particleTex.wrapT = THREE.ClampToEdgeWrapping;
 // ============================================================================
 // 4. CANNON-ES PHYSICS WORLD & COASTAL CITY / BEACH MAP
 // ============================================================================
-const physWorld = new CANNON.World({ gravity: new CANNON.Vec3(0, -14.8, 0) });
+const physWorld = new CANNON.World({ gravity: new CANNON.Vec3(0, -10.8, 0) });
 physWorld.allowSleep = true;
 physWorld.broadphase = new CANNON.SAPBroadphase(physWorld);
 physWorld.defaultContactMaterial.friction = 0.28;
@@ -569,6 +623,27 @@ function buildCoastalCityMap() {
   dashIM.instanceMatrix.needsUpdate = true;
   scene.add(dashIM);
 
+  // Crosswalk Zebra Stripes at Major Intersections
+  const cwGeo = new THREE.PlaneGeometry(0.65, 2.8); cwGeo.rotateX(-Math.PI / 2);
+  const cwMat = new THREE.MeshBasicMaterial({ color: 0xf1f5f9 });
+  const cwList = [];
+  for (const ix of [-75, 0, 75, 150]) {
+    for (const iz of [-75, 0, 75, 150]) {
+      for (let s = -4.5; s <= 4.5; s += 1.5) {
+        cwList.push({ x: ix + s, z: iz - 8.5, r: 0 }, { x: ix + s, z: iz + 8.5, r: 0 });
+        cwList.push({ x: ix - 8.5, z: iz + s, r: Math.PI / 2 }, { x: ix + 8.5, z: iz + s, r: Math.PI / 2 });
+      }
+    }
+  }
+  const cwIM = new THREE.InstancedMesh(cwGeo, cwMat, cwList.length);
+  cwList.forEach((c, i) => {
+    _q1.setFromAxisAngle(_v1.set(0, 1, 0), c.r);
+    _m1.compose(_v2.set(c.x, 0.052, c.z), _q1, _v1.set(1, 1, 1));
+    cwIM.setMatrixAt(i, _m1);
+  });
+  cwIM.instanceMatrix.needsUpdate = true;
+  scene.add(cwIM);
+
   // Raised Sidewalk Pads + Varied Multi-story Buildings with Lit Windows
   const bldgMat = new THREE.MeshStandardMaterial({
     map: facadeTex, emissiveMap: facadeEmissive, emissive: new THREE.Color(0xffd78a),
@@ -576,6 +651,7 @@ function buildCoastalCityMap() {
   });
   const boxGeo = new THREE.BoxGeometry(1, 1, 1); boxGeo.translate(0, 0.5, 0);
   const swGeo = new THREE.BoxGeometry(blockSpan - roadW - 1.5, 0.22, blockSpan - roadW - 1.5);
+  const curbGeo = new THREE.BoxGeometry(blockSpan - roadW - 0.6, 0.14, blockSpan - roadW - 0.6);
   const bldgData = [];
   const swData = [];
 
@@ -609,13 +685,16 @@ function buildCoastalCityMap() {
   }
 
   const swIM = new THREE.InstancedMesh(swGeo, sidewalkMat, swData.length);
-  swIM.receiveShadow = true;
+  const curbIM = new THREE.InstancedMesh(curbGeo, new THREE.MeshStandardMaterial({ color: 0xaab1ba, roughness: 0.85 }), swData.length);
+  swIM.receiveShadow = true; curbIM.receiveShadow = true;
   swData.forEach((s, i) => {
     _m1.compose(_v1.set(s.x, 0.11, s.z), _q1.identity(), _v2.set(1, 1, 1));
     swIM.setMatrixAt(i, _m1);
+    _m1.compose(_v1.set(s.x, 0.07, s.z), _q1.identity(), _v2.set(1, 1, 1));
+    curbIM.setMatrixAt(i, _m1);
   });
-  swIM.instanceMatrix.needsUpdate = true;
-  scene.add(swIM);
+  swIM.instanceMatrix.needsUpdate = true; curbIM.instanceMatrix.needsUpdate = true;
+  scene.add(swIM, curbIM);
   shootableObjects.push(swIM);
 
   const bldgIM = new THREE.InstancedMesh(boxGeo, bldgMat, bldgData.length);
@@ -917,10 +996,10 @@ function buildSportsCarMesh(paintHex = 0xd93829, isPolice = false) {
   const root = new THREE.Group();
   const bodyGroup = new THREE.Group();
   root.add(bodyGroup);
-  const paintMat = new THREE.MeshPhysicalMaterial({ color: isPolice ? 0x11151d : paintHex, roughness: 0.22, metalness: 0.65, clearcoat: 1.0, clearcoatRoughness: 0.12 });
-  const cabinMat = isPolice ? new THREE.MeshPhysicalMaterial({ color: 0xf1f5f9, roughness: 0.25, metalness: 0.45, clearcoat: 1.0, clearcoatRoughness: 0.12 }) : paintMat;
+  const paintMat = new THREE.MeshStandardMaterial({ color: isPolice ? 0x11151d : paintHex, roughness: 0.22, metalness: 0.65, envMapIntensity: 1.25 });
+  const cabinMat = isPolice ? new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.22, metalness: 0.55, envMapIntensity: 1.25 }) : paintMat;
   const trimMat = new THREE.MeshStandardMaterial({ color: 0x1a1e26, roughness: 0.65, metalness: 0.3 });
-  const glassMat = new THREE.MeshStandardMaterial({ color: 0x111a26, roughness: 0.08, metalness: 0.9, transparent: true, opacity: 0.88 });
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0x111a26, roughness: 0.10, metalness: 0.9, envMapIntensity: 1.4, transparent: true, opacity: 0.88 });
   const headMat = new THREE.MeshStandardMaterial({ color: 0xfff4d6, emissive: 0xffe4a0, emissiveIntensity: 1.4 });
   const tailMat = new THREE.MeshStandardMaterial({ color: 0x5c0e14, emissive: 0xff1e2d, emissiveIntensity: 0.45 });
   const rimMat = new THREE.MeshStandardMaterial({ color: 0xd0d7e2, roughness: 0.25, metalness: 0.85 });
@@ -1017,7 +1096,7 @@ function buildMotorbikeMesh(paintHex = 0xf97316) {
   const root = new THREE.Group();
   const bodyGroup = new THREE.Group();
   root.add(bodyGroup);
-  const paintMat = new THREE.MeshPhysicalMaterial({ color: paintHex, roughness: 0.2, metalness: 0.65, clearcoat: 1.0, clearcoatRoughness: 0.1 });
+  const paintMat = new THREE.MeshStandardMaterial({ color: paintHex, roughness: 0.22, metalness: 0.65, envMapIntensity: 1.25 });
   const trimMat = new THREE.MeshStandardMaterial({ color: 0x1a1e26, roughness: 0.65, metalness: 0.4 });
   const chromeMat = new THREE.MeshStandardMaterial({ color: 0xd0d7e2, roughness: 0.22, metalness: 0.9 });
   const headMat = new THREE.MeshStandardMaterial({ color: 0xfff4d6, emissive: 0xffe4a0, emissiveIntensity: 1.4 });
@@ -1484,14 +1563,80 @@ function spawnShell(x, y, z, vx, vy, vz) {
 // 5D. WANTED LEVEL, POLICE INTERCEPTORS, COP NPCs & VEHICLE EXPLOSIONS
 // ============================================================================
 let wantedLevel = 0, wantedHeat = 0, escapeTimer = 0, playerHP = 100, playerArmor = 100, wasted = false;
-let playerCash = 0, stamina = 100, camShake = 0, stepTimer = 0;
+let playerCash = 5000, stamina = 100, camShake = 0, stepTimer = 0, driftStreak = 0;
 const magAmmo = [0, 12, 30], magMax = [0, 12, 30];
 const policeCars = [];
 const copNPCs = [];
 
+const SAVE_KEY = 'rme_save_v1';
+const SHOP_CATALOG = {
+  car: { price: 0, opts: { name: 'Sports Car', color: 0xd93829 } },
+  bike: { price: 0, opts: { name: 'Stunt Bike', color: 0xf97316, isBike: true } },
+  heavybike: { price: 8500, opts: { name: 'Heavy Stunt Bike', color: 0xef4444, isBike: true } },
+  hypercar: { price: 12000, opts: { name: 'Apex Hypercar', color: 0x8b5cf6 } },
+  police: { price: 15000, opts: { name: 'Police Interceptor', color: 0x11151d, isPolice: true } },
+  monster: { price: 20000, opts: { name: 'Monster Truck', color: 0x16a34a, isMonster: true } }
+};
+
+let saveData = {
+  username: '',
+  cash: 5000,
+  unlockedVehicles: ['car', 'bike'],
+  selectedPaint: 0xd93829,
+  stats: { bestJump: 0, longestDrift: 0, highestWantedEscaped: 0 }
+};
+
+function saveGame() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch {}
+}
+
+function updateProfileUI() {
+  document.getElementById('hud-user').textContent = saveData.username || 'Racer_01';
+  const cashTxt = `₹${saveData.cash.toLocaleString('en-IN')}`;
+  document.getElementById('hud-cash').textContent = cashTxt;
+  document.getElementById('phone-cash').textContent = cashTxt;
+  document.getElementById('menu-stats').textContent =
+    `Driver: ${saveData.username || 'New'} | ₹${saveData.cash.toLocaleString('en-IN')} | Best Jump: ${saveData.stats.bestJump}m | Max Drift: ${saveData.stats.longestDrift} pts | Escaped: ${saveData.stats.highestWantedEscaped}★`;
+  document.querySelectorAll('#phone-modal [data-shop]').forEach(btn => {
+    const id = btn.dataset.shop, item = SHOP_CATALOG[id];
+    const tag = btn.querySelector('.shop-tag');
+    const unlocked = saveData.unlockedVehicles.includes(id);
+    tag.textContent = unlocked ? 'SPAWN' : `BUY ₹${item.price.toLocaleString('en-IN')}`;
+    tag.style.color = unlocked ? 'var(--accent2)' : 'var(--accent)';
+  });
+  document.querySelectorAll('#paint-swatches .swatch').forEach(sw => {
+    sw.classList.toggle('active', Number(sw.dataset.col) === saveData.selectedPaint);
+  });
+}
+
+function loadSave() {
+  let raw = null;
+  try { raw = localStorage.getItem(SAVE_KEY); } catch {}
+  if (!raw) {
+    document.getElementById('profile-modal').classList.remove('hidden');
+  } else {
+    try {
+      const parsed = JSON.parse(raw);
+      saveData = {
+        ...saveData, ...parsed,
+        unlockedVehicles: Array.isArray(parsed.unlockedVehicles) ? parsed.unlockedVehicles : ['car', 'bike'],
+        stats: { ...saveData.stats, ...(parsed.stats || {}) }
+      };
+    } catch {}
+  }
+  playerCash = saveData.cash;
+  if (saveData.selectedPaint && vehicles[0]) {
+    vehicles[0].color = saveData.selectedPaint;
+    vehicles[0].visual.paintMat.color.setHex(saveData.selectedPaint);
+  }
+  updateProfileUI();
+}
+
 function addCash(amt) {
-  playerCash += amt;
-  document.getElementById('hud-cash').textContent = `$${playerCash.toLocaleString()}`;
+  saveData.cash += amt;
+  playerCash = saveData.cash;
+  saveGame();
+  updateProfileUI();
 }
 
 function updateAmmoUI() {
@@ -1939,7 +2084,7 @@ document.querySelectorAll('#touch-ui [data-t]').forEach(el => {
   const k = el.dataset.t;
   const press = () => {
     el.classList.add('active');
-    if (k === 'jump') { if (playerGrounded && mode === 'onfoot') { playerBody.velocity.y = 7.4; playerGrounded = false; } }
+    if (k === 'jump') { if (playerGrounded && mode === 'onfoot') { playerBody.velocity.y = 6.2; playerGrounded = false; } }
     else if (k === 'weap') { setWeapon((currentWeapon + 1) % 3); }
     else if (k === 'exit') { if (mode === 'driving') exitVehicle(); }
     else if (k === 'horn') {
@@ -2152,10 +2297,70 @@ function spawnNearPlayer(opts) {
   document.getElementById('phone-modal').classList.add('hidden');
   toast(`Spawned ${v.name}!`);
 }
-document.getElementById('sp-car').onclick = () => spawnNearPlayer({ color: 0xe11d48, name: 'Inferno GT' });
-document.getElementById('sp-bike').onclick = () => spawnNearPlayer({ color: 0xf97316, name: 'Hayabusa Stunt Bike', isBike: true });
-document.getElementById('sp-cop').onclick = () => spawnNearPlayer({ color: 0x11151d, name: 'Police Interceptor', isPolice: true });
-document.getElementById('sp-monster').onclick = () => spawnNearPlayer({ color: 0x16a34a, name: 'Titan Monster Truck', isMonster: true });
+// Profile Modal, Garage Shop & Reset Save Listeners
+loadSave();
+bestJump = saveData.stats.bestJump || 0;
+
+document.getElementById('btn-save-profile').onclick = () => {
+  const val = document.getElementById('username-input').value.trim();
+  saveData.username = val || `Racer_${String(1 + ((Math.random() * 99) | 0)).padStart(2, '0')}`;
+  saveGame();
+  updateProfileUI();
+  document.getElementById('profile-modal').classList.add('hidden');
+  toast(`Welcome, ${saveData.username}!`);
+};
+document.getElementById('btn-edit-profile').onclick = () => {
+  document.getElementById('username-input').value = saveData.username || '';
+  document.getElementById('profile-modal').classList.remove('hidden');
+  document.exitPointerLock?.();
+};
+function handleResetSave() {
+  if (!confirm('Reset all saved cash, unlocked vehicles, paint, and stats?')) return;
+  try { localStorage.removeItem(SAVE_KEY); } catch {}
+  saveData = { username: '', cash: 5000, unlockedVehicles: ['car', 'bike'], selectedPaint: 0xd93829, stats: { bestJump: 0, longestDrift: 0, highestWantedEscaped: 0 } };
+  playerCash = 5000; bestJump = 0; driftScore = 0;
+  vehicles[0].color = saveData.selectedPaint;
+  vehicles[0].visual.paintMat.color.setHex(saveData.selectedPaint);
+  updateProfileUI();
+  document.getElementById('phone-modal').classList.add('hidden');
+  document.getElementById('profile-modal').classList.remove('hidden');
+  document.exitPointerLock?.();
+  toast('Save data reset!');
+}
+document.getElementById('btn-reset-save').onclick = handleResetSave;
+document.getElementById('btn-reset-save-phone').onclick = handleResetSave;
+
+document.querySelectorAll('#phone-modal [data-shop]').forEach(btn => {
+  btn.onclick = () => {
+    const id = btn.dataset.shop, item = SHOP_CATALOG[id];
+    if (!saveData.unlockedVehicles.includes(id)) {
+      if (saveData.cash < item.price) { toast(`Need ₹${item.price.toLocaleString('en-IN')} to unlock ${item.opts.name}!`); return; }
+      saveData.cash -= item.price;
+      playerCash = saveData.cash;
+      saveData.unlockedVehicles.push(id);
+      saveGame();
+      updateProfileUI();
+      audio.playPickup();
+      toast(`Unlocked ${item.opts.name}!`);
+      return;
+    }
+    const opts = { ...item.opts };
+    if (!opts.isPolice) opts.color = saveData.selectedPaint;
+    spawnNearPlayer(opts);
+  };
+});
+
+document.querySelectorAll('#paint-swatches .swatch').forEach(sw => {
+  sw.onclick = () => {
+    const col = Number(sw.dataset.col);
+    saveData.selectedPaint = col;
+    saveGame();
+    const tgt = activeCar || vehicles[0];
+    if (tgt && !tgt.isPolice) { tgt.color = col; tgt.visual.paintMat.color.setHex(col); }
+    updateProfileUI();
+    toast('Garage Paint Applied & Saved');
+  };
+});
 document.getElementById('sp-repair').onclick = () => {
   const tgt = activeCar || lastCar || vehicles[0];
   tgt.hp = tgt.isMonster ? 180 : 100;
@@ -2668,19 +2873,19 @@ function animate(now) {
   }
   just.clear();
 
-  // Day / Sunset / Night Cycle
-  dayTime = (dayTime + rawDt * 0.008) % 1;
+  // Bright Sunny IBD3D Daytime / Sunset / Night Cycle
+  dayTime = (dayTime + rawDt * 0.004) % 1;
   const sunAngle = dayTime * Math.PI * 2;
   const sunY = Math.sin(sunAngle);
-  const sunX = Math.cos(sunAngle) * 0.85;
-  sunDir.set(sunX, Math.max(-0.25, sunY), 0.52).normalize();
+  const sunX = Math.cos(sunAngle) * 0.72;
+  sunDir.set(sunX, Math.max(-0.2, sunY), 0.48).normalize();
   const isNight = sunY < 0.05;
-  const dayFactor = clamp((sunY + 0.15) / 0.65, 0, 1);
-  dirLight.intensity = lerp(0.18, 2.7, dayFactor);
-  dirLight.color.setRGB(lerp(0.35, 1.0, dayFactor), lerp(0.45, 0.82, dayFactor), lerp(0.75, 0.56, dayFactor));
-  hemiLight.intensity = lerp(0.28, 0.85, dayFactor);
+  const dayFactor = clamp((sunY + 0.15) / 0.55, 0, 1);
+  dirLight.intensity = lerp(0.35, 2.85, dayFactor);
+  dirLight.color.setRGB(lerp(0.55, 1.0, dayFactor), lerp(0.65, 0.95, dayFactor), lerp(0.85, 0.82, dayFactor));
+  hemiLight.intensity = lerp(0.45, 1.05, dayFactor);
   lampBulbMat.emissiveIntensity = isNight ? 2.6 : 0.2;
-  scene.fog.color.setRGB(lerp(0.05, 0.90, dayFactor), lerp(0.07, 0.71, dayFactor), lerp(0.14, 0.53, dayFactor));
+  scene.fog.color.setRGB(lerp(0.08, 0.73, dayFactor), lerp(0.11, 0.85, dayFactor), lerp(0.20, 0.92, dayFactor));
   // Animate ocean ripples & shoreline
   waterNorm.offset.x += rawDt * 0.03;
   waterNorm.offset.y += rawDt * 0.02;
@@ -2824,11 +3029,16 @@ function animate(now) {
         const flashOn = (Math.floor(now * 0.006) % 2) === 0;
         document.querySelectorAll('#wanted-stars .wstar').forEach((s, i) => s.classList.toggle('flash', i < wantedLevel && flashOn));
         if (escapeTimer >= 15) {
+          const escStars = wantedLevel;
+          const escBonus = escStars * 500;
+          saveData.stats.highestWantedEscaped = Math.max(saveData.stats.highestWantedEscaped, escStars);
+          addCash(escBonus);
           wantedLevel = 0; wantedHeat = 0; escapeTimer = 0;
           updateWantedUI();
           document.querySelectorAll('#wanted-stars .wstar').forEach(s => s.classList.remove('flash'));
           clearPolice();
-          toast('Escaped Police! Wanted Level Cleared');
+          audio.playPickup();
+          toast(`Escaped ${escStars}★ Police! +₹${escBonus.toLocaleString('en-IN')}`);
         }
       }
     }
@@ -2982,21 +3192,27 @@ function animate(now) {
           activeCar.hp = activeCar.isMonster ? 180 : 100;
           const resprayPalette = [0xd93829, 0x2563eb, 0x10b981, 0xf59e0b, 0x8b5cf6, 0x06b6d4, 0xf43f5e];
           const newCol = resprayPalette[(Math.random() * resprayPalette.length) | 0];
-          if (!activeCar.isPolice) { activeCar.color = newCol; activeCar.visual.paintMat.color.setHex(newCol); }
+          if (!activeCar.isPolice) { activeCar.color = newCol; activeCar.visual.paintMat.color.setHex(newCol); saveData.selectedPaint = newCol; saveGame(); updateProfileUI(); }
           wantedLevel = 0; wantedHeat = 0; escapeTimer = 0; updateWantedUI(); clearPolice();
           audio.playPickup();
           toast("Pay 'n' Spray: Repaired, Resprayed & Wanted Cleared!");
         }
       }
 
-      // Speed-based aerodynamic downforce + air-pitch stabilization
-      if (speedMs > 5) {
-        const downforce = speedMs * speedMs * (activeCar.isBike ? 0.18 : 0.85);
-        cb.applyForce(new CANNON.Vec3(0, -downforce, 0), cb.position);
-      }
-      if (groundedWheels === 0 && !activeCar.isBike) {
-        cb.angularVelocity.x *= 0.94;
-        cb.angularVelocity.z *= 0.94;
+      // Grounded-only aerodynamic downforce & yaw assist (ZERO downforce while airborne!)
+      const wheelsTouching = veh.wheelInfos.filter(w => w.isInContact).length;
+      if (wheelsTouching >= (activeCar.isBike ? 1 : 2)) {
+        if (speedMs > 6) {
+          const downforce = speedMs * speedMs * (activeCar.isBike ? 0.14 : 0.65);
+          cb.applyForce(new CANNON.Vec3(0, -downforce, 0), cb.position);
+        }
+        if (Math.abs(inp.steer) > 0.05 && speedMs > 4 && !inp.hb) {
+          const yawTarget = -inp.steer * clamp(kmh / 55, 0.25, 1.0) * (activeCar.isBike ? 1.8 : 1.35) * (fwdSpeed >= 0 ? 1 : -1);
+          cb.angularVelocity.y = lerp(cb.angularVelocity.y, yawTarget, clamp(rawDt * 4.5, 0, 1));
+        }
+      } else if (!activeCar.isBike) {
+        cb.angularVelocity.x *= 0.96;
+        cb.angularVelocity.z *= 0.96;
       }
 
       if (inWater && cb.position.y < 0.8) {
@@ -3043,7 +3259,7 @@ function animate(now) {
       playerBody.velocity.z = lerp(playerBody.velocity.z, mz * moveSpeed, clamp(rawDt * 14, 0, 1));
 
       if (keys.has('Space') && playerGrounded) {
-        playerBody.velocity.y = 7.4;
+        playerBody.velocity.y = 6.2;
         playerGrounded = false;
       }
 
@@ -3177,10 +3393,11 @@ function animate(now) {
     } else if (airTime > 0.45) {
       const d = Math.hypot(activeCar.visual.root.position.x - launchPos.x, activeCar.visual.root.position.z - launchPos.z);
       if (d > 10) {
-        const reward = Math.round(d * 8);
+        const reward = clamp(Math.round(d * 25), 250, 1500);
         bestJump = Math.max(bestJump, Math.round(d));
+        saveData.stats.bestJump = Math.max(saveData.stats.bestJump, bestJump);
         addCash(reward);
-        toast(`Airborne ${Math.round(d)}m! +$${reward}`);
+        toast(`Airborne ${Math.round(d)}m! +₹${reward}`);
       }
       airTime = 0;
     } else airTime = 0;
@@ -3188,7 +3405,15 @@ function animate(now) {
     if (groundedWheels > 0 && speedMs > 8 && (inp.hb || maxSlip > 0.45)) {
       const pts = speedMs * rawDt * 18;
       driftScore += pts;
-      if (Math.random() < rawDt * 1.5) addCash(15);
+      driftStreak += pts;
+      if (driftStreak > saveData.stats.longestDrift) { saveData.stats.longestDrift = Math.round(driftStreak); saveGame(); }
+    } else if (driftStreak >= 180) {
+      const dBonus = Math.max(100, Math.round(driftStreak * 0.4));
+      addCash(dBonus);
+      toast(`Drift Bonus! +₹${dBonus}`);
+      driftStreak = 0;
+    } else {
+      driftStreak = 0;
     }
   }
 
