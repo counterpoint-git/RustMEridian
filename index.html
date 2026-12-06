@@ -94,7 +94,33 @@
   .swatch-row { display: flex; gap: 6px; justify-content: space-between; padding: 4px 2px; }
   .swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.3); cursor: pointer; }
   .swatch.active { border-color: #fff; transform: scale(1.14); }
+  /* Tiered UI Glass: LOW/MED (no blur), HIGH (simple blur), ULTRA (full Liquid Glass) */
+  body.gfx-low .card, body.gfx-low .modal, body.gfx-low .hud-btn, body.gfx-low .pill, body.gfx-low .toast, body.gfx-low #wanted-stars, body.gfx-low #phone-modal, body.gfx-low #minimap-wrap,
+  body.gfx-med .card, body.gfx-med .modal, body.gfx-med .hud-btn, body.gfx-med .pill, body.gfx-med .toast, body.gfx-med #wanted-stars, body.gfx-med #phone-modal, body.gfx-med #minimap-wrap {
+    backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+    background: rgba(12, 16, 24, 0.90);
+  }
+  body.gfx-high .card, body.gfx-high .modal, body.gfx-high .hud-btn, body.gfx-high .pill, body.gfx-high #phone-modal, body.gfx-high #wanted-stars {
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  body.gfx-ultra .card, body.gfx-ultra .modal, body.gfx-ultra .hud-btn, body.gfx-ultra .pill, body.gfx-ultra .toast, body.gfx-ultra #wanted-stars, body.gfx-ultra #phone-modal, body.gfx-ultra #minimap-wrap {
+    background: rgba(14, 18, 28, 0.44) !important;
+    backdrop-filter: blur(20px) saturate(170%) brightness(1.08) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(170%) brightness(1.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.36) !important;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.48), inset 0 -1px 2px rgba(244, 140, 37, 0.24), 0 14px 36px rgba(0, 0, 0, 0.45) !important;
+  }
+  body.gfx-ultra .modal, body.gfx-ultra #phone-modal { filter: url(#lg-refract); }
+  body.gfx-ultra #spd-val, body.gfx-ultra #hp-num, body.gfx-ultra #hud-cash { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); }
 </style>
+<svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+  <defs>
+    <filter id="lg-refract" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.015 0.02" numOctaves="2" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
 
 <script type="importmap">
 {
@@ -423,16 +449,19 @@ renderer.toneMappingExposure = 1.08;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-let gfxLevel = isMobileDevice ? 0 : 1; // 0=LOW (LAB), 1=MED, 2=HIGH
+let gfxLevel = isMobileDevice ? 0 : 1; // 0=LOW (LAB), 1=MED, 2=HIGH, 3=ULTRA
 function applyGfxQuality(lvl) {
-  gfxLevel = lvl % 3;
-  const labels = ['LOW (LAB)', 'MED', 'HIGH'];
+  gfxLevel = ((lvl % 4) + 4) % 4;
+  const labels = ['LOW (LAB)', 'MED', 'HIGH', 'ULTRA'];
+  const classes = ['gfx-low', 'gfx-med', 'gfx-high', 'gfx-ultra'];
+  document.body.classList.remove(...classes);
+  document.body.classList.add(classes[gfxLevel]);
   const btn = document.getElementById('btn-gfx');
   if (btn) btn.textContent = `GFX: ${labels[gfxLevel]}`;
   if (gfxLevel === 0) {
     renderer.setPixelRatio(1);
     dirLight.castShadow = false;
-    if (typeof scene !== 'undefined' && scene.fog) scene.fog.density = 0.0028;
+    if (typeof scene !== 'undefined' && scene.fog) scene.fog.density = 0.0022;
     if (typeof vehicles !== 'undefined') vehicles.forEach(v => v.visual?.bodyGroup?.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } }));
   } else if (gfxLevel === 1) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
@@ -442,7 +471,7 @@ function applyGfxQuality(lvl) {
       dirLight.shadow.mapSize.set(1024, 1024);
       dirLight.shadow.map?.dispose(); dirLight.shadow.map = null;
     }
-  } else {
+  } else if (gfxLevel === 2) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     dirLight.castShadow = true;
     if (typeof scene !== 'undefined' && scene.fog) scene.fog.density = 0.00065;
@@ -450,7 +479,21 @@ function applyGfxQuality(lvl) {
       dirLight.shadow.mapSize.set(2048, 2048);
       dirLight.shadow.map?.dispose(); dirLight.shadow.map = null;
     }
+  } else {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.0));
+    dirLight.castShadow = true;
+    if (typeof scene !== 'undefined' && scene.fog) scene.fog.density = 0.00042;
+    if (dirLight.shadow.mapSize.x !== 2048) {
+      dirLight.shadow.mapSize.set(2048, 2048);
+      dirLight.shadow.map?.dispose(); dirLight.shadow.map = null;
+    }
   }
+  try {
+    if (typeof saveData !== 'undefined') {
+      saveData.gfxLevel = gfxLevel;
+      saveGame();
+    }
+  } catch {}
 }
 
 canvas.addEventListener('webglcontextlost', (e) => {
@@ -2086,6 +2129,7 @@ function loadSave() {
     } catch {}
   }
   playerCash = saveData.cash;
+  if (typeof saveData.gfxLevel === 'number') applyGfxQuality(saveData.gfxLevel);
   if (saveData.selectedPaint && vehicles[0]) {
     vehicles[0].color = saveData.selectedPaint;
     vehicles[0].visual.paintMat.color.setHex(saveData.selectedPaint);
@@ -2322,7 +2366,9 @@ function spawnNPCTraffic() {
     const startNode = roadNodes[(i * 2 + 1) % roadNodes.length];
     const nextEdge = startNode.neighbors[i % startNode.neighbors.length];
     const targetNode = roadNodes[nextEdge.id];
-    const col = npcColors[i % npcColors.length];
+    const isRogue = (i % 4 === 0);
+    const rogueColors = [0xf97316, 0xef4444, 0xfacc15];
+    const col = isRogue ? rogueColors[(i / 4) | 0] : npcColors[i % npcColors.length];
     const visual = buildSportsCarMesh(col, false);
     const body = new CANNON.Body({
       mass: 0, type: CANNON.Body.KINEMATIC,
@@ -2331,9 +2377,10 @@ function spawnNPCTraffic() {
     body.addShape(new CANNON.Box(new CANNON.Vec3(0.96, 0.48, 2.15)));
     physWorld.addBody(body);
     const npc = {
-      name: 'Civilian Coupe', color: col, visual, body,
+      name: isRogue ? 'Rogue Street Racer' : 'Civilian Coupe', color: col, visual, body,
       curNode: startNode, targetNode, yaw: Math.atan2(targetNode.x - startNode.x, targetNode.z - startNode.z),
-      speed: 8.5 + (i % 4) * 1.4, active: true
+      speed: isRogue ? (14.5 + (i % 3) * 1.8) : (8.5 + (i % 4) * 1.4),
+      active: true, isRogue, rogueAggroTimer: 0, rogueHonkCooldown: 0, rogueRamCooldown: 0
     };
     visual.root.traverse(o => { if (o.isMesh) { o.userData.physBody = body; o.userData.npcRef = npc; } });
     shootableObjects.push(visual.root);
@@ -3019,6 +3066,11 @@ function fireWeapon() {
   magAmmo[currentWeapon]--;
   updateAmmoUI();
   fireCooldown = isRifle ? 0.10 : 0.24;
+  npcTraffic.forEach(n => {
+    if (n.active && n.isRogue && !n.knocked && Math.hypot(playerBody.position.x - n.body.position.x, playerBody.position.z - n.body.position.z) < 35) {
+      n.rogueAggroTimer = 12;
+    }
+  });
   recoilKick = isRifle ? 0.14 : 0.22;
   const ch = document.getElementById('crosshair');
   ch.classList.add('recoil');
@@ -3189,12 +3241,17 @@ function drawMinimap() {
   }
 
   // NPC traffic & drivable cars & police with flashing vision cones
+  const flashBlue = (Math.floor(performance.now() * 0.01) % 2) === 0;
   for (const n of npcTraffic) {
     if (!n.active) continue;
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillRect((n.body.position.x - px) * sc - 2, (n.body.position.z - pz) * sc - 3, 4, 6);
+    if (n.isRogue && n.rogueAggroTimer > 0) {
+      ctx.fillStyle = flashBlue ? '#ef4444' : '#f59e0b';
+      ctx.beginPath(); ctx.arc((n.body.position.x - px) * sc, (n.body.position.z - pz) * sc, 4, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillStyle = n.isRogue ? '#f97316' : '#94a3b8';
+      ctx.fillRect((n.body.position.x - px) * sc - 2, (n.body.position.z - pz) * sc - 3, 4, 6);
+    }
   }
-  const flashBlue = (Math.floor(performance.now() * 0.01) % 2) === 0;
   for (const v of vehicles) {
     const vx = (v.chassisBody.position.x - px) * sc;
     const vz = (v.chassisBody.position.z - pz) * sc;
@@ -3483,23 +3540,62 @@ function animate(now) {
         audio.playCrash(Math.min(1, cv.length() / 22));
       }
       if (!n.knocked) {
-        const dx = n.targetNode.x - n.body.position.x, dz = n.targetNode.z - n.body.position.z;
-        const dist = Math.hypot(dx, dz);
-        if (dist < 4.5) {
-          const prevId = n.curNode.id;
-          n.curNode = n.targetNode;
-          const choices = n.curNode.neighbors.filter(nb => nb.id !== prevId);
-          const pick = choices.length ? choices[(Math.random() * choices.length) | 0] : n.curNode.neighbors[0];
-          n.targetNode = roadNodes[pick.id];
-        }
-        const fwdX = Math.sin(n.yaw), fwdZ = Math.cos(n.yaw);
-        const blocked = Math.hypot(focusPos.x - (n.body.position.x + fwdX * 5), focusPos.z - (n.body.position.z + fwdZ * 5)) < 4.2;
-        if (!blocked) {
-          const tgtYaw = Math.atan2(dx, dz);
-          let diff = ((tgtYaw - n.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-          n.yaw += diff * clamp(rawDt * 5, 0, 1);
-          n.body.position.x += Math.sin(n.yaw) * n.speed * rawDt;
-          n.body.position.z += Math.cos(n.yaw) * n.speed * rawDt;
+        if (n.isRogue) {
+          n.rogueHonkCooldown = Math.max(0, n.rogueHonkCooldown - rawDt);
+          n.rogueRamCooldown = Math.max(0, n.rogueRamCooldown - rawDt);
+          if (distPlayer < 4.5 || (distPlayer < 18 && n.rogueAggroTimer > 0)) n.rogueAggroTimer = 12;
+          else n.rogueAggroTimer = Math.max(0, n.rogueAggroTimer - rawDt);
+          if (distPlayer < 26 && n.rogueHonkCooldown <= 0) {
+            audio.playHorn();
+            n.rogueHonkCooldown = 3.5 + Math.random() * 2.5;
+          }
+          if (n.rogueAggroTimer > 0) {
+            const tgtYaw = Math.atan2(focusPos.x - n.body.position.x, focusPos.z - n.body.position.z);
+            let diff = ((tgtYaw - n.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+            n.yaw += diff * clamp(rawDt * 6.5, 0, 1);
+            const chaseSpd = n.speed * 1.25;
+            n.body.position.x += Math.sin(n.yaw) * chaseSpd * rawDt;
+            n.body.position.z += Math.cos(n.yaw) * chaseSpd * rawDt;
+            if (distPlayer < 3.4 && n.rogueRamCooldown <= 0) {
+              damagePlayer(8);
+              camShake = 0.28;
+              audio.playCrash(0.45);
+              n.rogueRamCooldown = 1.6;
+            }
+          } else {
+            const dx = n.targetNode.x - n.body.position.x, dz = n.targetNode.z - n.body.position.z;
+            if (Math.hypot(dx, dz) < 5.5) {
+              const prevId = n.curNode.id;
+              n.curNode = n.targetNode;
+              const choices = n.curNode.neighbors.filter(nb => nb.id !== prevId);
+              const pick = choices.length ? choices[(Math.random() * choices.length) | 0] : n.curNode.neighbors[0];
+              n.targetNode = roadNodes[pick.id];
+            }
+            const tgtYaw = Math.atan2(dx, dz) + Math.sin(now * 0.004 + n.body.id) * 0.22;
+            let diff = ((tgtYaw - n.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+            n.yaw += diff * clamp(rawDt * 5.5, 0, 1);
+            n.body.position.x += Math.sin(n.yaw) * n.speed * rawDt;
+            n.body.position.z += Math.cos(n.yaw) * n.speed * rawDt;
+          }
+        } else {
+          const dx = n.targetNode.x - n.body.position.x, dz = n.targetNode.z - n.body.position.z;
+          const dist = Math.hypot(dx, dz);
+          if (dist < 4.5) {
+            const prevId = n.curNode.id;
+            n.curNode = n.targetNode;
+            const choices = n.curNode.neighbors.filter(nb => nb.id !== prevId);
+            const pick = choices.length ? choices[(Math.random() * choices.length) | 0] : n.curNode.neighbors[0];
+            n.targetNode = roadNodes[pick.id];
+          }
+          const fwdX = Math.sin(n.yaw), fwdZ = Math.cos(n.yaw);
+          const blocked = Math.hypot(focusPos.x - (n.body.position.x + fwdX * 5), focusPos.z - (n.body.position.z + fwdZ * 5)) < 4.2;
+          if (!blocked) {
+            const tgtYaw = Math.atan2(dx, dz);
+            let diff = ((tgtYaw - n.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+            n.yaw += diff * clamp(rawDt * 5, 0, 1);
+            n.body.position.x += Math.sin(n.yaw) * n.speed * rawDt;
+            n.body.position.z += Math.cos(n.yaw) * n.speed * rawDt;
+          }
         }
         n.body.quaternion.setFromEuler(0, n.yaw, 0);
       }
