@@ -303,10 +303,21 @@
   <button id="sp-repair"><span>Repair / Flip Vehicle</span><span style="color:var(--accent2)">FIX</span></button>
   <button id="sp-slowmo"><span>Slow-Mo Stunt Cam</span><span id="slowmo-lbl" style="color:var(--muted)">OFF</span></button>
   <div style="margin-top:4px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.12)">
-    <div style="font-size:10px;color:var(--muted);margin-bottom:4px">CHEAT DIALER (8000/555/9999/7000/100/911)</div>
-    <div style="display:flex;gap:4px">
-      <input id="cheat-code-input" type="text" inputmode="numeric" maxlength="6" placeholder="Dial code..." style="flex:1;min-width:0;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.2);border-radius:6px;color:#f8fafc;padding:6px 8px;font-size:12px;font-weight:700" />
+    <div style="font-size:10px;color:var(--muted);margin-bottom:4px">IBD3D CHEAT DIALER (OR CLICK)</div>
+    <div style="display:flex;gap:4px;margin-bottom:5px">
+      <input id="cheat-code-input" type="text" inputmode="numeric" maxlength="6" placeholder="Dial 1111–9999..." style="flex:1;min-width:0;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.2);border-radius:6px;color:#f8fafc;padding:6px 8px;font-size:12px;font-weight:700" />
       <button id="btn-dial-cheat" style="background:var(--accent);color:#fff;border:none;border-radius:6px;padding:6px 10px;font-weight:800;cursor:pointer">CALL</button>
+    </div>
+    <div id="cheat-quick-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+      <button data-cheat="1111" style="padding:4px 6px;font-size:10px"><span>1111 Hayabusa</span></button>
+      <button data-cheat="2222" style="padding:4px 6px;font-size:10px"><span>2222 Thar 4x4</span></button>
+      <button data-cheat="3333" style="padding:4px 6px;font-size:10px"><span>3333 Supercar</span></button>
+      <button data-cheat="4444" style="padding:4px 6px;font-size:10px"><span>4444 Monster</span></button>
+      <button data-cheat="5555" style="padding:4px 6px;font-size:10px"><span>5555 Attack Heli</span></button>
+      <button data-cheat="6666" style="padding:4px 6px;font-size:10px"><span>6666 Fighter Jet</span></button>
+      <button data-cheat="7777" style="padding:4px 6px;font-size:10px"><span>7777 Super Jump</span></button>
+      <button data-cheat="8888" style="padding:4px 6px;font-size:10px"><span>8888 Moon Grav</span></button>
+      <button data-cheat="9999" style="grid-column:span 2;padding:4px 6px;font-size:10px;color:#4ade80"><span>9999 Repair + ₹50,000 + Max Nitro</span></button>
     </div>
   </div>
   <button id="btn-reset-save-phone" style="border-color:rgba(239,68,68,0.45);color:#fca5a5"><span>Reset Save Data</span><span>&#9888;</span></button>
@@ -438,8 +449,8 @@ const CONFIG = {
     boostForce: 10500,
     brakeForce: 76,
     hbBrakeForce: 85,
-    maxSteerLow: 0.56,
-    maxSteerHigh: 0.13,
+    maxSteerLow: 0.34,
+    maxSteerHigh: 0.075,
     suspStiff: 38,
     suspDampRelax: 4.2,
     suspDampComp: 4.2,
@@ -953,6 +964,7 @@ function buildCoastalCityMap() {
   const rampSpecs = [
     { x: 37.5, z: 37.5, w: 9, len: 16, h: 3.6, yaw: 0 },
     { x: 37.5, z: -38, w: 10, len: 22, h: 6.2, yaw: 0 }, // Mega City Ramp
+    { x: -18, z: -75, w: 9, len: 28, h: 16, yaw: 0 }, // Skyscraper-to-Skyscraper Stunt Sky-Ramp!
     { x: 0, z: -110, w: 8.5, len: 15, h: 3.4, yaw: Math.PI / 2 },
     { x: 185, z: -20, w: 10, len: 18, h: 4.5, yaw: Math.PI / 2 }, // Beach jump toward ocean!
     { x: 174, z: 45, w: 11, len: 24, h: 6.8, yaw: Math.PI / 2 }, // Mega Coastal Ramp
@@ -962,6 +974,11 @@ function buildCoastalCityMap() {
   const boostPads = [
     { x: 37.5, z: 16 },
     { x: 37.5, z: -58 },
+    { x: -18, z: -96 },
+    { x: 0, z: -15 },
+    { x: 0, z: 75 },
+    { x: 75, z: 0 },
+    { x: -75, z: 0 },
     { x: 156, z: 45 },
     { x: 0, z: 42 }
   ];
@@ -1077,6 +1094,8 @@ function buildCoastalCityMap() {
   const coneMat = new THREE.MeshStandardMaterial({ color: 0xf46025, roughness: 0.5 });
   const hydGeo = new THREE.CylinderGeometry(0.18, 0.22, 0.78, 8);
   const hydMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 });
+  const barrelGeo = new THREE.CylinderGeometry(0.42, 0.42, 1.15, 10);
+  const barrelMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.38, metalness: 0.35, emissive: 0x7f1d1d, emissiveIntensity: 0.25 });
   const lampPoleMat = new THREE.MeshStandardMaterial({ color: 0x2b323d, roughness: 0.6, metalness: 0.6 });
   const lampBulbMat = new THREE.MeshStandardMaterial({ color: 0xfff3c4, emissive: 0xffd27d, emissiveIntensity: 0.2 });
 
@@ -1085,25 +1104,31 @@ function buildCoastalCityMap() {
     [12, 22, 'crate'], [13.2, 22, 'cone'], [12.6, 23.2, 'crate'],
     [32, 26, 'cone'], [33.5, 26, 'crate'], [35, 26, 'cone'],
     [156, 12, 'cone'], [156, 14, 'crate'], [156, 16, 'cone'],
-    [-8.5, 25, 'hydrant'], [8.5, -25, 'hydrant'], [-8.5, -65, 'hydrant'], [8.5, 65, 'hydrant'], [156.5, -35, 'hydrant']
+    [-8.5, 25, 'hydrant'], [8.5, -25, 'hydrant'], [-8.5, -65, 'hydrant'], [8.5, 65, 'hydrant'], [156.5, -35, 'hydrant'],
+    [9, 4, 'barrel'], [-9, -12, 'barrel'], [34, 4, 'barrel'], [66, 8, 'barrel'], [-68, -8, 'barrel'], [153, -12, 'barrel'], [8, 88, 'barrel'], [-14, -52, 'barrel']
   ];
   propSpots.forEach(([px, pz, kind]) => {
-    const isCrate = kind === 'crate', isHyd = kind === 'hydrant';
-    const mesh = new THREE.Mesh(isCrate ? crateGeo : (isHyd ? hydGeo : coneGeo), isCrate ? crateMat : (isHyd ? hydMat : coneMat));
+    const isCrate = kind === 'crate', isHyd = kind === 'hydrant', isBar = kind === 'barrel';
+    const mesh = new THREE.Mesh(
+      isCrate ? crateGeo : (isHyd ? hydGeo : (isBar ? barrelGeo : coneGeo)),
+      isCrate ? crateMat : (isHyd ? hydMat : (isBar ? barrelMat : coneMat))
+    );
     mesh.castShadow = true; mesh.receiveShadow = true;
     const body = new CANNON.Body({
-      mass: isCrate ? 16 : (isHyd ? 22 : 5),
-      position: new CANNON.Vec3(px, isCrate ? 0.5 : (isHyd ? 0.42 : 0.38), pz),
+      mass: isCrate ? 16 : (isHyd ? 22 : (isBar ? 25 : 5)),
+      position: new CANNON.Vec3(px, isCrate ? 0.5 : (isHyd ? 0.42 : (isBar ? 0.6 : 0.38)), pz),
       linearDamping: 0.18, angularDamping: 0.25,
       allowSleep: true, sleepSpeedLimit: 0.25, sleepTimeLimit: 0.4
     });
-    body.addShape(isCrate ? new CANNON.Box(new CANNON.Vec3(0.475, 0.475, 0.475)) : new CANNON.Cylinder(0.14, 0.26, 0.74, 8));
+    body.addShape(isCrate ? new CANNON.Box(new CANNON.Vec3(0.475, 0.475, 0.475)) : (isBar ? new CANNON.Cylinder(0.42, 0.42, 1.15, 8) : new CANNON.Cylinder(0.14, 0.26, 0.74, 8)));
     body.sleep();
     physWorld.addBody(body);
     scene.add(mesh);
+    const propObj = { mesh, body, kind, sprayed: false, exploded: false, baseX: px, baseZ: pz };
     mesh.userData.physBody = body;
+    mesh.userData.propRef = propObj;
     shootableObjects.push(mesh);
-    dynamicProps.push({ mesh, body, kind, sprayed: false, baseX: px, baseZ: pz });
+    dynamicProps.push(propObj);
   });
 
   // 7. Destructible Sleeping Swan-Neck Streetlamps along Avenues & Beach Umbrellas
@@ -1592,12 +1617,12 @@ function createVehicle({ x, z, yaw = 0, color = 0xd93829, name = 'Sports Car', i
   } else if (isMonster) {
     chassisBody.addShape(new CANNON.Box(new CANNON.Vec3(1.12, 0.45, 2.35)), new CANNON.Vec3(0, 0.32, 0));
   } else {
-    chassisBody.addShape(new CANNON.Box(new CANNON.Vec3(0.90, 0.28, 1.94)), new CANNON.Vec3(0, 0.36, 0));
+    chassisBody.addShape(new CANNON.Box(new CANNON.Vec3(0.90, 0.28, 1.94)), new CANNON.Vec3(0, 0.42, 0));
     const bumperSphere = new CANNON.Sphere(0.28);
-    chassisBody.addShape(bumperSphere, new CANNON.Vec3(-0.62, 0.40, 1.88));
-    chassisBody.addShape(bumperSphere, new CANNON.Vec3(0.62, 0.40, 1.88));
-    chassisBody.addShape(bumperSphere, new CANNON.Vec3(-0.62, 0.40, -1.88));
-    chassisBody.addShape(bumperSphere, new CANNON.Vec3(0.62, 0.40, -1.88));
+    chassisBody.addShape(bumperSphere, new CANNON.Vec3(-0.62, 0.44, 1.88));
+    chassisBody.addShape(bumperSphere, new CANNON.Vec3(0.62, 0.44, 1.88));
+    chassisBody.addShape(bumperSphere, new CANNON.Vec3(-0.62, 0.44, -1.88));
+    chassisBody.addShape(bumperSphere, new CANNON.Vec3(0.62, 0.44, -1.88));
   }
 
   const vehicle = new CANNON.RaycastVehicle({
@@ -1624,7 +1649,7 @@ function createVehicle({ x, z, yaw = 0, color = 0xd93829, name = 'Sports Car', i
       });
     });
   } else {
-    const axleX = isMonster ? 1.15 : 0.84, frontZ = isMonster ? 1.58 : 1.32, rearZ = isMonster ? -1.58 : -1.32, hubY = isMonster ? -0.06 : 0.0;
+    const axleX = isMonster ? 1.15 : 0.84, frontZ = isMonster ? 1.58 : 1.32, rearZ = isMonster ? -1.58 : -1.32, hubY = isMonster ? -0.10 : -0.05;
     const wRad = isMonster ? 0.62 : CONFIG.CAR.wheelRadius;
     [[axleX, hubY, frontZ], [-axleX, hubY, frontZ], [axleX, hubY, rearZ], [-axleX, hubY, rearZ]].forEach((p, idx) => {
       const opts = {
@@ -1641,9 +1666,9 @@ function createVehicle({ x, z, yaw = 0, color = 0xd93829, name = 'Sports Car', i
   }
   vehicle.addToWorld(physWorld);
 
-  const carObj = {
+    const carObj = {
     name, color, visual, chassisBody, vehicle, spawn: { x, z, yaw },
-    isPolice, isBike, isMonster, sirenOn: isPolice, hp: isMonster ? 180 : 100, destroyed: false, smokeTimer: 0,
+    isPolice, isBike, isMonster, isSuper: !!arguments[0].isSuper, sirenOn: isPolice, hp: isMonster ? 180 : 100, destroyed: false, smokeTimer: 0,
     aiRole: 'chase', copSpawned: false, stuckTimer: 0, lastHitTime: 0
   };
   chassisBody.addEventListener('collide', (ev) => {
@@ -1762,8 +1787,8 @@ function getModelKeyForEntity(obj) {
   if (obj.isMonster) return 'truck';
   if (obj.isPolice) return 'suv';
   const n = (obj.name || '').toLowerCase();
-  if (n.includes('hyper')) return 'supercar';
-  if (n.includes('beach') || n.includes('suv')) return 'suv';
+  if (n.includes('hyper') || n.includes('supercar') || n.includes('bugatti') || n.includes('lambo')) return 'supercar';
+  if (n.includes('beach') || n.includes('suv') || n.includes('thar')) return 'suv';
   return 'sedan';
 }
 
@@ -2782,7 +2807,7 @@ document.querySelectorAll('#touch-ui [data-t]').forEach(el => {
   const k = el.dataset.t;
   const press = () => {
     el.classList.add('active');
-    if (k === 'jump') { if (playerGrounded && mode === 'onfoot') { playerBody.velocity.y = 6.2; playerGrounded = false; } }
+    if (k === 'jump') { if (playerGrounded && mode === 'onfoot') { playerBody.velocity.y = superJumpMode ? 18.0 : 6.2; playerGrounded = false; } }
     else if (k === 'weap') { setWeapon((currentWeapon + 1) % 3); }
     else if (k === 'exit') { if (mode === 'driving') exitVehicle(); }
     else if (k === 'horn') {
@@ -3009,11 +3034,13 @@ document.getElementById('btn-phone-close').onclick = () => document.getElementBy
 function spawnNearPlayer(opts) {
   const focus = (mode === 'driving' && activeCar) ? activeCar.chassisBody.position : playerBody.position;
   const fwdX = -Math.sin(camYaw), fwdZ = -Math.cos(camYaw);
-  const v = createVehicle({ x: focus.x + fwdX * 5.2, z: focus.z + fwdZ * 5.2, yaw: camYaw + Math.PI, ...opts });
+  const v = createVehicle({ x: focus.x + fwdX * 6.2, z: focus.z + fwdZ * 6.2, yaw: camYaw + Math.PI, ...opts });
+  v.chassisBody.position.y = 7.2; // Dramatic IBD3D sky-drop bounce!
+  v.chassisBody.wakeUp();
   vehicles.push(v);
   if (opts.isPolice) policeCars.push(v);
   document.getElementById('phone-modal').classList.add('hidden');
-  toast(`Spawned ${v.name}!`);
+  toast(`Sky-Dropped ${v.name}!`);
 }
 // Profile Modal, Garage Shop & Reset Save Listeners
 try { loadSave(); } catch (e) { console.warn('loadSave fallback:', e); }
@@ -3327,12 +3354,27 @@ document.querySelectorAll('#phone-modal [data-shop]').forEach(btn => {
   };
 });
 
-// IBD3D Phone Cheat Dialer (8000=Heli, 555=Jet, 9999=Hypercar, 7000=HeavyBike, 100=Police, 911/112=Full Health+Repair)
+// IBD3D Phone Cheat Dialer (1111–9999 + legacy aliases)
+let superJumpMode = false, moonGravityMode = false;
 function dialCheatCode(code) {
   const c = String(code || '').trim();
-  if (c === '911' || c === '112') {
-    playerHP = 100; playerArmor = 100;
+  if (c === '7777') {
+    superJumpMode = !superJumpMode;
+    audio.playPickup();
+    toast(`Cheat Activated: Super Jump ${superJumpMode ? 'ON (15m!)' : 'OFF'}`);
+    return;
+  }
+  if (c === '8888') {
+    moonGravityMode = !moonGravityMode;
+    physWorld.gravity.set(0, moonGravityMode ? -3.8 : -10.8, 0);
+    audio.playPickup();
+    toast(`Cheat Activated: Moon Gravity ${moonGravityMode ? 'ON (-3.8)' : 'OFF (-10.8)'}`);
+    return;
+  }
+  if (c === '9999' || c === '911' || c === '112') {
+    playerHP = 100; playerArmor = 100; boostBar = 100;
     damagePlayer(0);
+    if (c === '9999') addCash(50000);
     const tgt = activeCar || lastCar;
     if (tgt) {
       tgt.hp = tgt.maxHp || 100;
@@ -3340,13 +3382,18 @@ function dialCheatCode(code) {
       if (tgt.visual?.paintMat && !tgt.isPolice) tgt.visual.paintMat.color.setHex(tgt.color);
     }
     audio.playPickup();
-    toast('Cheat Activated: 100% Health, Armor & Vehicle Repair!');
+    toast(c === '9999' ? 'Cheat Activated: Full Repair + ₹50,000 + Max Nitro!' : 'Cheat Activated: 100% Health, Armor & Repair!');
     return;
   }
   const map = {
+    '1111': { name: 'Hayabusa Superbike', color: 0xf97316, isBike: true },
+    '2222': { name: 'Thar 4x4 Off-Roader', color: 0x16a34a, isMonster: false },
+    '3333': { name: 'Bugatti Supercar', color: 0x2563eb, isSuper: true },
+    '4444': { ...SHOP_CATALOG.monster.opts, color: 0x16a34a },
+    '5555': { isAircraft: true, aircraftType: 'heli', name: 'Attack Helicopter', color: 0x334155 },
+    '6666': { isAircraft: true, aircraftType: 'jet', name: 'Fighter Jet', color: 0xd93829 },
     '8000': { isAircraft: true, aircraftType: 'heli', name: 'RME Tactical Helicopter', color: 0x334155 },
     '555': { isAircraft: true, aircraftType: 'jet', name: 'RME Stunt Jet', color: 0xd93829 },
-    '9999': { ...SHOP_CATALOG.hypercar.opts, color: saveData.selectedPaint },
     '7000': { ...SHOP_CATALOG.heavybike.opts, color: saveData.selectedPaint },
     '100': { ...SHOP_CATALOG.police.opts }
   };
@@ -3354,15 +3401,20 @@ function dialCheatCode(code) {
   if (!spec) { toast(`Invalid Cheat Code: ${c}`); return; }
   if (spec.isAircraft) {
     const p = activeCar ? activeCar.chassisBody.position : playerBody.position;
-    const ac = createAircraft({ x: p.x + 6, z: p.z + 6, yaw: 0, type: spec.aircraftType, name: spec.name, color: spec.color });
+    const fwdX = -Math.sin(camYaw), fwdZ = -Math.cos(camYaw);
+    const ac = createAircraft({ x: p.x + fwdX * 8, z: p.z + fwdZ * 8, yaw: camYaw, type: spec.aircraftType, name: spec.name, color: spec.color });
+    ac.chassisBody.position.y = 7.0;
     vehicles.push(ac);
-    toast(`Cheat Activated: ${spec.name}!`);
+    document.getElementById('phone-modal').classList.add('hidden');
+    toast(`Sky-Dropped ${spec.name}!`);
   } else {
     spawnNearPlayer(spec);
-    toast(`Cheat Activated: ${spec.name}!`);
   }
   audio.playPickup();
 }
+document.querySelectorAll('#cheat-quick-grid [data-cheat]').forEach(b => {
+  b.onclick = () => dialCheatCode(b.dataset.cheat);
+});
 document.getElementById('btn-dial-cheat').onclick = () => {
   const inp = document.getElementById('cheat-code-input');
   dialCheatCode(inp.value);
@@ -3596,12 +3648,16 @@ function fireWeapon() {
     }
 
     // Physics impulse knockback & damage on hit object (cars, cops, crates, cones)
-    let obj = hit.object, body = null, hitCar = null, hitCop = null;
+    let obj = hit.object, body = null, hitCar = null, hitCop = null, hitProp = null;
     while (obj) {
       if (!body && obj.userData?.physBody) body = obj.userData.physBody;
       if (!hitCar && obj.userData?.carRef) hitCar = obj.userData.carRef;
       if (!hitCop && obj.userData?.copRef) hitCop = obj.userData.copRef;
+      if (!hitProp && obj.userData?.propRef) hitProp = obj.userData.propRef;
       obj = obj.parent;
+    }
+    if (hitProp && hitProp.kind === 'barrel' && !hitProp.exploded) {
+      detonateBarrel(hitProp);
     }
     if (hitCar) {
       damageVehicle(hitCar, isRifle ? 14 : 20);
@@ -3865,6 +3921,34 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight, false);
 });
 
+function detonateBarrel(dp) {
+  if (!dp || dp.exploded) return;
+  dp.exploded = true;
+  const px = dp.body.position.x, py = dp.body.position.y, pz = dp.body.position.z;
+  dp.mesh.visible = false;
+  dp.body.position.set(px, -50, pz);
+  dp.body.velocity.set(0, 0, 0);
+  dp.body.sleep();
+  audio.playExplosion();
+  camShake = Math.max(camShake, 0.55);
+  addWanted(15);
+  for (let i = 0; i < 28; i++) {
+    spawnParticle(px + (Math.random() - 0.5) * 1.5, py + 0.5, pz + (Math.random() - 0.5) * 1.5,
+      (Math.random() - 0.5) * 14, 5 + Math.random() * 10, (Math.random() - 0.5) * 14,
+      0.9 + Math.random() * 0.4, 0.9, 3.6, i % 2 === 0 ? 0xff5a1f : 0xfacc15);
+  }
+  for (const v of vehicles) {
+    const dx = v.chassisBody.position.x - px, dz = v.chassisBody.position.z - pz;
+    const dist = Math.hypot(dx, dz);
+    if (dist < 11) {
+      const f = (1 - dist / 11) * 5200;
+      v.chassisBody.wakeUp();
+      v.chassisBody.applyImpulse(new CANNON.Vec3((dx / Math.max(0.5, dist)) * f, f * 0.85, (dz / Math.max(0.5, dist)) * f));
+      damageVehicle(v, Math.round((1 - dist / 11) * 45));
+    }
+  }
+}
+
 function animate(now) {
   requestAnimationFrame(animate);
   const rawDt = Math.min((now - lastT) * 0.001, CONFIG.MAX_FRAME_DT);
@@ -3879,6 +3963,11 @@ function animate(now) {
     else resetCar(vehicles[0]);
   }
   if (just.has('KeyM')) toggleFullMap();
+  if (playing && just.has('KeyP')) {
+    const pm = document.getElementById('phone-modal');
+    pm.classList.toggle('hidden');
+    if (!pm.classList.contains('hidden')) document.exitPointerLock?.();
+  }
   if (just.has('Slash')) {
     toggleHelpPopover();
   }
@@ -3940,7 +4029,7 @@ function animate(now) {
   const onBeach = focusPos.x > CONFIG.BEACH_X;
   const inWater = focusPos.x > CONFIG.WATER_X;
 
-  let speedMs = 0, kmh = 0, maxSlip = 0, groundedWheels = 0;
+  let speedMs = 0, kmh = 0, drvFwdSpd = 0, maxSlip = 0, groundedWheels = 0;
 
   if (playing) {
     // Handle vehicle enter/exit smooth transition
@@ -3987,7 +4076,7 @@ function animate(now) {
       const vis = distPlayer < 320;
       n.visual.root.visible = vis;
       n.visual.wheelMeshes.forEach(w => { w.visible = vis; });
-      if (activeCar && !n.knocked && distPlayer < 3.9 && activeCar.chassisBody.velocity.length() > 4.2) {
+      if (activeCar && !n.knocked && distPlayer < (activeCar.isMonster ? 4.6 : 3.9) && (activeCar.isMonster || activeCar.chassisBody.velocity.length() > 4.2)) {
         n.knocked = true;
         n.body.type = CANNON.Body.DYNAMIC;
         n.body.mass = 1100;
@@ -3995,9 +4084,10 @@ function animate(now) {
         n.body.linearDamping = 0.25;
         n.body.angularDamping = 0.35;
         const cv = activeCar.chassisBody.velocity;
-        n.body.velocity.set(cv.x * 1.15, 2.2, cv.z * 1.15);
-        n.body.angularVelocity.set((Math.random() - 0.5) * 2.5, (Math.random() - 0.5) * 6.0, (Math.random() - 0.5) * 2.5);
+        n.body.velocity.set(cv.x * 1.15, activeCar.isMonster ? 5.5 : 2.2, cv.z * 1.15);
+        n.body.angularVelocity.set((Math.random() - 0.5) * 3.5, (Math.random() - 0.5) * 6.0, (Math.random() - 0.5) * 3.5);
         audio.playCrash(Math.min(1, cv.length() / 22));
+        if (activeCar.isMonster) { addCash(250); toast('MONSTER CRUSH! +₹250'); }
       }
       if (!n.knocked) {
         if (n.isRogue) {
@@ -4229,10 +4319,10 @@ function animate(now) {
         }
       } else {
 
-      // Speed-sensitive steering lock (0.56 rad at 0-25 km/h -> 0.16 rad above 100 km/h) + ~110ms smoothing
-      const spdFrac = clamp((kmh - 25) / 75, 0, 1);
+      // Speed-sensitive steering lock (0.34 rad at low speed -> 0.075 rad above 130 km/h) with gradual ramp-in
+      const spdFrac = clamp((kmh - 20) / 110, 0, 1);
       const maxSteer = lerp(CONFIG.CAR.maxSteerLow, CONFIG.CAR.maxSteerHigh, spdFrac);
-      const steerRate = Math.abs(inp.steer) > 0.05 ? 9.2 : 13.5;
+      const steerRate = Math.abs(inp.steer) > 0.05 ? 6.0 : 12.0;
       smoothSteer = lerp(smoothSteer, -inp.steer * maxSteer, clamp(rawDt * steerRate, 0, 1));
       veh.setSteeringValue(smoothSteer, 0);
       if (!activeCar.isBike) {
@@ -4246,26 +4336,26 @@ function animate(now) {
 
       _v1.set(0, 0, 1).applyQuaternion(activeCar.visual.root.quaternion);
       const fwdSpeed = _v1.dot(cb.velocity);
+      drvFwdSpd = fwdSpeed;
       const onDirt = cb.position.x >= -650 && cb.position.x <= 200 && cb.position.z >= -950 && cb.position.z <= -260;
       const surfMult = inWater ? 0.55 : (onBeach ? 0.78 : (onDirt ? 0.85 : 1.0));
 
-      // 5-gear torque curve (falloff near top speed ~175 km/h) & 0.25s brake-to-reverse pause
-      const gearRatio = clamp(1.08 - Math.pow(clamp(kmh / 180, 0, 1), 1.6) * 0.72, 0.28, 1.08);
-      if (inp.brake <= 0.02 || fwdSpeed > 1.2) reverseHold = 0;
+      // 5-gear torque curve & instant brake-to-reverse shift at <= 2.5 m/s
+      const gearRatio = clamp(1.08 - Math.pow(clamp(kmh / 220, 0, 1), 1.5) * 0.65, 0.35, 1.08);
+      if (inp.brake <= 0.02 || fwdSpeed > 2.5) reverseHold = 0;
 
       if (activeCar.isBike) {
         let engF = 0, brkF = 0;
         const baseF = (boostOn ? CONFIG.BIKE.boostForce : CONFIG.BIKE.engineForce) * gearRatio;
         if (inp.throttle > 0.02) engF = inp.throttle * baseF;
         if (inp.brake > 0.02) {
-          if (fwdSpeed > 1.2) brkF = inp.brake * CONFIG.BIKE.brakeForce;
+          if (fwdSpeed > 2.5) brkF = inp.brake * 35;
           else {
-            reverseHold += rawDt;
-            if (reverseHold >= 0.25) engF = -inp.brake * CONFIG.BIKE.engineForce * 0.45;
-            else brkF = CONFIG.BIKE.brakeForce * 0.6;
+            brkF = 0;
+            engF = -inp.brake * CONFIG.BIKE.engineForce * 0.65;
           }
         } else if (inp.throttle < 0.02 && Math.abs(fwdSpeed) > 1) {
-          brkF = 2.5; // gentle engine braking
+          brkF = 1.2;
         }
         veh.wheelInfos[0].frictionSlip = 4.2 * surfMult;
         veh.wheelInfos[1].frictionSlip = (inp.hb ? 1.6 : 4.4) * surfMult;
@@ -4282,19 +4372,22 @@ function animate(now) {
         cb.angularVelocity.x *= 0.65; cb.angularVelocity.z *= 0.65;
       } else {
         let engF = 0, brkF = 0, hbF = 0;
-        const baseF = (boostOn ? CONFIG.CAR.boostForce : CONFIG.CAR.engineForce) * (activeCar.isMonster ? 1.65 : 1.0) * gearRatio;
+        const topMult = activeCar.isSuper ? 1.45 : (activeCar.isMonster ? 1.65 : 1.0);
+        const baseF = (boostOn ? CONFIG.CAR.boostForce : CONFIG.CAR.engineForce) * topMult * gearRatio;
         if (inp.throttle > 0.02) engF = inp.throttle * baseF;
         if (inp.brake > 0.02) {
-          if (fwdSpeed > 1.2) brkF = inp.brake * CONFIG.CAR.brakeForce;
-          else {
-            reverseHold += rawDt;
-            if (reverseHold >= 0.25) engF = -inp.brake * CONFIG.CAR.engineForce * 0.55;
-            else brkF = CONFIG.CAR.brakeForce * 0.8;
+          if (fwdSpeed > 2.5) {
+            brkF = inp.brake * 55;
+            engF = 0;
+          } else {
+            brkF = 0;
+            hbF = 0;
+            engF = -inp.brake * CONFIG.CAR.engineForce * 0.72;
           }
         } else if (inp.throttle < 0.02 && !inp.hb && Math.abs(fwdSpeed) > 1) {
-          brkF = 3.8; // gentle engine braking off-throttle
+          brkF = 1.5; // light coasting engine drag so tires keep rolling smoothly
         }
-        if (inp.hb) hbF = CONFIG.CAR.hbBrakeForce;
+        if (inp.hb && !(inp.brake > 0.02 && fwdSpeed <= 2.5)) hbF = CONFIG.CAR.hbBrakeForce;
 
         veh.wheelInfos[0].frictionSlip = CONFIG.CAR.frontGrip * surfMult;
         veh.wheelInfos[1].frictionSlip = CONFIG.CAR.frontGrip * surfMult;
@@ -4366,17 +4459,17 @@ function animate(now) {
         } else if (Math.abs(inp.steer) < 0.05 && !inp.hb) {
           cb.angularVelocity.y = lerp(cb.angularVelocity.y, 0, clamp(rawDt * 10.0, 0, 1));
         }
-        // Upright roll & pitch stabilization on grounded 4-wheel vehicles (prevents tipping/nose-flipping on turns)
+        // Upright roll & pitch clamp (±0.24 rad / ~14°) + active anti-roll damping when grounded
         if (!activeCar.isBike) {
           const stEuler = _e1.setFromQuaternion(activeCar.visual.root.quaternion, 'YXZ');
-          if (Math.abs(stEuler.z) > 0.09 || Math.abs(stEuler.x) > 0.14) {
-            stEuler.z = clamp(stEuler.z, -0.10, 0.10);
-            stEuler.x = clamp(stEuler.x, -0.14, 0.14);
+          if (Math.abs(stEuler.z) > 0.20 || Math.abs(stEuler.x) > 0.22) {
+            stEuler.z = clamp(stEuler.z, -0.24, 0.24);
+            stEuler.x = clamp(stEuler.x, -0.24, 0.24);
             _q1.setFromEuler(stEuler);
             cb.quaternion.set(_q1.x, _q1.y, _q1.z, _q1.w);
           }
-          cb.angularVelocity.x *= 0.85;
-          cb.angularVelocity.z *= 0.85;
+          cb.angularVelocity.x *= 0.78;
+          cb.angularVelocity.z *= 0.78;
         }
       } else {
         // Mid-air Car & Bike Stunt Rotation (Air Control: A/D yaw spin, W/S front/back flip)
@@ -4445,7 +4538,7 @@ function animate(now) {
       playerBody.velocity.z = lerp(playerBody.velocity.z, mz * moveSpeed, clamp(rawDt * 14, 0, 1));
 
       if (keys.has('Space') && playerGrounded) {
-        playerBody.velocity.y = 6.2;
+        playerBody.velocity.y = superJumpMode ? 18.0 : 6.2;
         playerGrounded = false;
       }
 
@@ -4516,6 +4609,11 @@ function animate(now) {
   for (const dp of dynamicProps) {
     dp.mesh.position.copy(dp.body.position);
     dp.mesh.quaternion.copy(dp.body.quaternion);
+    if (dp.kind === 'barrel' && !dp.exploded && dp.body.sleepState === CANNON.Body.AWAKE) {
+      if (Math.hypot(dp.body.position.x - dp.baseX, dp.body.position.z - dp.baseZ) > 0.35 || dp.body.velocity.length() > 3.2) {
+        detonateBarrel(dp);
+      }
+    }
     if (dp.kind === 'hydrant' && dp.body.sleepState === CANNON.Body.AWAKE && !dp.sprayed) {
       if (Math.hypot(dp.body.position.x - dp.baseX, dp.body.position.z - dp.baseZ) > 0.4) {
         dp.sprayed = true;
@@ -4553,12 +4651,18 @@ function animate(now) {
     const vBeach = v.chassisBody.position.x > CONFIG.BEACH_X;
     const vWater = v.chassisBody.position.x > CONFIG.WATER_X;
 
+    const vFwdAxis = _v1.set(0, 0, 1).applyQuaternion(v.visual.root.quaternion);
+    const vFwdSpd = vFwdAxis.dot(v.chassisBody.velocity);
+    const wRadSpin = v.isMonster ? 0.62 : (v.isBike ? CONFIG.BIKE.wheelRadius : CONFIG.CAR.wheelRadius);
+    v.wheelSpinAngle = (v.wheelSpinAngle || 0) + (vFwdSpd / wRadSpin) * rawDt;
+
     const wCount = v.vehicle.wheelInfos.length;
     for (let i = 0; i < wCount; i++) {
       v.vehicle.updateWheelTransform(i);
       const wi = v.vehicle.wheelInfos[i];
       v.visual.wheelMeshes[i].position.copy(wi.worldTransform.position);
-      v.visual.wheelMeshes[i].quaternion.copy(wi.worldTransform.quaternion);
+      _q1.setFromEuler(_e1.set(v.wheelSpinAngle, wi.steering || 0, 0, 'YXZ'));
+      v.visual.wheelMeshes[i].quaternion.copy(v.visual.root.quaternion).multiply(_q1);
       if (isActive && wi.isInContact) groundedWheels++;
       if (isActive && i >= (wCount - 1) && wi.isInContact && (inp.hb || Math.abs(wi.deltaRotation) > 0.15) && vSpd > 6) {
         const skidAmt = Math.abs(wi.skidInfo - 1);
@@ -4751,7 +4855,7 @@ function animate(now) {
   if (playing) {
     if (mode === 'driving') {
       document.getElementById('spd-val').textContent = Math.round(kmh);
-      document.getElementById('gear-val').textContent = kmh < 2 && inp.throttle < 0.05 ? 'N' : (inp.brake > 0.2 && reverseHold >= 0.25 ? 'R' : clamp(1 + ((kmh / 36) | 0), 1, 5));
+      document.getElementById('gear-val').textContent = (drvFwdSpd < -0.5 || (inp.brake > 0.05 && drvFwdSpd <= 2.5)) ? 'R' : (kmh < 2 && inp.throttle < 0.05 ? 'N' : clamp(1 + ((kmh / 42) | 0), 1, 5));
       document.getElementById('rpm-num').textContent = Math.round(rpm);
       document.getElementById('rpm-fill').style.width = `${((rpm - 850) / 6350) * 100}%`;
       document.getElementById('boost-num').textContent = `${Math.round(boostBar)}%`;
