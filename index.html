@@ -131,8 +131,6 @@
     <button class="hud-btn" id="btn-gfx">GFX: HIGH</button>
     <button class="hud-btn" id="btn-mute">&#128266; Sound</button>
     <button class="hud-btn" id="btn-touch-toggle">&#127918; Touch</button>
-    <button class="hud-btn" id="btn-unstuck">&#128260; Unstuck</button>
-    <button class="hud-btn" id="btn-fps">FPS</button>
   </div>
   <div id="top-right">
     <div id="wanted-stars" title="Wanted Level">
@@ -230,6 +228,13 @@
   </div>
   <button id="sp-repair"><span>Repair / Flip Vehicle</span><span style="color:var(--accent2)">FIX</span></button>
   <button id="sp-slowmo"><span>Slow-Mo Stunt Cam</span><span id="slowmo-lbl" style="color:var(--muted)">OFF</span></button>
+  <div style="margin-top:4px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.12)">
+    <div style="font-size:10px;color:var(--muted);margin-bottom:4px">CHEAT DIALER (8000/555/9999/7000/100)</div>
+    <div style="display:flex;gap:4px">
+      <input id="cheat-code-input" type="text" inputmode="numeric" maxlength="6" placeholder="Dial code..." style="flex:1;min-width:0;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.2);border-radius:6px;color:#f8fafc;padding:6px 8px;font-size:12px;font-weight:700" />
+      <button id="btn-dial-cheat" style="background:var(--accent);color:#fff;border:none;border-radius:6px;padding:6px 10px;font-weight:800;cursor:pointer">CALL</button>
+    </div>
+  </div>
   <button id="btn-reset-save-phone" style="border-color:rgba(239,68,68,0.45);color:#fca5a5"><span>Reset Save Data</span><span>&#9888;</span></button>
 </div>
 <div id="rotate-banner">Rotate to Landscape for Best Driving &amp; Touch Experience</div>
@@ -268,9 +273,11 @@
   <div class="map-bar">
     <button data-poi="-38,-38">Pay 'n' Spray</button>
     <button data-poi="0,0">Downtown</button>
+    <button data-poi="-420,-80">Airport</button>
+    <button data-poi="-240,-580">Off-Road Hills</button>
+    <button data-poi="0,520">Mega-Stunt Arena</button>
     <button data-poi="-35,205">Shipyard Docks</button>
     <button data-poi="195,0">Beach Strip</button>
-    <button data-poi="174,45">Mega Ramp</button>
     <button id="map-zoom-in">Zoom +</button>
     <button id="map-zoom-out">Zoom -</button>
     <button id="btn-clear-wp" style="border-color:#ef4444;color:#fca5a5">Clear GPS</button>
@@ -413,7 +420,7 @@ renderer.toneMappingExposure = 1.08;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-let gfxLevel = isMobileDevice ? 1 : 2; // 0=LOW (LAB PC), 1=MED, 2=HIGH
+let gfxLevel = isMobileDevice ? 0 : 1; // 0=LOW (LAB), 1=MED, 2=HIGH
 function applyGfxQuality(lvl) {
   gfxLevel = lvl % 3;
   const labels = ['LOW (LAB)', 'MED', 'HIGH'];
@@ -421,29 +428,25 @@ function applyGfxQuality(lvl) {
   if (btn) btn.textContent = `GFX: ${labels[gfxLevel]}`;
   if (gfxLevel === 0) {
     renderer.setPixelRatio(1);
-    renderer.shadowMap.enabled = false;
     dirLight.castShadow = false;
-    scene.fog.density = 0.0022;
+    if (typeof scene !== 'undefined' && scene.fog) scene.fog.density = 0.0028;
   } else if (gfxLevel === 1) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
-    renderer.shadowMap.enabled = true;
     dirLight.castShadow = true;
-    scene.fog.density = 0.0014;
+    if (typeof scene !== 'undefined' && scene.fog) scene.fog.density = 0.00095;
     if (dirLight.shadow.mapSize.x !== 1024) {
       dirLight.shadow.mapSize.set(1024, 1024);
       dirLight.shadow.map?.dispose(); dirLight.shadow.map = null;
     }
   } else {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    renderer.shadowMap.enabled = true;
     dirLight.castShadow = true;
-    scene.fog.density = 0.00115;
+    if (typeof scene !== 'undefined' && scene.fog) scene.fog.density = 0.00065;
     if (dirLight.shadow.mapSize.x !== 2048) {
       dirLight.shadow.mapSize.set(2048, 2048);
       dirLight.shadow.map?.dispose(); dirLight.shadow.map = null;
     }
   }
-  if (typeof saveData !== 'undefined') { saveData.gfxLevel = gfxLevel; saveGame(); }
 }
 
 canvas.addEventListener('webglcontextlost', (e) => {
@@ -1052,22 +1055,6 @@ function buildCoastalCityMap() {
   const pnsWallR = pnsWallL.clone(); pnsWallR.position.x = CONFIG.PAY_N_SPRAY.x + 5.7;
   scene.add(pnsPad, pnsRoof, pnsSign, pnsWallL, pnsWallR);
 
-  // Roadside Creator Billboard near Stunt Plaza
-  const bbTex = makeTex(512, 128, (ctx, w, h) => {
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = '#f48c25'; ctx.lineWidth = 6; ctx.strokeRect(4, 4, w - 8, h - 8);
-    ctx.fillStyle = '#f48c25'; ctx.font = 'bold 26px system-ui'; ctx.textAlign = 'center';
-    ctx.fillText('RUST MERIDIAN', w * 0.5, 50);
-    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 20px system-ui';
-    ctx.fillText('BUILT BY AYUSH SHELAKE', w * 0.5, 92);
-  }, 1);
-  const bbPost1 = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 7, 8), pnsMat);
-  bbPost1.position.set(22, 3.5, 16);
-  const bbPost2 = bbPost1.clone(); bbPost2.position.set(30, 3.5, 16);
-  const bbBoard = new THREE.Mesh(new THREE.BoxGeometry(11, 2.8, 0.4), new THREE.MeshBasicMaterial({ map: bbTex }));
-  bbBoard.position.set(26, 6.2, 16);
-  scene.add(bbPost1, bbPost2, bbBoard);
-
   // Hospital & Police Precinct Landmarks
   const hospMesh = new THREE.Mesh(new THREE.BoxGeometry(22, 16, 18), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5 }));
   hospMesh.position.set(CONFIG.HOSPITAL.x, 8, CONFIG.HOSPITAL.z - 14); hospMesh.castShadow = true;
@@ -1105,6 +1092,104 @@ function buildCoastalCityMap() {
     leg1.castShadow = leg2.castShadow = beam.castShadow = true;
     scene.add(leg1, leg2, beam);
   }
+
+  // 11. EXPANDED 2400m x 2400m MULTI-BIOME OPEN WORLD (5 CONNECTED ZONES)
+  // 11A. Downtown Roadside Billboard ("RUST MERIDIAN — BUILT BY AYUSH SHELAKE")
+  const bbCanvas = document.createElement('canvas'); bbCanvas.width = 1024; bbCanvas.height = 256;
+  const bbCtx = bbCanvas.getContext('2d');
+  bbCtx.fillStyle = '#0f172a'; bbCtx.fillRect(0, 0, 1024, 256);
+  bbCtx.strokeStyle = '#f97316'; bbCtx.lineWidth = 10; bbCtx.strokeRect(8, 8, 1008, 240);
+  bbCtx.fillStyle = '#f97316'; bbCtx.font = 'bold 46px sans-serif'; bbCtx.textAlign = 'center';
+  bbCtx.fillText('RUST MERIDIAN — BUILT BY AYUSH SHELAKE', 512, 118);
+  bbCtx.fillStyle = '#e2e8f0'; bbCtx.font = 'bold 28px sans-serif';
+  bbCtx.fillText('OPEN WORLD SANDBOX • AIRPORT • OFF-ROAD • STUNT ARENA', 512, 182);
+  const bbTex = new THREE.CanvasTexture(bbCanvas);
+  const bbBoard = new THREE.Mesh(new THREE.BoxGeometry(22, 5.5, 0.6), new THREE.MeshBasicMaterial({ map: bbTex }));
+  bbBoard.position.set(148, 8.5, 22); bbBoard.rotation.y = -Math.PI * 0.25;
+  const bbPole = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 7, 8), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 }));
+  bbPole.position.set(148, 3.5, 22);
+  scene.add(bbBoard, bbPole);
+
+  // 11B. Meridian International Airport (x: -650..-240, z: -400..250)
+  const runwayMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
+  const runway = new THREE.Mesh(new THREE.BoxGeometry(46, 0.2, 520), runwayMat);
+  runway.position.set(-420, 0.04, -80); runway.receiveShadow = true;
+  scene.add(runway);
+  // Runway centerline & edge lights (InstancedMesh for 60 FPS)
+  const rwDashGeo = new THREE.BoxGeometry(1.4, 0.06, 12);
+  const rwDashMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+  const rwDashInst = new THREE.InstancedMesh(rwDashGeo, rwDashMat, 22);
+  const rwLightGeo = new THREE.BoxGeometry(0.6, 0.35, 0.6);
+  const rwLightMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+  const rwLightInst = new THREE.InstancedMesh(rwLightGeo, rwLightMat, 44);
+  const tmpM = new THREE.Matrix4();
+  for (let i = 0; i < 22; i++) {
+    const rz = -320 + i * 22;
+    tmpM.makeTranslation(-420, 0.16, rz);
+    rwDashInst.setMatrixAt(i, tmpM);
+    tmpM.makeTranslation(-442, 0.22, rz);
+    rwLightInst.setMatrixAt(i * 2, tmpM);
+    tmpM.makeTranslation(-398, 0.22, rz);
+    rwLightInst.setMatrixAt(i * 2 + 1, tmpM);
+  }
+  scene.add(rwDashInst, rwLightInst);
+  // Airport Control Tower
+  const towerShaft = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 4.4, 34, 10), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.6 }));
+  towerShaft.position.set(-345, 17, -140); towerShaft.castShadow = true;
+  const towerCab = new THREE.Mesh(new THREE.CylinderGeometry(6.2, 4.2, 5.5, 10), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.2, metalness: 0.6 }));
+  towerCab.position.set(-345, 36, -140);
+  scene.add(towerShaft, towerCab);
+  // 2 Open Aircraft Hangars
+  const hangarMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.75, metalness: 0.3 });
+  [-220, -280].forEach((hz) => {
+    const hRoof = new THREE.Mesh(new THREE.BoxGeometry(32, 1.2, 34), hangarMat); hRoof.position.set(-350, 12, hz);
+    const hWallL = new THREE.Mesh(new THREE.BoxGeometry(32, 12, 1.2), hangarMat); hWallL.position.set(-350, 6, hz - 16.5);
+    const hWallR = new THREE.Mesh(new THREE.BoxGeometry(32, 12, 1.2), hangarMat); hWallR.position.set(-350, 6, hz + 16.5);
+    scene.add(hRoof, hWallL, hWallR);
+  });
+
+  // 11C. Red-Dirt Off-Road Dunes & Canyon Hills (x: -650..200, z: -950..-260)
+  const dirtMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.96 });
+  const dirtGround = new THREE.Mesh(new THREE.PlaneGeometry(850, 690), dirtMat);
+  dirtGround.rotation.x = -Math.PI / 2; dirtGround.position.set(-225, 0.02, -605); dirtGround.receiveShadow = true;
+  scene.add(dirtGround);
+  const duneSpots = [
+    [-320, -480, 26, 6, 0.24], [-180, -560, 32, 8, -0.22], [-420, -680, 30, 7, 0.28],
+    [-120, -740, 28, 6.5, -0.25], [-260, -840, 34, 9, 0.2]
+  ];
+  duneSpots.forEach(([dx, dz, dw, dh, tilt]) => {
+    const dune = new THREE.Mesh(new THREE.BoxGeometry(dw, 1.2, dw * 1.4), dirtMat);
+    dune.position.set(dx, dh * 0.35, dz); dune.rotation.x = tilt; dune.receiveShadow = true;
+    scene.add(dune);
+    const db = new CANNON.Body({ mass: 0, material: groundMat, position: new CANNON.Vec3(dx, dh * 0.35, dz) });
+    db.quaternion.setFromEuler(tilt, 0, 0);
+    db.addShape(new CANNON.Box(new CANNON.Vec3(dw * 0.5, 0.6, dw * 0.7)));
+    physWorld.addBody(db);
+  });
+
+  // 11D. RME Mega-Stunt Arena (x: -180..180, z: 320..780)
+  const arenaPad = new THREE.Mesh(new THREE.BoxGeometry(340, 0.25, 420), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85 }));
+  arenaPad.position.set(0, 0.03, 540); arenaPad.receiveShadow = true;
+  scene.add(arenaPad);
+  const stuntRampMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.5 });
+  const megaRamps = [
+    [-60, 420, 14, 42, -0.32], [60, 420, 14, 42, -0.32],
+    [0, 560, 18, 56, -0.36], [0, 680, 16, 48, 0.34]
+  ];
+  megaRamps.forEach(([rx, rz, rw, rl, tilt]) => {
+    const rm = new THREE.Mesh(new THREE.BoxGeometry(rw, 1.4, rl), stuntRampMat);
+    rm.position.set(rx, 6.5, rz); rm.rotation.x = tilt; rm.castShadow = true; rm.receiveShadow = true;
+    scene.add(rm);
+    const rb = new CANNON.Body({ mass: 0, material: groundMat, position: new CANNON.Vec3(rx, 6.5, rz) });
+    rb.quaternion.setFromEuler(tilt, 0, 0);
+    rb.addShape(new CANNON.Box(new CANNON.Vec3(rw * 0.5, 0.7, rl * 0.5)));
+    physWorld.addBody(rb);
+    // Speed boost pad at base of each mega ramp
+    const bp = new THREE.Mesh(new THREE.PlaneGeometry(rw * 0.8, 10), new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.75 }));
+    bp.rotation.x = -Math.PI / 2; bp.position.set(rx, 0.18, rz - 26);
+    scene.add(bp);
+    boostPads.push({ x: rx, z: rz - 26, r: rw * 0.6, dirZ: 1 });
+  });
 
   return { foamMesh, lampBulbMat, pickups, boostPads };
 }
@@ -1384,50 +1469,8 @@ function createVehicle({ x, z, yaw = 0, color = 0xd93829, name = 'Sports Car', i
   visual.root.traverse(obj => { if (obj.isMesh) { obj.userData.physBody = chassisBody; obj.userData.carRef = carObj; } });
   chassisBody.userData = { carRef: carObj };
   shootableObjects.push(visual.root);
-  applyGLBToVehicle(carObj);
 
   return carObj;
-}
-
-// Custom 100% Original / Public-Domain Procedural 3D Vehicle Variants (Zero external third-party GLB bloat)
-function applyGLBToVehicle(carObj) {
-  if (!carObj || carObj.customStyled || !carObj.visual) return;
-  const n = (carObj.name || '').toLowerCase();
-  const trimMat = new THREE.MeshStandardMaterial({ color: 0x161920, roughness: 0.55, metalness: 0.45 });
-  const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.2, metalness: 0.9 });
-  if (n.includes('hypercar')) {
-    // Low-slung wedge splitter, roof scoop & twin carbon GT wing endplates
-    const splitter = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.08, 0.48), trimMat);
-    splitter.position.set(0, -0.18, 2.22);
-    const scoop = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.16, 0.72), trimMat);
-    scoop.position.set(0, 0.80, -0.25);
-    const finL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.26, 0.42), trimMat);
-    finL.position.set(-0.93, 0.62, -1.98);
-    const finR = finL.clone(); finR.position.x = 0.93;
-    carObj.visual.bodyGroup.add(splitter, scoop, finL, finR);
-  } else if (carObj.isMonster) {
-    // Tubular steel roll-cage, bullbar & roof off-road LED light pod
-    const cage = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.54, 1.88), trimMat);
-    cage.position.set(0, 0.56, -0.18);
-    const bullbar = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.34, 0.22), chromeMat);
-    bullbar.position.set(0, 0.02, 2.26);
-    const pod = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.11, 0.16), new THREE.MeshStandardMaterial({ color: 0xfff4d6, emissive: 0xffe4a0, emissiveIntensity: 1.8 }));
-    pod.position.set(0, 0.84, 0.42);
-    carObj.visual.bodyGroup.add(cage, bullbar, pod);
-  } else if (carObj.isBike && n.includes('heavy')) {
-    // Full aero sport-fairing & twin under-tail exhausts
-    const fairing = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.68), carObj.visual.paintMat);
-    fairing.position.set(0, 0.24, 0.38); fairing.rotation.x = 0.18;
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.20, 0.28), trimMat);
-    visor.position.set(0, 0.46, 0.52); visor.rotation.x = -0.45;
-    carObj.visual.bodyGroup.add(fairing, visor);
-  }
-  carObj.visual.root.traverse(obj => { if (obj.isMesh) { obj.userData.physBody = carObj.chassisBody; obj.userData.carRef = carObj; } });
-  carObj.customStyled = true;
-}
-
-function preloadVehicleGLBs() {
-  vehicles.forEach(v => applyGLBToVehicle(v));
 }
 
 const vehicles = [
@@ -1440,7 +1483,62 @@ const vehicles = [
   createVehicle({ x: 152, z: 8, yaw: 0, color: 0x38bdf8, name: 'Coastal Street Bike', isBike: true }),
   createVehicle({ x: 178, z: -55, yaw: Math.PI * 0.85, color: 0xf97316, name: 'Beach Runner' })
 ];
-preloadVehicleGLBs();
+
+function createAircraft({ x, z, yaw = 0, type = 'heli', name = 'RME Tactical Helicopter', color = 0x334155 }) {
+  const root = new THREE.Group();
+  const bodyMat = new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.55 });
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1, metalness: 0.9 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6, metalness: 0.4 });
+  let mainRotor = null, tailRotor = null;
+
+  if (type === 'heli') {
+    const fuse = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.5, 4.4), bodyMat); fuse.position.y = 1.3; fuse.castShadow = true;
+    const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.9, 1.7), glassMat); canopy.position.set(0, 1.55, 1.55);
+    const boom = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 4.2), bodyMat); boom.position.set(0, 1.45, -3.6);
+    const skidL = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 4.2), darkMat); skidL.position.set(-0.95, 0.12, 0);
+    const skidR = skidL.clone(); skidR.position.x = 0.95;
+    mainRotor = new THREE.Group(); mainRotor.position.set(0, 2.25, 0);
+    const blade1 = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.06, 0.28), darkMat);
+    const blade2 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, 7.8), darkMat);
+    mainRotor.add(blade1, blade2);
+    tailRotor = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.3, 0.16), darkMat); tailRotor.position.set(0.32, 1.65, -5.5);
+    root.add(fuse, canopy, boom, skidL, skidR, mainRotor, tailRotor);
+  } else {
+    const fuse = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 6.8, 10), bodyMat); fuse.rotation.x = Math.PI / 2; fuse.position.y = 1.25; fuse.castShadow = true;
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.8, 10), bodyMat); nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.25, 4.3);
+    const canopy = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.55, 1.8), glassMat); canopy.position.set(0, 1.75, 1.5);
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.12, 2.6), bodyMat); wing.position.set(0, 1.15, -0.4);
+    const finL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.4, 1.3), bodyMat); finL.position.set(-0.65, 2.0, -2.5);
+    const finR = finL.clone(); finR.position.x = 0.65;
+    const burner = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.32, 0.6, 8), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+    burner.rotation.x = Math.PI / 2; burner.position.set(0, 1.25, -3.6);
+    root.add(fuse, nose, canopy, wing, finL, finR, burner);
+  }
+  scene.add(root);
+
+  const chassisBody = new CANNON.Body({ mass: 1200, position: new CANNON.Vec3(x, 1.2, z), linearDamping: 0.25, angularDamping: 0.55 });
+  chassisBody.quaternion.setFromEuler(0, yaw, 0);
+  chassisBody.addShape(new CANNON.Box(new CANNON.Vec3(1.4, 0.7, 2.6)));
+  physWorld.addBody(chassisBody);
+
+  const acObj = {
+    name, color, isAircraft: true, aircraftType: type, isBike: false, isPolice: false,
+    chassisBody, vehicle: { wheelInfos: [], applyEngineForce() {}, setBrake() {}, setSteeringValue() {} },
+    visual: { root, mainRotor, tailRotor, bodyGroup: root },
+    hp: 100, maxHp: 100, destroyed: false, fuel: 100,
+    syncVisual() {
+      root.position.copy(chassisBody.position);
+      root.quaternion.copy(chassisBody.quaternion);
+    }
+  };
+  acObj.syncVisual();
+  return acObj;
+}
+
+vehicles.push(
+  createAircraft({ x: -350, z: -220, yaw: Math.PI / 2, type: 'heli', name: 'RME Tactical Helicopter', color: 0x334155 }),
+  createAircraft({ x: -350, z: -280, yaw: Math.PI / 2, type: 'jet', name: 'RME Stunt Jet', color: 0xd93829 })
+);
 
 let activeCar = null; // null when on foot, Vehicle object when driving
 let lastCar = vehicles[0];
@@ -1800,14 +1898,12 @@ function loadSave() {
     vehicles[0].color = saveData.selectedPaint;
     vehicles[0].visual.paintMat.color.setHex(saveData.selectedPaint);
   }
-  if (typeof saveData.gfxLevel === 'number') applyGfxQuality(saveData.gfxLevel);
   updateProfileUI();
 }
 
 function addCash(amt) {
   saveData.cash += amt;
   playerCash = saveData.cash;
-  if (amt > 0 && typeof audio !== 'undefined') audio.playPickup();
   saveGame();
   updateProfileUI();
 }
@@ -2471,25 +2567,6 @@ document.getElementById('btn-touch-toggle').onclick = () => {
   touchEnabled = !touchEnabled;
   updateHudVisibility();
 };
-document.getElementById('btn-unstuck').onclick = () => {
-  if (mode === 'driving' && activeCar) {
-    activeCar.chassisBody.position.y += 1.4;
-    activeCar.chassisBody.velocity.set(0, 0, 0);
-    activeCar.chassisBody.angularVelocity.set(0, 0, 0);
-    const fwd = _v1.set(0, 0, 1).applyQuaternion(activeCar.visual.root.quaternion);
-    activeCar.chassisBody.quaternion.setFromEuler(0, Math.atan2(fwd.x, fwd.z), 0);
-    toast('Vehicle Unstuck & Upright');
-  } else {
-    playerBody.position.set(0, 1.2, 10);
-    playerBody.velocity.set(0, 0, 0);
-    toast('Teleported to Downtown');
-  }
-};
-document.getElementById('btn-fps').onclick = (e) => {
-  f3 = !f3;
-  document.getElementById('perf-overlay').classList.toggle('hidden', !f3);
-  e.currentTarget.classList.toggle('on', f3);
-};
 document.getElementById('btn-phone').onclick = () => {
   const pm = document.getElementById('phone-modal');
   pm.classList.toggle('hidden');
@@ -2557,6 +2634,42 @@ document.querySelectorAll('#phone-modal [data-shop]').forEach(btn => {
     if (!opts.isPolice) opts.color = saveData.selectedPaint;
     spawnNearPlayer(opts);
   };
+});
+
+// IBD3D Phone Cheat Dialer (8000=Heli, 555=Jet, 9999=Hypercar, 7000=HeavyBike, 100=Police)
+function dialCheatCode(code) {
+  const c = String(code || '').trim();
+  const map = {
+    '8000': { isAircraft: true, aircraftType: 'heli', name: 'RME Tactical Helicopter', color: 0x334155 },
+    '555': { isAircraft: true, aircraftType: 'jet', name: 'RME Stunt Jet', color: 0xd93829 },
+    '9999': { ...SHOP_CATALOG.hypercar.opts, color: saveData.selectedPaint },
+    '7000': { ...SHOP_CATALOG.heavybike.opts, color: saveData.selectedPaint },
+    '100': { ...SHOP_CATALOG.police.opts }
+  };
+  const spec = map[c];
+  if (!spec) { toast(`Invalid Cheat Code: ${c}`); return; }
+  if (spec.isAircraft) {
+    const p = activeCar ? activeCar.chassisBody.position : playerBody.position;
+    const ac = createAircraft({ x: p.x + 6, z: p.z + 6, yaw: 0, type: spec.aircraftType, name: spec.name, color: spec.color });
+    vehicles.push(ac);
+    toast(`Cheat Activated: ${spec.name}!`);
+  } else {
+    spawnNearPlayer(spec);
+    toast(`Cheat Activated: ${spec.name}!`);
+  }
+  audio.playPickup();
+}
+document.getElementById('btn-dial-cheat').onclick = () => {
+  const inp = document.getElementById('cheat-code-input');
+  dialCheatCode(inp.value);
+  inp.value = '';
+};
+document.getElementById('cheat-code-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    dialCheatCode(e.target.value);
+    e.target.value = '';
+  }
 });
 
 document.querySelectorAll('#paint-swatches .swatch').forEach(sw => {
@@ -3310,6 +3423,30 @@ function animate(now) {
 
       const boostOn = inp.boost && boostBar > 2 && inp.throttle > 0.1;
       boostBar = boostOn ? Math.max(0, boostBar - 26 * rawDt) : Math.min(100, boostBar + 9 * rawDt);
+
+      if (activeCar.isAircraft) {
+        const isHeli = activeCar.aircraftType === 'heli';
+        const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(activeCar.visual.root.quaternion);
+        const climb = (keys['ShiftLeft'] || keys['ShiftRight'] || inp.boost) ? 1 : ((keys['ControlLeft'] || keys['ControlRight'] || inp.handbrake) ? -1 : 0);
+        if (isHeli) {
+          if (activeCar.visual.mainRotor) activeCar.visual.mainRotor.rotation.y += rawDt * 22;
+          if (activeCar.visual.tailRotor) activeCar.visual.tailRotor.rotation.x += rawDt * 28;
+          cb.applyForce(new CANNON.Vec3(0, cb.mass * (10.8 + climb * 16), 0), cb.position);
+          const thrust = (inp.throttle - inp.brake) * cb.mass * 24;
+          cb.applyForce(new CANNON.Vec3(fwd.x * thrust, 0, fwd.z * thrust), cb.position);
+          cb.angularVelocity.y = lerp(cb.angularVelocity.y, -inp.steer * 2.1, 0.15);
+          cb.angularVelocity.x *= 0.85; cb.angularVelocity.z *= 0.85;
+        } else {
+          const thrust = (inp.throttle > 0.05 ? 42 : (inp.brake > 0.05 ? -14 : 8)) * cb.mass;
+          cb.applyForce(new CANNON.Vec3(fwd.x * thrust, 0, fwd.z * thrust), cb.position);
+          const lift = clamp(kmh / 70, 0, 1.35) * cb.mass * (10.8 + climb * 14);
+          cb.applyForce(new CANNON.Vec3(0, lift, 0), cb.position);
+          cb.angularVelocity.y = lerp(cb.angularVelocity.y, -inp.steer * 1.8, 0.12);
+          cb.angularVelocity.x = lerp(cb.angularVelocity.x, -climb * 1.1, 0.12);
+          cb.angularVelocity.z *= 0.88;
+        }
+        return;
+      }
 
       // Speed-sensitive steering lock (0.56 rad at 0-25 km/h -> 0.16 rad above 100 km/h) + ~110ms smoothing
       const spdFrac = clamp((kmh - 25) / 75, 0, 1);
