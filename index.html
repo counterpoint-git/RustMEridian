@@ -420,8 +420,8 @@ const CONFIG = {
   MAX_FRAME_DT: 0.05,
   CAR: {
     mass: 1450,
-    engineForce: 5600,
-    boostForce: 8800,
+    engineForce: 6800,
+    boostForce: 10500,
     brakeForce: 76,
     hbBrakeForce: 85,
     maxSteerLow: 0.56,
@@ -890,8 +890,8 @@ function buildCoastalCityMap() {
   const acGeo = new THREE.BoxGeometry(2.4, 1.1, 2.0);
   const acMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.55, metalness: 0.4 });
   const acIM = new THREE.InstancedMesh(acGeo, acMat, bldgData.length);
-  const awnGeo = new THREE.BoxGeometry(1.06, 0.45, 1.06);
-  const awnMat = new THREE.MeshStandardMaterial({ color: 0xc2410c, roughness: 0.7 });
+  const awnGeo = new THREE.BoxGeometry(1.02, 0.32, 1.02);
+  const awnMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.72 });
   const awnIM = new THREE.InstancedMesh(awnGeo, awnMat, bldgData.length);
   const wtGeo = new THREE.CylinderGeometry(1.1, 1.1, 2.2, 10);
   const wtMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5 });
@@ -1023,7 +1023,7 @@ function buildCoastalCityMap() {
   const trunkGeo = new THREE.CylinderGeometry(0.16, 0.34, 7.4, 8, 4);
   const tPos = trunkGeo.attributes.position;
   for (let vi = 0; vi < tPos.count; vi++) {
-    const ty = tPos.getY(vi) + 3.7;
+    const ty = Math.max(0, tPos.getY(vi) + 3.7);
     tPos.setY(vi, ty);
     tPos.setX(vi, tPos.getX(vi) + Math.pow(ty / 7.4, 1.8) * 0.65);
   }
@@ -1748,7 +1748,7 @@ function getModelKeyForEntity(obj) {
   if (obj.isMonster) return 'truck';
   if (obj.isPolice) return 'suv';
   const n = (obj.name || '').toLowerCase();
-  if (n.includes('hyper') || n.includes('gt') || n.includes('v8')) return 'supercar';
+  if (n.includes('hyper')) return 'supercar';
   if (n.includes('beach') || n.includes('suv')) return 'suv';
   return 'sedan';
 }
@@ -2720,7 +2720,7 @@ canvas.addEventListener('mousedown', (e) => {
   if (e.button === 2) { rightMouseDrag = true; dragLastX = e.clientX; dragLastY = e.clientY; return; }
   if (document.pointerLockElement !== canvas) {
     if (mode === 'driving') { rightMouseDrag = true; dragLastX = e.clientX; dragLastY = e.clientY; }
-    else canvas.requestPointerLock?.();
+    else try { Promise.resolve(canvas.requestPointerLock?.()).catch(() => {}); } catch {}
     return;
   }
   if (e.button === 0) { mouseDown = true; mouseJustDown = true; }
@@ -2925,7 +2925,7 @@ function toggleFullMap(force) {
   fullMapOpen = (force !== undefined) ? force : !fullMapOpen;
   document.getElementById('full-map-overlay').classList.toggle('hidden', !fullMapOpen);
   if (fullMapOpen) { document.exitPointerLock?.(); drawFullMap(); }
-  else if (playing && !touchEnabled) canvas.requestPointerLock?.();
+  else if (playing && !touchEnabled) try { Promise.resolve(canvas.requestPointerLock?.()).catch(() => {}); } catch {}
 }
 function setWaypoint(wx, wz, label) {
   waypoint = { x: wx, z: wz };
@@ -3336,7 +3336,7 @@ document.getElementById('btn-play').onclick = () => {
   document.getElementById('hud').classList.remove('hidden');
   updateHudVisibility();
   renderPromptBar();
-  if (!touchEnabled) canvas.requestPointerLock?.();
+  if (!touchEnabled) try { Promise.resolve(canvas.requestPointerLock?.()).catch(() => {}); } catch {}
 };
 document.getElementById('btn-reset-car').onclick = () => { resetCar(vehicles[0]); toast('Starter car reset to Downtown'); };
 function respawnAt(loc) {
@@ -3358,7 +3358,7 @@ function respawnAt(loc) {
   if (activeCar) exitVehicle();
   playerBody.position.set(loc.x, 0.95, loc.z + 6);
   playerBody.velocity.set(0, 0, 0);
-  if (!touchEnabled) canvas.requestPointerLock?.();
+  if (!touchEnabled) try { Promise.resolve(canvas.requestPointerLock?.()).catch(() => {}); } catch {}
 }
 document.getElementById('btn-respawn').onclick = () => respawnAt(CONFIG.HOSPITAL);
 document.getElementById('btn-respawn-busted').onclick = () => respawnAt(CONFIG.PRECINCT);

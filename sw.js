@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rme-cache-v13';
+const CACHE_NAME = 'rme-cache-v14';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
