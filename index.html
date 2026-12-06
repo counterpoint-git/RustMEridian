@@ -367,7 +367,7 @@ const CONFIG = {
     suspStiff: 38,
     suspDampRelax: 5.0,
     suspDampComp: 4.4,
-    suspRest: 0.34,
+    suspRest: 0.39,
     suspTravel: 0.28,
     rollInfluence: 0.02,
     wheelRadius: 0.37,
@@ -383,7 +383,7 @@ const CONFIG = {
     suspStiff: 46,
     suspDampRelax: 5.4,
     suspDampComp: 5.0,
-    suspRest: 0.28,
+    suspRest: 0.33,
     suspTravel: 0.24,
     wheelRadius: 0.34
   },
@@ -399,7 +399,7 @@ const isMobileDevice = ('ontouchstart' in window || navigator.maxTouchPoints > 0
 
 const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
-const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _q1 = new THREE.Quaternion(), _m1 = new THREE.Matrix4(), _c1 = new THREE.Color();
+const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e1 = new THREE.Euler(), _m1 = new THREE.Matrix4(), _c1 = new THREE.Color();
 
 // ============================================================================
 // 2. RENDERER, GOLDEN-HOUR LIGHTING & SKY
@@ -638,13 +638,15 @@ const physWorld = new CANNON.World({ gravity: new CANNON.Vec3(0, -10.8, 0) });
 physWorld.allowSleep = true;
 physWorld.broadphase = new CANNON.SAPBroadphase(physWorld);
 physWorld.defaultContactMaterial.friction = 0.28;
-physWorld.defaultContactMaterial.restitution = 0.18;
+physWorld.defaultContactMaterial.restitution = 0.04;
+physWorld.defaultContactMaterial.contactEquationStiffness = 5e6;
+physWorld.defaultContactMaterial.contactEquationRelaxation = 4;
 
 const groundMat = new CANNON.Material('ground');
 const wheelMat = new CANNON.Material('wheel');
 const playerMat = new CANNON.Material('player');
-physWorld.addContactMaterial(new CANNON.ContactMaterial(wheelMat, groundMat, { friction: 0.3, restitution: 0.0, contactEquationStiffness: 1e7 }));
-physWorld.addContactMaterial(new CANNON.ContactMaterial(playerMat, groundMat, { friction: 0.0, restitution: 0.0 }));
+physWorld.addContactMaterial(new CANNON.ContactMaterial(wheelMat, groundMat, { friction: 0.3, restitution: 0.0, contactEquationStiffness: 5e6, contactEquationRelaxation: 4 }));
+physWorld.addContactMaterial(new CANNON.ContactMaterial(playerMat, groundMat, { friction: 0.0, restitution: 0.0, contactEquationStiffness: 5e6, contactEquationRelaxation: 4 }));
 
 // Base ground plane
 const groundBody = new CANNON.Body({ mass: 0, material: groundMat });
@@ -907,11 +909,18 @@ function buildCoastalCityMap() {
   foamMesh.position.set(252, -0.28, 0);
   scene.add(foamMesh);
 
-  // 5. Palm Trees along Coastal Boulevard & Sandy Beach
-  const trunkGeo = new THREE.CylinderGeometry(0.18, 0.34, 7.2, 7); trunkGeo.translate(0, 3.6, 0);
+  // 5. Detailed Multi-Frond Palm Trees along Coastal Boulevard & Sandy Beach (InstancedMesh for 60 FPS)
+  const trunkGeo = new THREE.CylinderGeometry(0.16, 0.34, 7.4, 8, 4);
+  const tPos = trunkGeo.attributes.position;
+  for (let vi = 0; vi < tPos.count; vi++) {
+    const ty = tPos.getY(vi) + 3.7;
+    tPos.setY(vi, ty);
+    tPos.setX(vi, tPos.getX(vi) + Math.pow(ty / 7.4, 1.8) * 0.65);
+  }
+  trunkGeo.computeVertexNormals();
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6e5038, roughness: 0.92 });
-  const frondGeo = new THREE.ConeGeometry(2.6, 1.3, 6); frondGeo.translate(0, 7.2, 0);
-  const frondMat = new THREE.MeshStandardMaterial({ color: 0x3b7d38, roughness: 0.78 });
+  const frondGeo = new THREE.ConeGeometry(2.7, 1.15, 7); frondGeo.translate(0.65, 7.35, 0);
+  const frondMat = new THREE.MeshStandardMaterial({ color: 0x2f7d32, roughness: 0.78 });
 
   const palms = [];
   for (let z = -220; z <= 220; z += 22) {
@@ -919,13 +928,16 @@ function buildCoastalCityMap() {
     if (Math.random() < 0.7) palms.push({ x: 192 + Math.random() * 34, z: z + 7, tilt: (Math.random() - 0.5) * 0.18, sc: 0.85 + Math.random() * 0.4 });
   }
   const pTrunks = new THREE.InstancedMesh(trunkGeo, trunkMat, palms.length);
-  const pFronds = new THREE.InstancedMesh(frondGeo, frondMat, palms.length);
+  const pFronds = new THREE.InstancedMesh(frondGeo, frondMat, palms.length * 2);
   pTrunks.castShadow = pFronds.castShadow = true;
   palms.forEach((p, i) => {
     _q1.setFromEuler(new THREE.Euler(p.tilt, i * 1.1, p.tilt * 0.7));
     _m1.compose(_v1.set(p.x, 0, p.z), _q1, _v2.set(p.sc, p.sc, p.sc));
     pTrunks.setMatrixAt(i, _m1);
-    pFronds.setMatrixAt(i, _m1);
+    pFronds.setMatrixAt(i * 2, _m1);
+    _q2.setFromEuler(new THREE.Euler(p.tilt, i * 1.1 + 0.55, p.tilt * 0.7));
+    _m1.compose(_v1.set(p.x, 0.25, p.z), _q2, _v2.set(p.sc * 0.82, p.sc * 0.82, p.sc * 0.82));
+    pFronds.setMatrixAt(i * 2 + 1, _m1);
     const tBody = new CANNON.Body({ mass: 0, position: new CANNON.Vec3(p.x, 2.5, p.z) });
     tBody.addShape(new CANNON.Cylinder(0.32, 0.36, 5, 6));
     physWorld.addBody(tBody);
@@ -970,16 +982,20 @@ function buildCoastalCityMap() {
     dynamicProps.push({ mesh, body, kind, sprayed: false, baseX: px, baseZ: pz });
   });
 
-  // 7. Destructible Sleeping Streetlamps along Avenues & Beach Umbrellas
-  const lampGroupGeo = new THREE.CylinderGeometry(0.08, 0.12, 5.8, 6);
-  const lampHeadGeo = new THREE.BoxGeometry(0.45, 0.16, 0.28);
+  // 7. Destructible Sleeping Swan-Neck Streetlamps along Avenues & Beach Umbrellas
+  const lampGroupGeo = new THREE.CylinderGeometry(0.08, 0.13, 5.8, 6);
+  const lampBaseGeo = new THREE.CylinderGeometry(0.22, 0.28, 0.45, 8);
+  const lampArmGeo = new THREE.BoxGeometry(0.09, 0.09, 1.35);
+  const lampHeadGeo = new THREE.BoxGeometry(0.45, 0.14, 0.32);
   for (let z = -150; z <= 150; z += 50) {
     for (const lx of [-8.5, 8.5, 157]) {
       const grp = new THREE.Group();
       const pole = new THREE.Mesh(lampGroupGeo, lampPoleMat);
+      const collar = new THREE.Mesh(lampBaseGeo, lampPoleMat); collar.position.y = -2.68;
+      const arm = new THREE.Mesh(lampArmGeo, lampPoleMat); arm.position.set(0, 2.95, lx < 0 ? 0.55 : -0.55); arm.rotation.x = lx < 0 ? -0.18 : 0.18;
       const bulb = new THREE.Mesh(lampHeadGeo, lampBulbMat);
-      bulb.position.y = 2.95;
-      grp.add(pole, bulb);
+      bulb.position.set(0, 3.04, lx < 0 ? 1.1 : -1.1);
+      grp.add(pole, collar, arm, bulb);
       const lBody = new CANNON.Body({
         mass: 28, position: new CANNON.Vec3(lx, 2.9, z),
         linearDamping: 0.15, angularDamping: 0.2,
@@ -1098,17 +1114,32 @@ function buildCoastalCityMap() {
   const bbCanvas = document.createElement('canvas'); bbCanvas.width = 1024; bbCanvas.height = 256;
   const bbCtx = bbCanvas.getContext('2d');
   bbCtx.fillStyle = '#0f172a'; bbCtx.fillRect(0, 0, 1024, 256);
-  bbCtx.strokeStyle = '#f97316'; bbCtx.lineWidth = 10; bbCtx.strokeRect(8, 8, 1008, 240);
-  bbCtx.fillStyle = '#f97316'; bbCtx.font = 'bold 46px sans-serif'; bbCtx.textAlign = 'center';
-  bbCtx.fillText('RUST MERIDIAN — BUILT BY AYUSH SHELAKE', 512, 118);
-  bbCtx.fillStyle = '#e2e8f0'; bbCtx.font = 'bold 28px sans-serif';
-  bbCtx.fillText('OPEN WORLD SANDBOX • AIRPORT • OFF-ROAD • STUNT ARENA', 512, 182);
+  bbCtx.strokeStyle = '#f97316'; bbCtx.lineWidth = 10; bbCtx.strokeRect(12, 12, 1000, 232);
+  const fitText = (txt, maxW, startPx) => {
+    let sz = startPx;
+    do { bbCtx.font = `bold ${sz}px sans-serif`; sz -= 2; } while (bbCtx.measureText(txt).width > maxW && sz > 16);
+    return bbCtx.font;
+  };
+  bbCtx.textAlign = 'center';
+  bbCtx.fillStyle = '#f97316';
+  bbCtx.font = fitText('RUST MERIDIAN — BUILT BY AYUSH SHELAKE', 920, 44);
+  bbCtx.fillText('RUST MERIDIAN — BUILT BY AYUSH SHELAKE', 512, 115);
+  bbCtx.fillStyle = '#e2e8f0';
+  bbCtx.font = fitText('OPEN WORLD SANDBOX • AIRPORT • OFF-ROAD • STUNT ARENA', 920, 26);
+  bbCtx.fillText('OPEN WORLD SANDBOX • AIRPORT • OFF-ROAD • STUNT ARENA', 512, 178);
   const bbTex = new THREE.CanvasTexture(bbCanvas);
-  const bbBoard = new THREE.Mesh(new THREE.BoxGeometry(22, 5.5, 0.6), new THREE.MeshBasicMaterial({ map: bbTex }));
-  bbBoard.position.set(148, 8.5, 22); bbBoard.rotation.y = -Math.PI * 0.25;
-  const bbPole = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 7, 8), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 }));
-  bbPole.position.set(148, 3.5, 22);
-  scene.add(bbBoard, bbPole);
+  const bbGroup = new THREE.Group();
+  bbGroup.position.set(148, 0, 22);
+  bbGroup.rotation.y = -Math.PI * 0.25;
+  const bbBoard = new THREE.Mesh(new THREE.BoxGeometry(22, 5.5, 0.5), new THREE.MeshBasicMaterial({ map: bbTex }));
+  bbBoard.position.set(0, 8.5, 0);
+  const bbPole = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 8.2, 8), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 }));
+  bbPole.position.set(0, 4.1, -0.45);
+  bbGroup.add(bbBoard, bbPole);
+  scene.add(bbGroup);
+  const bbBody = new CANNON.Body({ mass: 0, position: new CANNON.Vec3(148, 4.1, 22) });
+  bbBody.addShape(new CANNON.Box(new CANNON.Vec3(0.55, 4.1, 0.55)));
+  physWorld.addBody(bbBody);
 
   // 11B. Meridian International Airport (x: -650..-240, z: -400..250)
   const runwayMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
@@ -1133,12 +1164,22 @@ function buildCoastalCityMap() {
     rwLightInst.setMatrixAt(i * 2 + 1, tmpM);
   }
   scene.add(rwDashInst, rwLightInst);
-  // Airport Control Tower
+  // Airport Control Tower + Rotating Radar + Fuel Tanks
   const towerShaft = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 4.4, 34, 10), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.6 }));
   towerShaft.position.set(-345, 17, -140); towerShaft.castShadow = true;
   const towerCab = new THREE.Mesh(new THREE.CylinderGeometry(6.2, 4.2, 5.5, 10), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.2, metalness: 0.6 }));
   towerCab.position.set(-345, 36, -140);
-  scene.add(towerShaft, towerCab);
+  const towerRoof = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 6.4, 1.4, 10), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 }));
+  towerRoof.position.set(-345, 39.2, -140);
+  const towerRadar = new THREE.Mesh(new THREE.BoxGeometry(6.5, 1.2, 0.45), new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.4 }));
+  towerRadar.position.set(-345, 41.2, -140);
+  scene.add(towerShaft, towerCab, towerRoof, towerRadar);
+  const fuelMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.45, metalness: 0.4 });
+  [-185, -195].forEach((fz) => {
+    const tank = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 11, 12), fuelMat);
+    tank.rotation.z = Math.PI / 2; tank.position.set(-340, 3.4, fz);
+    scene.add(tank);
+  });
   // 2 Open Aircraft Hangars
   const hangarMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.75, metalness: 0.3 });
   [-220, -280].forEach((hz) => {
@@ -1213,12 +1254,13 @@ function buildSportsCarMesh(paintHex = 0xd93829, isPolice = false) {
   const paintMat = new THREE.MeshStandardMaterial({ color: isPolice ? 0x11151d : paintHex, roughness: 0.22, metalness: 0.65, envMapIntensity: 1.25 });
   const cabinMat = isPolice ? new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.22, metalness: 0.55, envMapIntensity: 1.25 }) : paintMat;
   const trimMat = new THREE.MeshStandardMaterial({ color: 0x1a1e26, roughness: 0.65, metalness: 0.3 });
-  const glassMat = new THREE.MeshStandardMaterial({ color: 0x111a26, roughness: 0.10, metalness: 0.9, envMapIntensity: 1.4, transparent: true, opacity: 0.88 });
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0x111a26, roughness: 0.10, metalness: 0.85, envMapIntensity: 1.4, transparent: true, opacity: 0.65 });
   const headMat = new THREE.MeshStandardMaterial({ color: 0xfff4d6, emissive: 0xffe4a0, emissiveIntensity: 1.4 });
   const tailMat = new THREE.MeshStandardMaterial({ color: 0x5c0e14, emissive: 0xff1e2d, emissiveIntensity: 0.45 });
   const rimMat = new THREE.MeshStandardMaterial({ color: 0xd0d7e2, roughness: 0.25, metalness: 0.85 });
+  const caliperMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4, metalness: 0.5 });
 
-  // Sculpted Fallback Body (+Z is front)
+  // Sculpted Fallback Body (+Z is front) + 3D Interior (Seats, Dash, Steering Wheel)
   const lower = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.52, 4.32), paintMat);
   lower.position.y = 0.04; lower.castShadow = true; lower.receiveShadow = true;
   const hood = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.22, 1.44), paintMat);
@@ -1231,7 +1273,12 @@ function buildSportsCarMesh(paintHex = 0xd93829, isPolice = false) {
   windshield.position.set(0, 0.49, 0.68); windshield.rotation.x = -0.68;
   const grille = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.20, 0.08), trimMat);
   grille.position.set(0, 0.02, 2.18);
-  fallbackGroup.add(lower, hood, cabin, glassWrap, windshield, grille);
+  const seatGeo = new THREE.BoxGeometry(0.46, 0.44, 0.42);
+  const seatL = new THREE.Mesh(seatGeo, trimMat); seatL.position.set(-0.38, 0.42, -0.22);
+  const seatR = new THREE.Mesh(seatGeo, trimMat); seatR.position.set(0.38, 0.42, -0.22);
+  const dash = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.18, 0.28), trimMat); dash.position.set(0, 0.45, 0.35);
+  const steerWheel = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.025, 6, 12), rimMat); steerWheel.position.set(-0.38, 0.48, 0.18);
+  fallbackGroup.add(lower, hood, cabin, glassWrap, windshield, grille, seatL, seatR, dash, steerWheel);
 
   // Side mirrors & sculpted fender flares
   for (const sx of [-1.04, 1.04]) {
@@ -1298,7 +1345,9 @@ function buildSportsCarMesh(paintHex = 0xd93829, isPolice = false) {
     const rim = new THREE.Mesh(rimGeo, rimMat);
     const s1 = new THREE.Mesh(spokeGeo, trimMat);
     const s2 = new THREE.Mesh(spokeGeo, trimMat); s2.rotation.x = Math.PI / 2;
-    wg.add(tire, rim, s1, s2);
+    const s3 = new THREE.Mesh(spokeGeo, trimMat); s3.rotation.x = Math.PI / 4;
+    const cal = new THREE.Mesh(new THREE.BoxGeometry(wThick * 0.4, 0.14, 0.14), caliperMat); cal.position.set(0, 0.12, 0.12);
+    wg.add(tire, rim, s1, s2, s3, cal);
     scene.add(wg);
     wheelMeshes.push(wg);
   }
@@ -1400,7 +1449,12 @@ function createVehicle({ x, z, yaw = 0, color = 0xd93829, name = 'Sports Car', i
   } else if (isMonster) {
     chassisBody.addShape(new CANNON.Box(new CANNON.Vec3(1.12, 0.45, 2.35)), new CANNON.Vec3(0, 0.32, 0));
   } else {
-    chassisBody.addShape(new CANNON.Box(new CANNON.Vec3(0.96, 0.34, 2.15)), new CANNON.Vec3(0, 0.28, 0));
+    chassisBody.addShape(new CANNON.Box(new CANNON.Vec3(0.92, 0.34, 1.98)), new CANNON.Vec3(0, 0.28, 0));
+    const bumperSphere = new CANNON.Sphere(0.42);
+    chassisBody.addShape(bumperSphere, new CANNON.Vec3(-0.62, 0.25, 1.92));
+    chassisBody.addShape(bumperSphere, new CANNON.Vec3(0.62, 0.25, 1.92));
+    chassisBody.addShape(bumperSphere, new CANNON.Vec3(-0.62, 0.25, -1.92));
+    chassisBody.addShape(bumperSphere, new CANNON.Vec3(0.62, 0.25, -1.92));
   }
 
   const vehicle = new CANNON.RaycastVehicle({
@@ -1489,7 +1543,7 @@ function createAircraft({ x, z, yaw = 0, type = 'heli', name = 'RME Tactical Hel
   const bodyGroup = new THREE.Group();
   root.add(bodyGroup);
   const bodyMat = new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.55 });
-  const glassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1, metalness: 0.9 });
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1, metalness: 0.85, transparent: true, opacity: 0.68 });
   const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6, metalness: 0.4 });
   const headMat = new THREE.MeshStandardMaterial({ color: 0xfff4d6, emissive: 0xffe4a0, emissiveIntensity: 1.0 });
   const tailMat = new THREE.MeshStandardMaterial({ color: 0x5c0e14, emissive: 0xff1e2d, emissiveIntensity: 0.45 });
@@ -1498,29 +1552,44 @@ function createAircraft({ x, z, yaw = 0, type = 'heli', name = 'RME Tactical Hel
   if (type === 'heli') {
     const fuse = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.5, 4.4), bodyMat); fuse.position.y = 1.3; fuse.castShadow = true;
     const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.9, 1.7), glassMat); canopy.position.set(0, 1.55, 1.55);
+    const pilotSeat = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 0.5), darkMat); pilotSeat.position.set(0, 1.35, 1.45);
     const boom = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 4.2), bodyMat); boom.position.set(0, 1.45, -3.6);
+    const hStab = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.08, 0.55), bodyMat); hStab.position.set(0, 1.5, -4.6);
     const skidL = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 4.2), darkMat); skidL.position.set(-0.95, 0.12, 0);
     const skidR = skidL.clone(); skidR.position.x = 0.95;
+    const strutGeo = new THREE.BoxGeometry(0.1, 0.65, 0.1);
+    const st1 = new THREE.Mesh(strutGeo, darkMat); st1.position.set(-0.85, 0.42, 0.9);
+    const st2 = st1.clone(); st2.position.x = 0.85;
+    const st3 = st1.clone(); st3.position.z = -0.9;
+    const st4 = st2.clone(); st4.position.z = -0.9;
     mainRotor = new THREE.Group(); mainRotor.position.set(0, 2.25, 0);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.3, 10), darkMat);
     const blade1 = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.06, 0.28), darkMat);
     const blade2 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, 7.8), darkMat);
-    mainRotor.add(blade1, blade2);
+    mainRotor.add(hub, blade1, blade2);
     tailRotor = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.3, 0.16), darkMat); tailRotor.position.set(0.32, 1.65, -5.5);
-    bodyGroup.add(fuse, canopy, boom, skidL, skidR, mainRotor, tailRotor);
+    bodyGroup.add(fuse, canopy, pilotSeat, boom, hStab, skidL, skidR, st1, st2, st3, st4, mainRotor, tailRotor);
   } else {
     const fuse = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 6.8, 10), bodyMat); fuse.rotation.x = Math.PI / 2; fuse.position.y = 1.25; fuse.castShadow = true;
     const nose = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.8, 10), bodyMat); nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.25, 4.3);
     const canopy = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.55, 1.8), glassMat); canopy.position.set(0, 1.75, 1.5);
+    const jetSeat = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.5, 0.45), darkMat); jetSeat.position.set(0, 1.55, 1.45);
+    const intakeL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.5, 2.2), darkMat); intakeL.position.set(-0.72, 1.15, 0.8);
+    const intakeR = intakeL.clone(); intakeR.position.x = 0.72;
     const wing = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.12, 2.6), bodyMat); wing.position.set(0, 1.15, -0.4);
     const finL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.4, 1.3), bodyMat); finL.position.set(-0.65, 2.0, -2.5);
     const finR = finL.clone(); finR.position.x = 0.65;
+    const gearGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.75, 6);
+    const gF = new THREE.Mesh(gearGeo, darkMat); gF.position.set(0, 0.55, 2.4);
+    const gL = new THREE.Mesh(gearGeo, darkMat); gL.position.set(-1.1, 0.55, -0.8);
+    const gR = gL.clone(); gR.position.x = 1.1;
     const burner = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.32, 0.6, 8), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
     burner.rotation.x = Math.PI / 2; burner.position.set(0, 1.25, -3.6);
-    bodyGroup.add(fuse, nose, canopy, wing, finL, finR, burner);
+    bodyGroup.add(fuse, nose, canopy, jetSeat, intakeL, intakeR, wing, finL, finR, gF, gL, gR, burner);
   }
   scene.add(root);
 
-  const chassisBody = new CANNON.Body({ mass: 1200, position: new CANNON.Vec3(x, 1.2, z), linearDamping: 0.25, angularDamping: 0.55 });
+  const chassisBody = new CANNON.Body({ mass: 1200, position: new CANNON.Vec3(x, 1.2, z), linearDamping: 0.28, angularDamping: type === 'heli' ? 0.92 : 0.65 });
   chassisBody.quaternion.setFromEuler(0, yaw, 0);
   chassisBody.addShape(new CANNON.Box(new CANNON.Vec3(1.4, 0.7, 2.6)));
   physWorld.addBody(chassisBody);
@@ -3264,28 +3333,46 @@ function animate(now) {
       }
     }
 
-    // Ambient NPC Traffic AI (drives cleanly along road waypoints, brakes when blocked)
+    // Ambient NPC Traffic AI (drives cleanly along road waypoints, knocks dynamic on >15 km/h impact, pooled within 320m)
     for (const n of npcTraffic) {
       if (!n.active) continue;
-      const dx = n.targetNode.x - n.body.position.x, dz = n.targetNode.z - n.body.position.z;
-      const dist = Math.hypot(dx, dz);
-      if (dist < 4.5) {
-        const prevId = n.curNode.id;
-        n.curNode = n.targetNode;
-        const choices = n.curNode.neighbors.filter(nb => nb.id !== prevId);
-        const pick = choices.length ? choices[(Math.random() * choices.length) | 0] : n.curNode.neighbors[0];
-        n.targetNode = roadNodes[pick.id];
+      const distPlayer = Math.hypot(focusPos.x - n.body.position.x, focusPos.z - n.body.position.z);
+      const vis = distPlayer < 320;
+      n.visual.root.visible = vis;
+      n.visual.wheelMeshes.forEach(w => { w.visible = vis; });
+      if (activeCar && !n.knocked && distPlayer < 3.9 && activeCar.chassisBody.velocity.length() > 4.2) {
+        n.knocked = true;
+        n.body.type = CANNON.Body.DYNAMIC;
+        n.body.mass = 1100;
+        n.body.updateMassProperties();
+        n.body.linearDamping = 0.25;
+        n.body.angularDamping = 0.35;
+        const cv = activeCar.chassisBody.velocity;
+        n.body.velocity.set(cv.x * 1.15, 2.2, cv.z * 1.15);
+        n.body.angularVelocity.set((Math.random() - 0.5) * 2.5, (Math.random() - 0.5) * 6.0, (Math.random() - 0.5) * 2.5);
+        audio.playCrash(Math.min(1, cv.length() / 22));
       }
-      const fwdX = Math.sin(n.yaw), fwdZ = Math.cos(n.yaw);
-      let blocked = Math.hypot(focusPos.x - (n.body.position.x + fwdX * 5), focusPos.z - (n.body.position.z + fwdZ * 5)) < 4.2;
-      if (!blocked) {
-        const tgtYaw = Math.atan2(dx, dz);
-        let diff = ((tgtYaw - n.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-        n.yaw += diff * clamp(rawDt * 5, 0, 1);
-        n.body.position.x += Math.sin(n.yaw) * n.speed * rawDt;
-        n.body.position.z += Math.cos(n.yaw) * n.speed * rawDt;
+      if (!n.knocked) {
+        const dx = n.targetNode.x - n.body.position.x, dz = n.targetNode.z - n.body.position.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist < 4.5) {
+          const prevId = n.curNode.id;
+          n.curNode = n.targetNode;
+          const choices = n.curNode.neighbors.filter(nb => nb.id !== prevId);
+          const pick = choices.length ? choices[(Math.random() * choices.length) | 0] : n.curNode.neighbors[0];
+          n.targetNode = roadNodes[pick.id];
+        }
+        const fwdX = Math.sin(n.yaw), fwdZ = Math.cos(n.yaw);
+        const blocked = Math.hypot(focusPos.x - (n.body.position.x + fwdX * 5), focusPos.z - (n.body.position.z + fwdZ * 5)) < 4.2;
+        if (!blocked) {
+          const tgtYaw = Math.atan2(dx, dz);
+          let diff = ((tgtYaw - n.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+          n.yaw += diff * clamp(rawDt * 5, 0, 1);
+          n.body.position.x += Math.sin(n.yaw) * n.speed * rawDt;
+          n.body.position.z += Math.cos(n.yaw) * n.speed * rawDt;
+        }
+        n.body.quaternion.setFromEuler(0, n.yaw, 0);
       }
-      n.body.quaternion.setFromEuler(0, n.yaw, 0);
       n.visual.root.position.copy(n.body.position);
       n.visual.root.quaternion.copy(n.body.quaternion);
       n.visual.wheelMeshes.forEach((w, idx) => {
@@ -3440,14 +3527,21 @@ function animate(now) {
           cb.applyForce(new CANNON.Vec3(0, cb.mass * (10.8 + climb * 16), 0), cb.position);
           const thrust = (inp.throttle - inp.brake) * cb.mass * 24;
           cb.applyForce(new CANNON.Vec3(fwd.x * thrust, 0, fwd.z * thrust), cb.position);
-          cb.angularVelocity.y = lerp(cb.angularVelocity.y, -inp.steer * 2.1, 0.15);
-          cb.angularVelocity.x *= 0.85; cb.angularVelocity.z *= 0.85;
+          const targetYawVel = Math.abs(inp.steer) > 0.05 ? clamp(-inp.steer * 1.6, -1.6, 1.6) : 0;
+          cb.angularVelocity.y = lerp(cb.angularVelocity.y, targetYawVel, clamp(rawDt * 8, 0, 1));
+          cb.angularVelocity.x *= 0.82; cb.angularVelocity.z *= 0.82;
+          _e1.setFromQuaternion(activeCar.visual.root.quaternion, 'YXZ');
+          const targetPitch = (inp.brake - inp.throttle) * 0.16;
+          const targetRoll = -inp.steer * 0.18;
+          _q1.setFromEuler(new THREE.Euler(targetPitch, _e1.y, targetRoll, 'YXZ'));
+          cb.quaternion.slerp(new CANNON.Quaternion(_q1.x, _q1.y, _q1.z, _q1.w), clamp(rawDt * 6, 0, 1), cb.quaternion);
         } else {
           const thrust = (inp.throttle > 0.05 ? 42 : (inp.brake > 0.05 ? -14 : 8)) * cb.mass;
           cb.applyForce(new CANNON.Vec3(fwd.x * thrust, 0, fwd.z * thrust), cb.position);
           const lift = clamp(kmh / 70, 0, 1.35) * cb.mass * (10.8 + climb * 14);
           cb.applyForce(new CANNON.Vec3(0, lift, 0), cb.position);
-          cb.angularVelocity.y = lerp(cb.angularVelocity.y, -inp.steer * 1.8, 0.12);
+          const targetYawVel = Math.abs(inp.steer) > 0.05 ? clamp(-inp.steer * 1.6, -1.6, 1.6) : 0;
+          cb.angularVelocity.y = lerp(cb.angularVelocity.y, targetYawVel, clamp(rawDt * 7, 0, 1));
           cb.angularVelocity.x = lerp(cb.angularVelocity.x, -climb * 1.1, 0.12);
           cb.angularVelocity.z *= 0.88;
         }
@@ -3581,9 +3675,20 @@ function animate(now) {
           const yawTarget = -inp.steer * clamp(kmh / 55, 0.25, 1.0) * (activeCar.isBike ? 1.8 : 1.35) * (fwdSpeed >= 0 ? 1 : -1);
           cb.angularVelocity.y = lerp(cb.angularVelocity.y, yawTarget, clamp(rawDt * 5.0, 0, 1));
         }
-      } else if (!activeCar.isBike) {
-        cb.angularVelocity.x *= 0.96;
-        cb.angularVelocity.z *= 0.96;
+      } else {
+        // Mid-air Car & Bike Stunt Rotation (Air Control: A/D yaw spin, W/S front/back flip)
+        const rightAxisAir = _v2.set(1, 0, 0).applyQuaternion(activeCar.visual.root.quaternion);
+        if (Math.abs(inp.steer) > 0.05) {
+          cb.angularVelocity.y = lerp(cb.angularVelocity.y, -inp.steer * 2.8, clamp(rawDt * 6, 0, 1));
+        }
+        const airPitch = (inp.throttle - inp.brake);
+        if (Math.abs(airPitch) > 0.05) {
+          cb.angularVelocity.x += rightAxisAir.x * airPitch * 6.5 * rawDt;
+          cb.angularVelocity.z += rightAxisAir.z * airPitch * 6.5 * rawDt;
+        } else if (!activeCar.isBike) {
+          cb.angularVelocity.x *= 0.96;
+          cb.angularVelocity.z *= 0.96;
+        }
       }
 
       if (inWater && cb.position.y < 0.8) {
