@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rme-cache-v18';
+const CACHE_NAME = 'rme-cache-v20';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -12,8 +12,12 @@ const PRECACHE_ASSETS = [
   './models/suv.glb',
   './models/truck.glb',
   './models/bike.glb',
+  './models/superbike.glb',
+  './models/police.glb',
   './models/helicopter.glb',
-  './models/jet.glb'
+  './models/jet.glb',
+  './models/building_a.glb',
+  './models/building_b.glb'
 ];
 
 self.addEventListener('install', (event) => {
