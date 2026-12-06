@@ -159,6 +159,7 @@
     </div>
     <div class="bar-wrap"><div class="bar-lbl"><span>RPM</span><span id="rpm-num">850</span></div><div class="bar-bg"><div class="bar-fill" id="rpm-fill" style="width:12%;background:linear-gradient(90deg,#3dd5b0,#f48c25 75%,#e84855)"></div></div></div>
     <div class="bar-wrap"><div class="bar-lbl"><span>BOOST</span><span id="boost-num">100%</span></div><div class="bar-bg"><div class="bar-fill" id="boost-fill" style="width:100%;background:#38bdf8"></div></div></div>
+    <div class="bar-wrap"><div class="bar-lbl"><span>VEHICLE HP</span><span id="vhp-num">100%</span></div><div class="bar-bg"><div class="bar-fill" id="vhp-fill" style="width:100%;background:#22c55e"></div></div></div>
   </div>
   <div id="toast-area"></div>
 </div>
@@ -229,7 +230,7 @@
   <button id="sp-repair"><span>Repair / Flip Vehicle</span><span style="color:var(--accent2)">FIX</span></button>
   <button id="sp-slowmo"><span>Slow-Mo Stunt Cam</span><span id="slowmo-lbl" style="color:var(--muted)">OFF</span></button>
   <div style="margin-top:4px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.12)">
-    <div style="font-size:10px;color:var(--muted);margin-bottom:4px">CHEAT DIALER (8000/555/9999/7000/100)</div>
+    <div style="font-size:10px;color:var(--muted);margin-bottom:4px">CHEAT DIALER (8000/555/9999/7000/100/911)</div>
     <div style="display:flex;gap:4px">
       <input id="cheat-code-input" type="text" inputmode="numeric" maxlength="6" placeholder="Dial code..." style="flex:1;min-width:0;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.2);border-radius:6px;color:#f8fafc;padding:6px 8px;font-size:12px;font-weight:700" />
       <button id="btn-dial-cheat" style="background:var(--accent);color:#fff;border:none;border-radius:6px;padding:6px 10px;font-weight:800;cursor:pointer">CALL</button>
@@ -349,6 +350,8 @@ setTimeout(() => {
 <script type="module">
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
 // ============================================================================
 // 1. CONFIG
@@ -430,6 +433,7 @@ function applyGfxQuality(lvl) {
     renderer.setPixelRatio(1);
     dirLight.castShadow = false;
     if (typeof scene !== 'undefined' && scene.fog) scene.fog.density = 0.0028;
+    if (typeof vehicles !== 'undefined') vehicles.forEach(v => v.visual?.bodyGroup?.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } }));
   } else if (gfxLevel === 1) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     dirLight.castShadow = true;
@@ -1050,7 +1054,8 @@ function buildCoastalCityMap() {
   const hpMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x16a34a, emissiveIntensity: 0.8 });
   const arMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.8 });
   const pickupGeo = new THREE.OctahedronGeometry(0.45, 0);
-  [[10, 10, 'hp'], [-42, 42, 'armor'], [75, -35, 'hp'], [152, 20, 'armor'], [205, -10, 'hp'], [-75, 75, 'armor']].forEach(([px, pz, type]) => {
+  [[10, 10, 'hp'], [-42, 42, 'armor'], [75, -35, 'hp'], [152, 20, 'armor'], [205, -10, 'hp'], [-75, 75, 'armor'],
+   [-420, -80, 'hp'], [-350, -250, 'armor'], [-240, -580, 'hp'], [-420, -680, 'armor'], [0, 520, 'hp'], [60, 420, 'armor']].forEach(([px, pz, type]) => {
     const m = new THREE.Mesh(pickupGeo, type === 'hp' ? hpMat : arMat);
     m.position.set(px, 0.9, pz);
     scene.add(m);
@@ -1523,6 +1528,7 @@ function createVehicle({ x, z, yaw = 0, color = 0xd93829, name = 'Sports Car', i
   visual.root.traverse(obj => { if (obj.isMesh) { obj.userData.physBody = chassisBody; obj.userData.carRef = carObj; } });
   chassisBody.userData = { carRef: carObj };
   shootableObjects.push(visual.root);
+  if (typeof applyGLBModel === 'function') applyGLBModel(carObj, getModelKeyForEntity(carObj));
 
   return carObj;
 }
@@ -1598,7 +1604,7 @@ function createAircraft({ x, z, yaw = 0, type = 'heli', name = 'RME Tactical Hel
     name, color, isAircraft: true, aircraftType: type, isBike: false, isPolice: false,
     chassisBody, vehicle: { wheelInfos: [], applyEngineForce() {}, setBrake() {}, setSteeringValue() {} },
     visual: { root, bodyGroup, mainRotor, tailRotor, headMat, tailMat, paintMat: bodyMat, wheelMeshes: [] },
-    hp: 100, maxHp: 100, destroyed: false, fuel: 100,
+    hp: type === 'heli' ? 180 : 140, maxHp: type === 'heli' ? 180 : 140, destroyed: false, fuel: 100,
     syncVisual() {
       root.position.copy(chassisBody.position);
       root.quaternion.copy(chassisBody.quaternion);
@@ -1607,13 +1613,124 @@ function createAircraft({ x, z, yaw = 0, type = 'heli', name = 'RME Tactical Hel
   root.traverse(obj => { if (obj.isMesh) { obj.userData.physBody = chassisBody; obj.userData.carRef = acObj; } });
   chassisBody.userData = { carRef: acObj };
   acObj.syncVisual();
+  if (typeof applyGLBModel === 'function') applyGLBModel(acObj, type === 'heli' ? 'helicopter' : 'jet');
   return acObj;
+}
+
+// Local CC0 .glb Loader & Caching Pipeline (./models/*.glb)
+const MODEL_PATHS = {
+  sedan: './models/sedan.glb',
+  supercar: './models/supercar.glb',
+  suv: './models/suv.glb',
+  truck: './models/truck.glb',
+  bike: './models/bike.glb',
+  helicopter: './models/helicopter.glb',
+  jet: './models/jet.glb'
+};
+const glbCache = {};
+const gltfLoader = new GLTFLoader();
+const dracoLoader = new DRACOLoader();
+dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
+gltfLoader.setDRACOLoader(dracoLoader);
+
+function getModelKeyForEntity(obj) {
+  if (!obj) return 'sedan';
+  if (obj.isAircraft) return obj.aircraftType === 'heli' ? 'helicopter' : 'jet';
+  if (obj.isBike) return 'bike';
+  if (obj.isMonster) return 'truck';
+  if (obj.isPolice) return 'suv';
+  const n = (obj.name || '').toLowerCase();
+  if (n.includes('hyper') || n.includes('gt') || n.includes('v8')) return 'supercar';
+  if (n.includes('beach') || n.includes('suv')) return 'suv';
+  return 'sedan';
+}
+
+function applyGLBModel(entityObj, modelKey) {
+  if (!entityObj || entityObj.glbApplied || !entityObj.visual || !entityObj.visual.bodyGroup) return;
+  const tmpl = glbCache[modelKey];
+  if (!tmpl) return;
+
+  const clone = tmpl.clone(true);
+  // Hide built-in wheel submeshes on ground vehicles so Cannon-es spinning wheelMeshes take over cleanly
+  if (!entityObj.isAircraft) {
+    clone.traverse(o => {
+      if (o.isMesh) {
+        const n = (o.name || '').toLowerCase();
+        if (n.includes('wheel-front') || n.includes('wheel-back-left') || n.includes('wheel-back-right') || (entityObj.isBike && n.includes('wheel-back'))) {
+          o.visible = false;
+        }
+      }
+    });
+  }
+
+  // Auto-orient longest horizontal axis to +Z and scale to match Cannon-es chassis
+  const b0 = new THREE.Box3().setFromObject(clone);
+  const s0 = b0.getSize(new THREE.Vector3());
+  if (s0.x > s0.z) clone.rotation.y = Math.PI / 2;
+
+  const b1 = new THREE.Box3().setFromObject(clone);
+  const s1 = b1.getSize(new THREE.Vector3());
+  const targetLen = entityObj.isAircraft ? 7.5 : (entityObj.isBike ? 2.1 : (entityObj.isMonster ? 4.6 : 4.2));
+  const scale = targetLen / Math.max(0.1, s1.z);
+  clone.scale.setScalar(scale);
+
+  const b2 = new THREE.Box3().setFromObject(clone);
+  const center = b2.getCenter(new THREE.Vector3());
+  const yFloor = entityObj.isAircraft ? 0.0 : (entityObj.isBike ? -0.05 : -0.18);
+  clone.position.set(-center.x, -b2.min.y + yFloor, -center.z);
+
+  const shadowOn = (gfxLevel !== 0);
+  entityObj.glbTintMats = [];
+  clone.traverse(o => {
+    if (o.isMesh) {
+      o.castShadow = shadowOn;
+      o.receiveShadow = shadowOn;
+      o.frustumCulled = true;
+      if (entityObj.chassisBody || entityObj.body) {
+        o.userData.physBody = entityObj.chassisBody || entityObj.body;
+        o.userData.carRef = entityObj;
+      }
+      const n = (o.name || '').toLowerCase();
+      if (entityObj.isAircraft && entityObj.aircraftType === 'heli') {
+        if (n.includes('propellar') || n.includes('main')) entityObj.visual.glbMainRotor = o;
+        if (n.includes('backrotor') || n.includes('tail')) entityObj.visual.glbTailRotor = o;
+      }
+      if (o.material && !entityObj.isPolice && !entityObj.isAircraft) {
+        const mName = (o.material.name || '').toLowerCase();
+        if (!mName.includes('glass') && !mName.includes('window') && !mName.includes('tire') && !mName.includes('chrome')) {
+          o.material = o.material.clone();
+          if (entityObj.color) o.material.color.setHex(entityObj.color);
+          entityObj.glbTintMats.push(o.material);
+        }
+      }
+    }
+  });
+
+  if (entityObj.visual.fallbackGroup) entityObj.visual.fallbackGroup.visible = false;
+  else if (entityObj.isAircraft) {
+    // Hide procedural aircraft meshes except keep bodyGroup ready
+    entityObj.visual.bodyGroup.children.forEach(ch => { ch.visible = false; });
+  }
+  entityObj.visual.bodyGroup.add(clone);
+  entityObj.glbApplied = true;
+}
+
+function preloadLocalGLBs() {
+  Object.entries(MODEL_PATHS).forEach(([key, url]) => {
+    gltfLoader.load(url, (gltf) => {
+      glbCache[key] = gltf.scene;
+      vehicles.forEach(v => { if (getModelKeyForEntity(v) === key) applyGLBModel(v, key); });
+      if (typeof npcTraffic !== 'undefined') npcTraffic.forEach(n => { if (key === 'sedan') applyGLBModel(n, 'sedan'); });
+      if (typeof policeCars !== 'undefined') policeCars.forEach(p => { if (key === 'suv') applyGLBModel(p, 'suv'); });
+    }, undefined, () => {});
+  });
 }
 
 vehicles.push(
   createAircraft({ x: -350, z: -220, yaw: Math.PI / 2, type: 'heli', name: 'RME Tactical Helicopter', color: 0x334155 }),
   createAircraft({ x: -350, z: -280, yaw: Math.PI / 2, type: 'jet', name: 'RME Stunt Jet', color: 0xd93829 })
 );
+preloadLocalGLBs();
 
 let activeCar = null; // null when on foot, Vehicle object when driving
 let lastCar = vehicles[0];
@@ -1774,7 +1891,7 @@ playerBody.addShape(new CANNON.Sphere(0.38), new CANNON.Vec3(0, -0.44, 0));
 playerBody.addShape(new CANNON.Sphere(0.38), new CANNON.Vec3(0, 0.28, 0));
 physWorld.addBody(playerBody);
 
-let playerGrounded = true;
+let playerGrounded = true, prevCarSpeedMs = 0, prevPlayerVy = 0;
 let walkPhase = 0;
 let currentWeapon = 0; // 0 = Unarmed, 1 = Pistol, 2 = Assault Rifle
 let fireCooldown = 0;
@@ -2711,9 +2828,22 @@ document.querySelectorAll('#phone-modal [data-shop]').forEach(btn => {
   };
 });
 
-// IBD3D Phone Cheat Dialer (8000=Heli, 555=Jet, 9999=Hypercar, 7000=HeavyBike, 100=Police)
+// IBD3D Phone Cheat Dialer (8000=Heli, 555=Jet, 9999=Hypercar, 7000=HeavyBike, 100=Police, 911/112=Full Health+Repair)
 function dialCheatCode(code) {
   const c = String(code || '').trim();
+  if (c === '911' || c === '112') {
+    playerHP = 100; playerArmor = 100;
+    damagePlayer(0);
+    const tgt = activeCar || lastCar;
+    if (tgt) {
+      tgt.hp = tgt.maxHp || 100;
+      tgt.destroyed = false;
+      if (tgt.visual?.paintMat && !tgt.isPolice) tgt.visual.paintMat.color.setHex(tgt.color);
+    }
+    audio.playPickup();
+    toast('Cheat Activated: 100% Health, Armor & Vehicle Repair!');
+    return;
+  }
   const map = {
     '8000': { isAircraft: true, aircraftType: 'heli', name: 'RME Tactical Helicopter', color: 0x334155 },
     '555': { isAircraft: true, aircraftType: 'jet', name: 'RME Stunt Jet', color: 0xd93829 },
@@ -2753,7 +2883,7 @@ document.querySelectorAll('#paint-swatches .swatch').forEach(sw => {
     saveData.selectedPaint = col;
     saveGame();
     const tgt = activeCar || vehicles[0];
-    if (tgt && !tgt.isPolice) { tgt.color = col; tgt.visual.paintMat.color.setHex(col); }
+    if (tgt && !tgt.isPolice) { tgt.color = col; tgt.visual.paintMat.color.setHex(col); if (tgt.glbTintMats) tgt.glbTintMats.forEach(m => m.color.setHex(col)); }
     updateProfileUI();
     toast('Garage Paint Applied & Saved');
   };
@@ -3489,6 +3619,14 @@ function animate(now) {
     if (mode === 'driving' && activeCar) {
       const cb = activeCar.chassisBody, veh = activeCar.vehicle;
       speedMs = cb.velocity.length();
+      const deltaSpd = prevCarSpeedMs - speedMs;
+      if (deltaSpd > 16 && !activeCar.destroyed) {
+        damageVehicle(activeCar, Math.round(deltaSpd * 1.4));
+        damagePlayer(Math.round((deltaSpd - 14) * 1.5));
+        camShake = 0.45;
+        audio.playCrash(Math.min(1, deltaSpd / 25));
+      }
+      prevCarSpeedMs = speedMs;
       kmh = speedMs * 3.6;
 
       // Speed Booster Pads
@@ -3524,6 +3662,8 @@ function animate(now) {
         if (isHeli) {
           if (activeCar.visual.mainRotor) activeCar.visual.mainRotor.rotation.y += rawDt * 22;
           if (activeCar.visual.tailRotor) activeCar.visual.tailRotor.rotation.x += rawDt * 28;
+          if (activeCar.visual.glbMainRotor) activeCar.visual.glbMainRotor.rotation.y += rawDt * 22;
+          if (activeCar.visual.glbTailRotor) activeCar.visual.glbTailRotor.rotation.x += rawDt * 28;
           cb.applyForce(new CANNON.Vec3(0, cb.mass * (10.8 + climb * 16), 0), cb.position);
           const thrust = (inp.throttle - inp.brake) * cb.mass * 24;
           cb.applyForce(new CANNON.Vec3(fwd.x * thrust, 0, fwd.z * thrust), cb.position);
@@ -3649,7 +3789,7 @@ function animate(now) {
           activeCar.hp = activeCar.isMonster ? 180 : 100;
           const resprayPalette = [0xd93829, 0x2563eb, 0x10b981, 0xf59e0b, 0x8b5cf6, 0x06b6d4, 0xf43f5e];
           const newCol = resprayPalette[(Math.random() * resprayPalette.length) | 0];
-          if (!activeCar.isPolice) { activeCar.color = newCol; activeCar.visual.paintMat.color.setHex(newCol); saveData.selectedPaint = newCol; saveGame(); updateProfileUI(); }
+          if (!activeCar.isPolice) { activeCar.color = newCol; activeCar.visual.paintMat.color.setHex(newCol); if (activeCar.glbTintMats) activeCar.glbTintMats.forEach(m => m.color.setHex(newCol)); saveData.selectedPaint = newCol; saveGame(); updateProfileUI(); }
           wantedLevel = 0; wantedHeat = 0; escapeTimer = 0; updateWantedUI(); clearPolice();
           audio.playPickup();
           toast("Pay 'n' Spray: Repaired, Resprayed & Wanted Cleared!");
@@ -3704,6 +3844,12 @@ function animate(now) {
         if (c.bj === playerBody && c.ni.y > 0.5) { playerGrounded = true; break; }
       }
       if (playerBody.position.y <= 0.88) playerGrounded = true;
+      if (playerGrounded && prevPlayerVy < -11) {
+        damagePlayer(Math.round((-prevPlayerVy - 10) * 6));
+        camShake = 0.35;
+        audio.playCrash(0.6);
+      }
+      prevPlayerVy = playerBody.velocity.y;
 
       let moveFwd = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
       let moveRight = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
@@ -4047,6 +4193,38 @@ function animate(now) {
       document.getElementById('rpm-fill').style.width = `${((rpm - 850) / 6350) * 100}%`;
       document.getElementById('boost-num').textContent = `${Math.round(boostBar)}%`;
       document.getElementById('boost-fill').style.width = `${boostBar}%`;
+      if (activeCar) {
+        const vhpPct = Math.round(clamp((activeCar.hp / (activeCar.maxHp || 100)) * 100, 0, 100));
+        const vhpCol = vhpPct > 55 ? '#22c55e' : (vhpPct > 25 ? '#f59e0b' : '#ef4444');
+        document.getElementById('vhp-num').textContent = `${vhpPct}%`;
+        const vhpFill = document.getElementById('vhp-fill');
+        vhpFill.style.width = `${vhpPct}%`;
+        vhpFill.style.background = vhpCol;
+      }
+    }
+    // Medkit & Armor/Repair Pickups (respawn every 20s)
+    for (const pk of pickups) {
+      pk.mesh.rotation.y += rawDt * 2.4;
+      if (pk.cooldown > 0) {
+        pk.cooldown = Math.max(0, pk.cooldown - rawDt);
+        pk.mesh.visible = pk.cooldown <= 0;
+      } else if (Math.hypot(focusPos.x - pk.x, focusPos.z - pk.z) < 3.2) {
+        if (pk.type === 'hp') {
+          playerHP = Math.min(100, playerHP + 40);
+          damagePlayer(0);
+          toast('+40 HP Medkit!');
+        } else if (mode === 'driving' && activeCar) {
+          activeCar.hp = Math.min(activeCar.maxHp || 100, activeCar.hp + 50);
+          toast('+50 Vehicle Repair!');
+        } else {
+          playerArmor = Math.min(100, playerArmor + 50);
+          damagePlayer(0);
+          toast('+50 Armor!');
+        }
+        pk.cooldown = 20;
+        pk.mesh.visible = false;
+        audio.playPickup();
+      }
     }
     // Dynamic GPS Route & 15m Arrival Check
     if (waypoint) {
