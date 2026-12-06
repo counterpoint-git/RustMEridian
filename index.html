@@ -10,16 +10,16 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <title>Rust MEridian - Coastal City Driving</title>
 <style>
-  :root { --bg: rgba(12,15,22,0.84); --border: rgba(255,255,255,0.14); --accent: #f48c25; --accent2: #3dd5b0; --text: #eef1f6; --muted: #98a2b3; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  :root { --bg: rgba(12,16,26,0.84); --border: rgba(255,255,255,0.16); --accent: #f48c25; --accent2: #3dd5b0; --text: #f8fafc; --muted: #e2e8f0; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0e14; color: var(--text); font-family: system-ui, -apple-system, sans-serif; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0e14; color: var(--text); font-family: system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
   canvas#game { display: block; width: 100%; height: 100%; touch-action: none; }
   .hidden { display: none !important; }
-  button { background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--border); padding: 9px 14px; border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer; }
-  button:hover { background: rgba(244,140,37,0.25); border-color: var(--accent); }
-  button.primary { background: var(--accent); color: #111; border-color: var(--accent); }
+  button { background: rgba(12,16,26,0.84); color: #f8fafc; border: 1px solid rgba(255,255,255,0.22); padding: 9px 16px; border-radius: 9999px; font: inherit; font-weight: 700; cursor: pointer; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
+  button:hover { background: rgba(244,140,37,0.32); border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #f8fafc; border-color: var(--accent); }
   #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
-  .card { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 10px 13px; backdrop-filter: blur(6px); }
+  .card { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 10px 13px; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
   #top-left { position: absolute; top: 14px; left: 14px; display: flex; flex-direction: column; gap: 8px; max-width: 290px; }
   #top-right { position: absolute; top: 14px; right: 14px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
   #minimap-wrap { position: absolute; left: 16px; bottom: 16px; width: 172px; height: 172px; border-radius: 50%; overflow: hidden; border: 3px solid rgba(255,255,255,0.32); box-shadow: 0 8px 28px rgba(0,0,0,0.65); background: #0f1621; pointer-events: auto; cursor: pointer; }
@@ -34,7 +34,7 @@
   .bar-bg { height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; }
   .bar-fill { height: 100%; transition: width 0.06s linear; }
   #bottom-left { position: absolute; left: 196px; bottom: 16px; display: flex; flex-wrap: wrap; gap: 6px; max-width: 440px; }
-  .pill { background: var(--bg); border: 1px solid var(--border); padding: 4px 8px; border-radius: 5px; font-size: 11px; }
+  .pill { background: var(--bg); border: 1px solid var(--border); padding: 5px 11px; border-radius: 9999px; font-size: 11px; color: #f8fafc; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
   .pill b { color: var(--accent); font-family: var(--mono); }
   #toast-area { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .toast { background: rgba(15,19,27,0.94); border-left: 4px solid var(--accent); padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; }
@@ -61,7 +61,7 @@
   .wstar { color: rgba(255,255,255,0.16); transition: color 0.15s, text-shadow 0.15s; }
   .wstar.active { color: #fbbf24; text-shadow: 0 0 10px rgba(251,191,36,0.85); }
   .wstar.flash { color: #ef4444; text-shadow: 0 0 10px rgba(59,130,246,0.95); }
-  #wasted-screen, #busted-screen { position: fixed; inset: 0; z-index: 60; background: rgba(120,10,16,0.52); backdrop-filter: blur(4px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+  #wasted-screen, #busted-screen { position: fixed; inset: 0; z-index: 60; background: rgba(120,10,16,0.72); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
   #busted-screen { background: rgba(15,35,95,0.56); }
   #wasted-screen h1 { margin: 0; font-size: 64px; font-weight: 900; letter-spacing: 6px; color: #ff3b4e; text-shadow: 0 4px 24px rgba(0,0,0,0.85); }
   #busted-screen h1 { margin: 0; font-size: 64px; font-weight: 900; letter-spacing: 6px; color: #60a5fa; text-shadow: 0 4px 24px rgba(0,0,0,0.85); }
@@ -70,7 +70,7 @@
   #controls-legend { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 50; width: 340px; max-width: 90vw; pointer-events: auto; }
   .ctrl-row { display: flex; justify-content: space-between; font-size: 12px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
   .ctrl-row b { color: var(--accent); font-family: var(--mono); }
-  #full-map-overlay { position: fixed; inset: 0; z-index: 55; background: rgba(8,11,17,0.92); backdrop-filter: blur(8px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+  #full-map-overlay { position: fixed; inset: 0; z-index: 55; background: rgba(8,11,17,0.94); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
   #full-map-canvas { border: 2px solid var(--accent); border-radius: 12px; background: #0f1621; cursor: crosshair; max-width: 92vw; max-height: 80vh; box-shadow: 0 20px 60px rgba(0,0,0,0.75); }
   #damage-vignette { position: fixed; inset: 0; pointer-events: none; z-index: 12; background: radial-gradient(circle, transparent 52%, rgba(220,38,38,0.55) 100%); opacity: 0; transition: opacity 0.18s ease-out; }
   #hitmarker { position: fixed; left: 50%; top: 50%; width: 18px; height: 18px; transform: translate(-50%, -50%) rotate(45deg); pointer-events: none; z-index: 15; opacity: 0; transition: opacity 0.08s; }
@@ -78,7 +78,7 @@
   #hitmarker::before { left: 8px; top: 0; width: 2px; height: 18px; }
   #hitmarker::after { top: 8px; left: 0; height: 2px; width: 18px; }
   #top-bar-btns { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; pointer-events: auto; z-index: 20; }
-  .hud-btn { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 6px 10px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer; backdrop-filter: blur(6px); }
+  .hud-btn { background: var(--bg); color: #f8fafc; border: 1px solid var(--border); padding: 7px 14px; border-radius: 9999px; font-size: 11px; font-weight: 700; cursor: pointer; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
   .hud-btn:hover, .hud-btn.on { border-color: var(--accent); background: rgba(244,140,37,0.22); }
   #phone-modal { position: fixed; right: 16px; top: 64px; width: 236px; z-index: 45; pointer-events: auto; display: flex; flex-direction: column; gap: 6px; }
   #phone-modal button { font-size: 12px; padding: 8px 10px; text-align: left; display: flex; justify-content: space-between; align-items: center; }
@@ -88,71 +88,62 @@
   .tbtn { width: 56px; height: 56px; border-radius: 12px; background: rgba(15,19,27,0.68); border: 2px solid rgba(255,255,255,0.22); color: #fff; font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; touch-action: none; text-align: center; }
   #rotate-banner { position: fixed; top: 0; left: 0; right: 0; background: rgba(244,140,37,0.94); color: #111; font-size: 12px; font-weight: 800; text-align: center; padding: 5px; z-index: 90; display: none; }
   @media (orientation: portrait) and (max-width: 900px) { #rotate-banner { display: block; } }
-  #profile-modal { position: fixed; inset: 0; z-index: 70; background: rgba(8,10,16,0.82); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  #profile-modal { position: fixed; inset: 0; z-index: 70; background: rgba(8,10,16,0.88); display: flex; align-items: center; justify-content: center; padding: 20px; }
   #profile-modal input { width: 100%; padding: 11px 12px; border-radius: 7px; border: 1px solid var(--border); background: rgba(255,255,255,0.08); color: #fff; font: inherit; font-size: 15px; outline: none; margin: 10px 0 14px; }
   #profile-modal input:focus { border-color: var(--accent); }
   .swatch-row { display: flex; gap: 6px; justify-content: space-between; padding: 4px 2px; }
   .swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.3); cursor: pointer; }
   .swatch.active { border-color: #fff; transform: scale(1.14); }
-  /* Tiered UI Glass: LOW/MED (no blur), HIGH (simple blur), ULTRA (full Liquid Glass) */
+  /* Solid 60 FPS panels on LOW (LAB) / MED / HIGH (ZERO CSS backdrop-filter blur anywhere!) */
   body.gfx-low .card, body.gfx-low .modal, body.gfx-low .hud-btn, body.gfx-low .pill, body.gfx-low .toast, body.gfx-low #wanted-stars, body.gfx-low #phone-modal, body.gfx-low #minimap-wrap,
-  body.gfx-med .card, body.gfx-med .modal, body.gfx-med .hud-btn, body.gfx-med .pill, body.gfx-med .toast, body.gfx-med #wanted-stars, body.gfx-med #phone-modal, body.gfx-med #minimap-wrap {
-    backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
-    background: rgba(12, 16, 24, 0.90);
+  body.gfx-med .card, body.gfx-med .modal, body.gfx-med .hud-btn, body.gfx-med .pill, body.gfx-med .toast, body.gfx-med #wanted-stars, body.gfx-med #phone-modal, body.gfx-med #minimap-wrap,
+  body.gfx-high .card, body.gfx-high .modal, body.gfx-high .hud-btn, body.gfx-high .pill, body.gfx-high .toast, body.gfx-high #wanted-stars, body.gfx-high #phone-modal, body.gfx-high #minimap-wrap {
+    background: rgba(12, 16, 26, 0.84);
   }
-  body.gfx-high .card, body.gfx-high .modal, body.gfx-high .hud-btn, body.gfx-high .pill, body.gfx-high #phone-modal, body.gfx-high #wanted-stars {
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  /* Pure WebGL2 bilalgursen/liquid-glass Clear Glass on ULTRA & #main-menu (curved SDF refraction drawn on #lg-gl-canvas behind text) */
+  body.gfx-ultra .card, body.gfx-ultra #wanted-stars, body.gfx-ultra #phone-modal {
+    background: transparent !important;
+    border: 1px solid rgba(255, 255, 255, 0.36) !important;
+    color: #f8fafc !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85) !important;
   }
-  body.gfx-ultra .card, body.gfx-ultra .modal, body.gfx-ultra .hud-btn, body.gfx-ultra .pill, body.gfx-ultra .toast, body.gfx-ultra #wanted-stars, body.gfx-ultra #phone-modal, body.gfx-ultra #minimap-wrap {
-    background: rgba(255, 255, 255, 0.06) !important;
-    backdrop-filter: blur(20px) saturate(165%) brightness(1.06) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(165%) brightness(1.06) !important;
-    border: 1px solid rgba(255, 255, 255, 0.42) !important;
-    box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.65), inset 0 -1px 1px rgba(255, 255, 255, 0.18), 0 14px 36px rgba(0, 0, 0, 0.35) !important;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.78);
+  body.gfx-ultra .hud-btn, body.gfx-ultra .pill, body.gfx-ultra #phone-modal button {
+    background: transparent !important;
+    border: 1px solid rgba(255, 255, 255, 0.38) !important;
+    border-radius: 9999px !important;
+    color: #f8fafc !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85) !important;
+    will-change: transform;
   }
-  body.gfx-ultra .modal, body.gfx-ultra #phone-modal { filter: url(#lg-refract); }
-  body.gfx-ultra #spd-val, body.gfx-ultra #hp-num, body.gfx-ultra #hud-cash { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); }
-  /* Crystal-clear bilalgursen/liquid-glass Start Screen (rgba(255,255,255,0.06), zero dark/brown tint) */
-  #main-menu.overlay { background: rgba(12, 18, 28, 0.08) !important; backdrop-filter: none !important; }
+  body.gfx-ultra .toast {
+    background: rgba(12, 16, 26, 0.65) !important;
+    border: 1px solid rgba(255, 255, 255, 0.32) !important;
+    color: #f8fafc !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85) !important;
+  }
+  #main-menu.overlay { background: rgba(10, 14, 22, 0.14) !important; }
   #main-menu .modal {
     position: relative; overflow: hidden;
-    background: rgba(255, 255, 255, 0.06) !important;
-    backdrop-filter: blur(22px) saturate(175%) brightness(1.08) !important;
-    -webkit-backdrop-filter: blur(22px) saturate(175%) brightness(1.08) !important;
-    border: 1px solid rgba(255, 255, 255, 0.45) !important;
-    box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.70), inset 0 -1px 1px rgba(255, 255, 255, 0.22), 0 18px 46px rgba(0, 0, 0, 0.32) !important;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    background: transparent !important;
+    border: 1px solid rgba(255, 255, 255, 0.40) !important;
+    border-radius: 18px !important;
+    color: #f8fafc !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85) !important;
   }
   #main-menu .modal button {
     position: relative; overflow: hidden; will-change: transform;
-    background: rgba(255, 255, 255, 0.08) !important;
-    backdrop-filter: blur(18px) saturate(165%) !important;
-    -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.42) !important;
-    box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.65), inset 0 -1px 1px rgba(255, 255, 255, 0.16), 0 8px 22px rgba(0, 0, 0, 0.24) !important;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    background: transparent !important;
+    border: 1px solid rgba(255, 255, 255, 0.44) !important;
+    border-radius: 9999px !important;
+    color: #f8fafc !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85) !important;
   }
   #main-menu .modal button.primary {
-    background: rgba(255, 255, 255, 0.16) !important;
-    border-color: rgba(255, 255, 255, 0.65) !important;
-    box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.78), inset 0 -1px 2px rgba(255, 255, 255, 0.28), 0 10px 26px rgba(0, 0, 0, 0.28) !important;
+    border-color: rgba(244, 140, 37, 0.78) !important;
   }
-  #main-menu .modal button::before, body.gfx-ultra .hud-btn::before, body.gfx-ultra #phone-modal button::before {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(120px circle at var(--lg-mx, 50%) var(--lg-my, 50%), rgba(255, 255, 255, 0.28), transparent 65%);
-    opacity: var(--lg-glow, 0); transition: opacity 0.18s ease;
-  }
-  #lg-gl-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 52; }
+  #lg-gl-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9; }
+  body.menu-open #lg-gl-canvas { z-index: 24; }
 </style>
-<svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
-  <defs>
-    <filter id="lg-refract" x="-5%" y="-5%" width="110%" height="110%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.015 0.02" numOctaves="2" seed="7" result="noise"/>
-      <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-  </defs>
-</svg>
 
 <script type="importmap">
 {
@@ -469,7 +460,7 @@ const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _q1 = new THREE.Quat
 // ============================================================================
 const canvas = document.getElementById('game');
 window.__dqReady = true;
-const gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' });
+const gl = canvas.getContext('webgl2', { antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
 if (!gl) {
   document.getElementById('fatal-screen').classList.remove('hidden');
   throw new Error('WebGL2 unavailable');
@@ -1578,12 +1569,12 @@ function createVehicle({ x, z, yaw = 0, color = 0xd93829, name = 'Sports Car', i
   } else if (isMonster) {
     chassisBody.addShape(new CANNON.Box(new CANNON.Vec3(1.12, 0.45, 2.35)), new CANNON.Vec3(0, 0.32, 0));
   } else {
-    chassisBody.addShape(new CANNON.Box(new CANNON.Vec3(0.92, 0.34, 1.98)), new CANNON.Vec3(0, 0.28, 0));
-    const bumperSphere = new CANNON.Sphere(0.42);
-    chassisBody.addShape(bumperSphere, new CANNON.Vec3(-0.62, 0.25, 1.92));
-    chassisBody.addShape(bumperSphere, new CANNON.Vec3(0.62, 0.25, 1.92));
-    chassisBody.addShape(bumperSphere, new CANNON.Vec3(-0.62, 0.25, -1.92));
-    chassisBody.addShape(bumperSphere, new CANNON.Vec3(0.62, 0.25, -1.92));
+    chassisBody.addShape(new CANNON.Box(new CANNON.Vec3(0.90, 0.28, 1.94)), new CANNON.Vec3(0, 0.36, 0));
+    const bumperSphere = new CANNON.Sphere(0.28);
+    chassisBody.addShape(bumperSphere, new CANNON.Vec3(-0.62, 0.40, 1.88));
+    chassisBody.addShape(bumperSphere, new CANNON.Vec3(0.62, 0.40, 1.88));
+    chassisBody.addShape(bumperSphere, new CANNON.Vec3(-0.62, 0.40, -1.88));
+    chassisBody.addShape(bumperSphere, new CANNON.Vec3(0.62, 0.40, -1.88));
   }
 
   const vehicle = new CANNON.RaycastVehicle({
@@ -3037,7 +3028,7 @@ try { loadSave(); } catch (e) { console.warn('loadSave fallback:', e); }
   }
 
   function bindGlassButtons() {
-    document.querySelectorAll('#main-menu button, .hud-btn, #phone-modal button').forEach((el) => {
+    document.querySelectorAll('#main-menu button, .hud-btn, .pill, #phone-modal button').forEach((el) => {
       if (el.dataset.lgBound) return;
       el.dataset.lgBound = '1';
       el.addEventListener('pointerenter', () => {
@@ -3072,10 +3063,10 @@ try { loadSave(); } catch (e) { console.warn('loadSave fallback:', e); }
   }
   bindGlassButtons();
 
-  // Lightweight WebGL2 SDF Rounded-Box Refraction Rim & Chromatic Specular Overlay
+  // Lightweight WebGL2 Live-Refraction SDF Capsule Shader (bilalgursen/liquid-glass refraction: 44 + Clear Glass)
   const lgCanvas = document.getElementById('lg-gl-canvas');
   const lgGl = lgCanvas ? lgCanvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true }) : null;
-  let lgProg = null, uRes = null, uBox = null, uPtr = null;
+  let lgProg = null, lgBgTex = null, uRes = null, uBox = null, uPtr = null, uRad = null, uTint = null, uBg = null;
   if (lgGl) {
     const vs = `#version 300 es
       in vec2 aPos; out vec2 vUv;
@@ -3083,7 +3074,8 @@ try { loadSave(); } catch (e) { console.warn('loadSave fallback:', e); }
     const fs = `#version 300 es
       precision highp float;
       in vec2 vUv; out vec4 fragColor;
-      uniform vec2 uRes; uniform vec4 uBox; uniform vec2 uPtr;
+      uniform sampler2D uBg;
+      uniform vec2 uRes; uniform vec4 uBox; uniform vec2 uPtr; uniform float uRad; uniform vec4 uTint;
       float sdRoundBox(vec2 p, vec2 b, float r) {
         vec2 q = abs(p) - b + r;
         return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
@@ -3092,23 +3084,37 @@ try { loadSave(); } catch (e) { console.warn('loadSave fallback:', e); }
         vec2 px = vec2(vUv.x * uRes.x, (1.0 - vUv.y) * uRes.y);
         vec2 center = uBox.xy + uBox.zw * 0.5;
         vec2 halfSz = uBox.zw * 0.5;
-        float d = sdRoundBox(px - center, halfSz, 14.0);
-        if (d > 2.0 || d < -26.0) { fragColor = vec4(0.0); return; }
-        float bevel = 1.0 - smoothstep(-24.0, 0.0, d);
-        float rim = smoothstep(-3.0, 0.0, d) * (1.0 - smoothstep(0.0, 2.0, d));
-        vec2 n = normalize(px - center + 1e-4);
-        float ptrDist = length(px - uPtr);
-        float light = exp(-ptrDist * 0.0055) * 0.65;
-        float fresnel = pow(1.0 - bevel, 2.2) * 0.42;
-        // Chromatic dispersion rim split (refraction: 44 style edge tint)
-        vec3 disp = vec3(
-          rim * (0.85 + 0.15 * n.x) + fresnel * 0.6,
-          rim * 0.92 + fresnel * 0.72,
-          rim * (0.95 - 0.15 * n.y) + fresnel * 0.95
+        float r = clamp(uRad, 4.0, min(halfSz.x, halfSz.y));
+        float d = sdRoundBox(px - center, halfSz, r);
+        if (d > 1.5) { fragColor = vec4(0.0); return; }
+        float edgeMask = 1.0 - smoothstep(-1.0, 1.0, d);
+        // SDF gradient normal for curved liquid bezel bending (refraction = 44)
+        float eps = 1.5;
+        vec2 grad = vec2(
+          sdRoundBox(px - center + vec2(eps, 0.0), halfSz, r) - sdRoundBox(px - center - vec2(eps, 0.0), halfSz, r),
+          sdRoundBox(px - center + vec2(0.0, eps), halfSz, r) - sdRoundBox(px - center - vec2(0.0, eps), halfSz, r)
         );
-        vec3 col = disp + vec3(1.0, 0.88, 0.72) * light * (rim + fresnel * 0.5);
-        float alpha = clamp(rim * 0.55 + fresnel * 0.22 + light * rim * 0.35, 0.0, 0.78);
-        fragColor = vec4(col * alpha, alpha);
+        vec2 n = normalize(grad + 1e-4);
+        float bevelBand = clamp(-d / 22.0, 0.0, 1.0);
+        float bend = pow(1.0 - bevelBand, 2.2) * (44.0 / max(uRes.y, 1.0));
+        // Flip Y for canvas texImage2D orientation
+        vec2 bgUv = vec2(vUv.x, vUv.y);
+        vec2 refrUvR = clamp(bgUv - n * vec2(1.0, -1.0) * (bend * 1.08), 0.002, 0.998);
+        vec2 refrUvG = clamp(bgUv - n * vec2(1.0, -1.0) * bend, 0.002, 0.998);
+        vec2 refrUvB = clamp(bgUv - n * vec2(1.0, -1.0) * (bend * 0.92), 0.002, 0.998);
+        vec3 refracted = vec3(
+          texture(uBg, refrUvR).r,
+          texture(uBg, refrUvG).g,
+          texture(uBg, refrUvB).b
+        );
+        // Blend Clear Glass base (rgba(12,16,26,0.35)) + directional specular Fresnel rim
+        vec3 glassCol = mix(refracted, uTint.rgb, uTint.a);
+        float rim = smoothstep(-2.4, -0.2, d) * (1.0 - smoothstep(-0.2, 1.2, d));
+        float fresnel = pow(1.0 - bevelBand, 3.0) * 0.42;
+        float topSheen = clamp(0.55 - n.y * 0.55, 0.0, 1.0);
+        float ptrLight = exp(-length(px - uPtr) * 0.006) * 0.45;
+        glassCol += vec3(1.0) * (rim * (0.42 + 0.35 * topSheen) + fresnel * 0.35 + ptrLight * (rim + fresnel * 0.4));
+        fragColor = vec4(glassCol * edgeMask, edgeMask);
       }`;
     const comp = (type, src) => {
       const s = lgGl.createShader(type);
@@ -3124,14 +3130,25 @@ try { loadSave(); } catch (e) { console.warn('loadSave fallback:', e); }
     const loc = lgGl.getAttribLocation(lgProg, 'aPos');
     lgGl.enableVertexAttribArray(loc);
     lgGl.vertexAttribPointer(loc, 2, lgGl.FLOAT, false, 0, 0);
+    lgBgTex = lgGl.createTexture();
+    lgGl.bindTexture(lgGl.TEXTURE_2D, lgBgTex);
+    lgGl.texParameteri(lgGl.TEXTURE_2D, lgGl.TEXTURE_MIN_FILTER, lgGl.LINEAR);
+    lgGl.texParameteri(lgGl.TEXTURE_2D, lgGl.TEXTURE_MAG_FILTER, lgGl.LINEAR);
+    lgGl.texParameteri(lgGl.TEXTURE_2D, lgGl.TEXTURE_WRAP_S, lgGl.CLAMP_TO_EDGE);
+    lgGl.texParameteri(lgGl.TEXTURE_2D, lgGl.TEXTURE_WRAP_T, lgGl.CLAMP_TO_EDGE);
     uRes = lgGl.getUniformLocation(lgProg, 'uRes');
     uBox = lgGl.getUniformLocation(lgProg, 'uBox');
     uPtr = lgGl.getUniformLocation(lgProg, 'uPtr');
+    uRad = lgGl.getUniformLocation(lgProg, 'uRad');
+    uTint = lgGl.getUniformLocation(lgProg, 'uTint');
+    uBg = lgGl.getUniformLocation(lgProg, 'uBg');
   }
 
   function renderGlassOverlay() {
     if (!lgGl || !lgCanvas || !lgProg) return;
-    const menuVisible = !document.getElementById('main-menu')?.classList.contains('hidden');
+    const menuEl = document.getElementById('main-menu');
+    const menuVisible = menuEl && !menuEl.classList.contains('hidden');
+    document.body.classList.toggle('menu-open', !!menuVisible);
     const isUltra = document.body.classList.contains('gfx-ultra');
     if (!menuVisible && !isUltra) {
       lgCanvas.style.display = 'none';
@@ -3147,17 +3164,38 @@ try { loadSave(); } catch (e) { console.warn('loadSave fallback:', e); }
     lgGl.enable(lgGl.BLEND);
     lgGl.blendFunc(lgGl.ONE, lgGl.ONE_MINUS_SRC_ALPHA);
     lgGl.useProgram(lgProg);
+    lgGl.activeTexture(lgGl.TEXTURE0);
+    lgGl.bindTexture(lgGl.TEXTURE_2D, lgBgTex);
+    lgGl.pixelStorei(lgGl.UNPACK_FLIP_Y_WEBGL, true);
+    try { lgGl.texImage2D(lgGl.TEXTURE_2D, 0, lgGl.RGBA, lgGl.RGBA, lgGl.UNSIGNED_BYTE, canvas); } catch {}
+    lgGl.uniform1i(uBg, 0);
     lgGl.uniform2f(uRes, window.innerWidth, window.innerHeight);
     lgGl.uniform2f(uPtr, pointerX, pointerY);
 
     const targets = menuVisible
-      ? [document.querySelector('#main-menu .modal')]
-      : [document.getElementById('bottom-right'), document.getElementById('phone-modal')];
-    for (const el of targets) {
+      ? [
+          { el: document.querySelector('#main-menu .modal'), rad: 18, tint: [0.047, 0.063, 0.102, 0.35] },
+          ...Array.from(document.querySelectorAll('#main-menu .modal button')).map(b => ({
+            el: b, rad: 999, tint: b.classList.contains('primary') ? [0.45, 0.22, 0.06, 0.35] : [0.047, 0.063, 0.102, 0.35]
+          }))
+        ]
+      : [
+          ...Array.from(document.querySelectorAll('#top-left .card, #bottom-right, #weapon-hud, #wanted-stars, #phone-modal')).map(c => ({
+            el: c, rad: 14, tint: [0.047, 0.063, 0.102, 0.35]
+          })),
+          ...Array.from(document.querySelectorAll('#top-bar-btns .hud-btn, #bottom-left .pill, #phone-modal button')).map(b => ({
+            el: b, rad: 999, tint: [0.047, 0.063, 0.102, 0.35]
+          }))
+        ];
+    for (const item of targets) {
+      const el = item.el;
       if (!el || el.classList.contains('hidden')) continue;
+      if (el.closest('.hidden')) continue;
       const r = el.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) continue;
       lgGl.uniform4f(uBox, r.left, r.top, r.width, r.height);
+      lgGl.uniform1f(uRad, item.rad);
+      lgGl.uniform4f(uTint, item.tint[0], item.tint[1], item.tint[2], item.tint[3]);
       lgGl.drawArrays(lgGl.TRIANGLE_STRIP, 0, 4);
     }
   }
@@ -4271,11 +4309,24 @@ function animate(now) {
           const downforce = speedMs * speedMs * (activeCar.isBike ? 0.14 : 0.65);
           cb.applyForce(new CANNON.Vec3(0, -downforce, 0), cb.position);
         }
-        if (Math.abs(inp.steer) > 0.05 && speedMs > 4 && !inp.hb) {
-          const yawTarget = -inp.steer * clamp(kmh / 55, 0.25, 1.0) * (activeCar.isBike ? 1.8 : 1.05) * (fwdSpeed >= 0 ? 1 : -1);
+        if (Math.abs(inp.steer) > 0.05 && Math.abs(fwdSpeed) > 1.5 && !inp.hb) {
+          const speedFactor = Math.min(1, Math.abs(fwdSpeed) / 6.0);
+          const yawTarget = -inp.steer * speedFactor * (activeCar.isBike ? 1.8 : 1.05) * (fwdSpeed >= 0 ? 1 : -1);
           cb.angularVelocity.y = lerp(cb.angularVelocity.y, yawTarget, clamp(rawDt * 5.0, 0, 1));
         } else if (Math.abs(inp.steer) < 0.05 && !inp.hb) {
           cb.angularVelocity.y = lerp(cb.angularVelocity.y, 0, clamp(rawDt * 10.0, 0, 1));
+        }
+        // Upright roll & pitch stabilization on grounded 4-wheel vehicles (prevents tipping/nose-flipping on turns)
+        if (!activeCar.isBike) {
+          const stEuler = _e1.setFromQuaternion(activeCar.visual.root.quaternion, 'YXZ');
+          if (Math.abs(stEuler.z) > 0.09 || Math.abs(stEuler.x) > 0.14) {
+            stEuler.z = clamp(stEuler.z, -0.10, 0.10);
+            stEuler.x = clamp(stEuler.x, -0.14, 0.14);
+            _q1.setFromEuler(stEuler);
+            cb.quaternion.set(_q1.x, _q1.y, _q1.z, _q1.w);
+          }
+          cb.angularVelocity.x *= 0.85;
+          cb.angularVelocity.z *= 0.85;
         }
       } else {
         // Mid-air Car & Bike Stunt Rotation (Air Control: A/D yaw spin, W/S front/back flip)
@@ -4718,6 +4769,7 @@ function animate(now) {
   }
 
   renderer.render(scene, camera);
+  try { window.__lgRefresh?.(); } catch {}
 }
 requestAnimationFrame(animate);
 </script>
