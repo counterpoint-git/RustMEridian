@@ -20,21 +20,40 @@
   button.primary { background: var(--accent); color: #f8fafc; border-color: var(--accent); }
   #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
   .card { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 10px 13px; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
-  #top-left { position: absolute; top: 14px; left: 14px; display: flex; flex-direction: column; gap: 8px; max-width: 290px; }
-  #top-right { position: absolute; top: 14px; right: 14px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-  #minimap-wrap { position: absolute; left: 16px; bottom: 16px; width: 172px; height: 172px; border-radius: 50%; overflow: hidden; border: 3px solid rgba(255,255,255,0.32); box-shadow: 0 8px 28px rgba(0,0,0,0.65); background: #0f1621; pointer-events: auto; cursor: pointer; }
-  #zone-pill { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); text-align: center; background: rgba(0,0,0,0.75); font-size: 9px; padding: 2px 7px; border-radius: 99px; white-space: nowrap; }
-  #gps-dist { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); font-family: var(--mono); font-size: 9px; font-weight: 800; color: #c084fc; background: rgba(0,0,0,0.78); padding: 1px 6px; border-radius: 99px; white-space: nowrap; }
-  #bottom-right { position: absolute; right: 16px; bottom: 16px; width: 220px; }
+  #top-left { position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 6px; max-width: 225px; width: 225px; }
+  #top-right { position: absolute; top: 12px; right: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  #minimap-wrap { position: absolute; left: 14px; bottom: 14px; width: 124px; height: 124px; border-radius: 50%; overflow: hidden; border: 2.5px solid rgba(255,255,255,0.34); box-shadow: 0 8px 24px rgba(0,0,0,0.65); background: #0f1621; pointer-events: auto; cursor: pointer; }
+  #zone-pill { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); text-align: center; background: rgba(0,0,0,0.75); font-size: 8px; padding: 1px 6px; border-radius: 99px; white-space: nowrap; }
+  #gps-dist { position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); font-family: var(--mono); font-size: 8px; font-weight: 800; color: #c084fc; background: rgba(0,0,0,0.78); padding: 1px 5px; border-radius: 99px; white-space: nowrap; }
+  #bottom-right { position: absolute; right: 14px; bottom: 14px; width: 205px; padding: 10px 13px; }
   .spd-row { display: flex; align-items: baseline; justify-content: space-between; }
-  #spd-val { font-family: var(--mono); font-size: 36px; font-weight: 800; line-height: 1; }
-  #gear-val { font-family: var(--mono); font-size: 22px; font-weight: 800; color: var(--accent); }
-  .bar-wrap { margin-top: 6px; }
+  #spd-val { font-family: var(--mono); font-size: 26px; font-weight: 800; line-height: 1; }
+  #gear-val { font-family: var(--mono); font-size: 18px; font-weight: 800; color: var(--accent); }
+  .bar-wrap { margin-top: 5px; }
   .bar-lbl { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-bottom: 2px; }
-  .bar-bg { height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; }
+  .bar-bg { height: 4px; background: rgba(255,255,255,0.12); border-radius: 2px; overflow: hidden; }
   .bar-fill { height: 100%; transition: width 0.06s linear; }
-  #bottom-left { position: absolute; left: 196px; bottom: 16px; display: flex; flex-wrap: wrap; gap: 6px; max-width: 440px; }
-  .pill { background: var(--bg); border: 1px solid var(--border); padding: 5px 11px; border-radius: 9999px; font-size: 11px; color: #f8fafc; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
+  #help-btn-wrap { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); pointer-events: none; z-index: 22; }
+  #btn-help-popover {
+    height: 34px; padding: 0 14px; border-radius: 9999px; font-size: 12px; font-weight: 800;
+    display: inline-flex; align-items: center; gap: 5px; pointer-events: auto;
+    background: var(--bg); color: #f8fafc; border: 1px solid rgba(255,255,255,0.34);
+    text-shadow: 0 1px 3px rgba(0,0,0,0.85); cursor: pointer;
+  }
+  #help-popover {
+    position: absolute; bottom: 56px; left: 50%; width: max-content; max-width: min(360px, 86vw);
+    padding: 10px 12px; border-radius: 16px; z-index: 23;
+    transform-origin: bottom center;
+    opacity: 0; pointer-events: none;
+    transform: translateX(-50%) scale(0.82) translateY(10px);
+    transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.20s ease;
+  }
+  #help-popover.open {
+    opacity: 1; pointer-events: auto;
+    transform: translateX(-50%) scale(1) translateY(0);
+  }
+  #bottom-left { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .pill { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.28); padding: 4px 10px; border-radius: 9999px; font-size: 11px; color: #f8fafc; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
   .pill b { color: var(--accent); font-family: var(--mono); }
   #toast-area { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .toast { background: rgba(15,19,27,0.94); border-left: 4px solid var(--accent); padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; }
@@ -54,7 +73,7 @@
   #crosshair .dot { position: absolute; left: 9px; top: 9px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
   #crosshair.recoil { transform: translate(-50%, -50%) scale(1.38); }
   #interact-prompt { position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%); background: rgba(12,15,22,0.9); border: 1px solid var(--accent); padding: 7px 14px; border-radius: 7px; font-size: 13px; font-weight: 700; z-index: 14; pointer-events: none; }
-  #weapon-hud { position: absolute; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 5px; width: 220px; }
+  #weapon-hud { position: absolute; right: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 4px; width: 205px; padding: 10px 13px; }
   .wslot { display: flex; justify-content: space-between; font-size: 12px; padding: 5px 9px; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid transparent; color: var(--muted); }
   .wslot.active { background: rgba(244,140,37,0.2); border-color: var(--accent); color: #fff; font-weight: 700; }
   #wanted-stars { display: flex; gap: 5px; background: var(--bg); border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; font-size: 18px; line-height: 1; }
@@ -77,8 +96,8 @@
   #hitmarker::before, #hitmarker::after { content: ''; position: absolute; background: #fbbf24; box-shadow: 0 0 4px #000; }
   #hitmarker::before { left: 8px; top: 0; width: 2px; height: 18px; }
   #hitmarker::after { top: 8px; left: 0; height: 2px; width: 18px; }
-  #top-bar-btns { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; pointer-events: auto; z-index: 20; }
-  .hud-btn { background: var(--bg); color: #f8fafc; border: 1px solid var(--border); padding: 7px 14px; border-radius: 9999px; font-size: 11px; font-weight: 700; cursor: pointer; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
+  #top-bar-btns { position: absolute; top: 12px; left: 250px; display: flex; flex-wrap: wrap; gap: 8px; max-width: calc(100vw - 380px); pointer-events: auto; z-index: 20; }
+  .hud-btn { background: var(--bg); color: #f8fafc; border: 1px solid var(--border); height: 36px; padding: 0 13px; border-radius: 9999px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; cursor: pointer; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
   .hud-btn:hover, .hud-btn.on { border-color: var(--accent); background: rgba(244,140,37,0.22); }
   #phone-modal { position: fixed; right: 16px; top: 64px; width: 236px; z-index: 45; pointer-events: auto; display: flex; flex-direction: column; gap: 6px; }
   #phone-modal button { font-size: 12px; padding: 8px 10px; text-align: left; display: flex; justify-content: space-between; align-items: center; }
@@ -95,9 +114,9 @@
   .swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.3); cursor: pointer; }
   .swatch.active { border-color: #fff; transform: scale(1.14); }
   /* Solid 60 FPS panels on LOW (LAB) / MED / HIGH (ZERO CSS backdrop-filter blur anywhere!) */
-  body.gfx-low .card, body.gfx-low .modal, body.gfx-low .hud-btn, body.gfx-low .pill, body.gfx-low .toast, body.gfx-low #wanted-stars, body.gfx-low #phone-modal, body.gfx-low #minimap-wrap,
-  body.gfx-med .card, body.gfx-med .modal, body.gfx-med .hud-btn, body.gfx-med .pill, body.gfx-med .toast, body.gfx-med #wanted-stars, body.gfx-med #phone-modal, body.gfx-med #minimap-wrap,
-  body.gfx-high .card, body.gfx-high .modal, body.gfx-high .hud-btn, body.gfx-high .pill, body.gfx-high .toast, body.gfx-high #wanted-stars, body.gfx-high #phone-modal, body.gfx-high #minimap-wrap {
+  body.gfx-low .card, body.gfx-low .modal, body.gfx-low .hud-btn, body.gfx-low #btn-help-popover, body.gfx-low .pill, body.gfx-low .toast, body.gfx-low #wanted-stars, body.gfx-low #phone-modal, body.gfx-low #minimap-wrap,
+  body.gfx-med .card, body.gfx-med .modal, body.gfx-med .hud-btn, body.gfx-med #btn-help-popover, body.gfx-med .pill, body.gfx-med .toast, body.gfx-med #wanted-stars, body.gfx-med #phone-modal, body.gfx-med #minimap-wrap,
+  body.gfx-high .card, body.gfx-high .modal, body.gfx-high .hud-btn, body.gfx-high #btn-help-popover, body.gfx-high .pill, body.gfx-high .toast, body.gfx-high #wanted-stars, body.gfx-high #phone-modal, body.gfx-high #minimap-wrap {
     background: rgba(12, 16, 26, 0.84);
   }
   /* Pure WebGL2 bilalgursen/liquid-glass Clear Glass on ULTRA & #main-menu (curved SDF refraction drawn on #lg-gl-canvas behind text) */
@@ -107,7 +126,7 @@
     color: #f8fafc !important;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85) !important;
   }
-  body.gfx-ultra .hud-btn, body.gfx-ultra .pill, body.gfx-ultra #phone-modal button {
+  body.gfx-ultra .hud-btn, body.gfx-ultra #btn-help-popover, body.gfx-ultra .pill, body.gfx-ultra #phone-modal button {
     background: transparent !important;
     border: 1px solid rgba(255, 255, 255, 0.38) !important;
     border-radius: 9999px !important;
@@ -162,17 +181,17 @@
 <div id="hud" class="hidden">
   <div id="top-left">
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <span style="font-size:13px;font-weight:700;color:var(--accent)">RUST MERIDIAN</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <span style="font-size:14px;font-weight:800;color:var(--accent)">RUST MERIDIAN</span>
         <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:#e2e8f0;font-weight:700">
           <span id="hud-user">Racer_01</span>
           <button id="btn-edit-profile" title="Rename Driver" style="padding:2px 5px;font-size:10px;border-radius:4px;pointer-events:auto">&#9998;</button>
         </span>
       </div>
-      <div style="font-size:12px;color:var(--muted);margin-top:2px" id="hud-surface">Surface: Asphalt</div>
-      <div style="font-size:12px;color:var(--accent2);margin-top:3px;font-family:var(--mono)" id="hud-drift">Drift: 0 pts | Best Jump: 0m</div>
-      <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:3px;font-family:var(--mono)"><span id="hud-cash" style="color:#4ade80;font-weight:800">&#8377;5,000</span><span id="hud-escape" style="color:#38bdf8"></span></div>
-      <div class="bar-wrap" style="margin-top:7px"><div class="bar-lbl"><span>HEALTH</span><span id="hp-num">100</span></div><div class="bar-bg"><div class="bar-fill" id="hp-fill" style="width:100%;background:#22c55e"></div></div></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px" id="hud-surface">Surface: Asphalt</div>
+      <div style="font-size:11px;color:var(--accent2);margin-top:2px;font-family:var(--mono)" id="hud-drift">Drift: 0 pts | Best Jump: 0m</div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:2px;font-family:var(--mono)"><span id="hud-cash" style="color:#4ade80;font-weight:800">&#8377;5,000</span><span id="hud-escape" style="color:#38bdf8"></span></div>
+      <div class="bar-wrap" style="margin-top:5px"><div class="bar-lbl"><span>HEALTH</span><span id="hp-num">100</span></div><div class="bar-bg" style="height:5px"><div class="bar-fill" id="hp-fill" style="width:100%;background:#22c55e"></div></div></div>
     </div>
   </div>
   <div id="top-bar-btns">
@@ -188,11 +207,15 @@
     </div>
   </div>
   <div id="minimap-wrap" title="Click or press M for Full Map">
-    <canvas id="minimap" width="172" height="172"></canvas>
+    <canvas id="minimap" width="124" height="124"></canvas>
     <div id="zone-pill">Downtown Meridian</div>
     <div id="gps-dist" class="hidden"></div>
   </div>
-  <div id="bottom-left"></div>
+  <div id="help-popover" class="card" aria-hidden="true">
+    <div style="font-size:10px;font-weight:800;letter-spacing:0.7px;color:var(--accent);text-align:center;margin-bottom:6px">CONTROLS</div>
+    <div id="bottom-left"></div>
+  </div>
+  <div id="help-btn-wrap"><button id="btn-help-popover" title="Toggle Controls (?)">? Help</button></div>
   <div id="weapon-hud" class="card hidden">
     <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);letter-spacing:0.6px;margin-bottom:2px"><span>ARSENAL (1-3)</span><span id="ammo-num" style="color:var(--accent);font-family:var(--mono)">INF</span></div>
     <div class="wslot active" data-w="0"><span>1. Unarmed</span><span>Fists</span></div>
@@ -2934,6 +2957,26 @@ function clearWaypoint(msg) {
   if (fullMapOpen) drawFullMap();
 }
 
+function toggleHelpPopover(force) {
+  const pop = document.getElementById('help-popover');
+  if (!pop) return;
+  const open = (force !== undefined) ? force : !pop.classList.contains('open');
+  pop.classList.toggle('open', open);
+  pop.setAttribute('aria-hidden', open ? 'false' : 'true');
+  try { window.__lgRefresh?.(); } catch {}
+}
+document.getElementById('btn-help-popover').addEventListener('click', (e) => {
+  e.stopPropagation();
+  toggleHelpPopover();
+});
+document.addEventListener('click', (e) => {
+  const pop = document.getElementById('help-popover');
+  const btn = document.getElementById('btn-help-popover');
+  if (pop && pop.classList.contains('open') && !pop.contains(e.target) && e.target !== btn) {
+    toggleHelpPopover(false);
+  }
+});
+
 document.getElementById('btn-map').onclick = () => toggleFullMap();
 document.getElementById('minimap-wrap').addEventListener('click', (e) => { e.stopPropagation(); toggleFullMap(true); });
 document.getElementById('btn-close-map').onclick = () => toggleFullMap(false);
@@ -3028,7 +3071,7 @@ try { loadSave(); } catch (e) { console.warn('loadSave fallback:', e); }
   }
 
   function bindGlassButtons() {
-    document.querySelectorAll('#main-menu button, .hud-btn, .pill, #phone-modal button').forEach((el) => {
+    document.querySelectorAll('#main-menu button, .hud-btn, #btn-help-popover, .pill, #phone-modal button').forEach((el) => {
       if (el.dataset.lgBound) return;
       el.dataset.lgBound = '1';
       el.addEventListener('pointerenter', () => {
@@ -3180,10 +3223,10 @@ try { loadSave(); } catch (e) { console.warn('loadSave fallback:', e); }
           }))
         ]
       : [
-          ...Array.from(document.querySelectorAll('#top-left .card, #bottom-right, #weapon-hud, #wanted-stars, #phone-modal')).map(c => ({
+          ...Array.from(document.querySelectorAll('#top-left .card, #bottom-right, #weapon-hud, #wanted-stars, #phone-modal, #help-popover.open')).map(c => ({
             el: c, rad: 14, tint: [0.047, 0.063, 0.102, 0.35]
           })),
-          ...Array.from(document.querySelectorAll('#top-bar-btns .hud-btn, #bottom-left .pill, #phone-modal button')).map(b => ({
+          ...Array.from(document.querySelectorAll('#top-bar-btns .hud-btn, #btn-help-popover, #phone-modal button')).map(b => ({
             el: b, rad: 999, tint: [0.047, 0.063, 0.102, 0.35]
           }))
         ];
@@ -3593,7 +3636,7 @@ function fireWeapon() {
 }
 
 function drawMinimap() {
-  const c = document.getElementById('minimap'), ctx = c.getContext('2d'), S = 172, half = S * 0.5, sc = 0.34;
+  const c = document.getElementById('minimap'), ctx = c.getContext('2d'), S = 124, half = S * 0.5, sc = 0.25;
   ctx.clearRect(0, 0, S, S);
   ctx.save();
   ctx.beginPath(); ctx.arc(half, half, half, 0, Math.PI * 2); ctx.clip();
@@ -3837,7 +3880,18 @@ function animate(now) {
   }
   if (just.has('KeyM')) toggleFullMap();
   if (just.has('Slash')) {
-    document.getElementById('controls-legend').classList.toggle('hidden');
+    toggleHelpPopover();
+  }
+  if (just.has('Escape')) {
+    toggleHelpPopover(false);
+  }
+  if (playing && just.has('KeyH')) {
+    if (mode === 'driving' && activeCar && activeCar.isPolice) {
+      activeCar.sirenOn = !activeCar.sirenOn;
+      toast(`Police Siren ${activeCar.sirenOn ? 'ON' : 'OFF'}`);
+    } else if (document.getElementById('help-popover')?.classList.contains('open')) {
+      toggleHelpPopover(false);
+    }
   }
   if (just.has('F3')) { f3 = !f3; document.getElementById('perf-overlay').classList.toggle('hidden', !f3); }
   if (just.has('F4')) { f4 = !f4; document.getElementById('gp-debug').classList.toggle('hidden', !f4); }
@@ -3848,10 +3902,6 @@ function animate(now) {
     if (just.has('Digit3')) setWeapon(2);
   }
 
-  if (playing && just.has('KeyH') && mode === 'driving' && activeCar && activeCar.isPolice) {
-    activeCar.sirenOn = !activeCar.sirenOn;
-    toast(`Police Siren ${activeCar.sirenOn ? 'ON' : 'OFF'}`);
-  }
   if (playing && just.has('KeyG') && mode === 'driving') {
     audio.playHorn();
   }
