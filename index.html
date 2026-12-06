@@ -392,7 +392,7 @@ const CONFIG = {
     brakeForce: 76,
     hbBrakeForce: 85,
     maxSteerLow: 0.56,
-    maxSteerHigh: 0.16,
+    maxSteerHigh: 0.13,
     suspStiff: 38,
     suspDampRelax: 5.0,
     suspDampComp: 4.4,
@@ -400,9 +400,9 @@ const CONFIG = {
     suspTravel: 0.28,
     rollInfluence: 0.02,
     wheelRadius: 0.37,
-    frontGrip: 4.2,
-    rearGrip: 4.4,
-    rearDriftGrip: 1.6
+    frontGrip: 6.2,
+    rearGrip: 6.8,
+    rearDriftGrip: 1.9
   },
   BIKE: {
     mass: 220,
@@ -692,7 +692,7 @@ physWorld.defaultContactMaterial.contactEquationRelaxation = 4;
 const groundMat = new CANNON.Material('ground');
 const wheelMat = new CANNON.Material('wheel');
 const playerMat = new CANNON.Material('player');
-physWorld.addContactMaterial(new CANNON.ContactMaterial(wheelMat, groundMat, { friction: 0.3, restitution: 0.0, contactEquationStiffness: 5e6, contactEquationRelaxation: 4 }));
+physWorld.addContactMaterial(new CANNON.ContactMaterial(wheelMat, groundMat, { friction: 0.3, restitution: 0.0, contactEquationStiffness: 1e7, contactEquationRelaxation: 4 }));
 physWorld.addContactMaterial(new CANNON.ContactMaterial(playerMat, groundMat, { friction: 0.0, restitution: 0.0, contactEquationStiffness: 5e6, contactEquationRelaxation: 4 }));
 
 // Base ground plane
@@ -3801,7 +3801,7 @@ function animate(now) {
       _v1.set(0, 0, 1).applyQuaternion(activeCar.visual.root.quaternion);
       const fwdSpeed = _v1.dot(cb.velocity);
       const onDirt = cb.position.x >= -650 && cb.position.x <= 200 && cb.position.z >= -950 && cb.position.z <= -260;
-      const surfMult = inWater ? 0.55 : (onBeach ? 0.68 : (onDirt ? 0.82 : 1.0));
+      const surfMult = inWater ? 0.55 : (onBeach ? 0.78 : (onDirt ? 0.85 : 1.0));
 
       // 5-gear torque curve (falloff near top speed ~175 km/h) & 0.25s brake-to-reverse pause
       const gearRatio = clamp(1.08 - Math.pow(clamp(kmh / 180, 0, 1), 1.6) * 0.72, 0.28, 1.08);
@@ -3895,10 +3895,10 @@ function animate(now) {
       // Grounded-only lateral grip damping, aerodynamic downforce & yaw assist (ZERO downforce while airborne!)
       const wheelsTouching = veh.wheelInfos.filter(w => w.isInContact).length;
       if (wheelsTouching >= (activeCar.isBike ? 1 : 2)) {
-        // Lateral grip damping: 35% per 1/60s step normally; reduced to 8% only during deliberate Handbrake drifts
+        // Lateral grip damping: 62% per 1/60s step normally; reduced to 10% only during deliberate Handbrake drifts
         const rightAxis = _v2.set(1, 0, 0).applyQuaternion(activeCar.visual.root.quaternion);
         const latVel = rightAxis.x * cb.velocity.x + rightAxis.z * cb.velocity.z;
-        const latFactor = inp.hb ? 0.08 : 0.35;
+        const latFactor = inp.hb ? 0.10 : 0.62;
         const latDamp = 1 - Math.pow(1 - latFactor, rawDt * 60);
         cb.velocity.x -= rightAxis.x * latVel * latDamp;
         cb.velocity.z -= rightAxis.z * latVel * latDamp;
@@ -3908,8 +3908,10 @@ function animate(now) {
           cb.applyForce(new CANNON.Vec3(0, -downforce, 0), cb.position);
         }
         if (Math.abs(inp.steer) > 0.05 && speedMs > 4 && !inp.hb) {
-          const yawTarget = -inp.steer * clamp(kmh / 55, 0.25, 1.0) * (activeCar.isBike ? 1.8 : 1.35) * (fwdSpeed >= 0 ? 1 : -1);
+          const yawTarget = -inp.steer * clamp(kmh / 55, 0.25, 1.0) * (activeCar.isBike ? 1.8 : 1.05) * (fwdSpeed >= 0 ? 1 : -1);
           cb.angularVelocity.y = lerp(cb.angularVelocity.y, yawTarget, clamp(rawDt * 5.0, 0, 1));
+        } else if (Math.abs(inp.steer) < 0.05 && !inp.hb) {
+          cb.angularVelocity.y = lerp(cb.angularVelocity.y, 0, clamp(rawDt * 9.0, 0, 1));
         }
       } else {
         // Mid-air Car & Bike Stunt Rotation (Air Control: A/D yaw spin, W/S front/back flip)
