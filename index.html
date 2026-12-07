@@ -41,13 +41,14 @@
     text-shadow: 0 1px 3px rgba(0,0,0,0.85); cursor: pointer;
   }
   #help-popover {
-    position: absolute; bottom: 56px; left: 50%; width: max-content; max-width: min(360px, 86vw);
+    position: absolute; bottom: 56px; left: 50%; width: max-content; max-width: min(320px, calc(100vw - 450px));
     padding: 10px 12px; border-radius: 16px; z-index: 23;
     transform-origin: bottom center;
     opacity: 0; pointer-events: none;
     transform: translateX(-50%) scale(0.82) translateY(10px);
     transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.20s ease;
   }
+  @media (max-width: 900px) { #help-popover { max-width: 88vw; } }
   #help-popover.open {
     opacity: 1; pointer-events: auto;
     transform: translateX(-50%) scale(1) translateY(0);
@@ -55,7 +56,8 @@
   #bottom-left { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
   .pill { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.28); padding: 4px 10px; border-radius: 9999px; font-size: 11px; color: #f8fafc; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
   .pill b { color: var(--accent); font-family: var(--mono); }
-  #toast-area { position: absolute; top: 68px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 25; }
+  #toast-area { position: absolute; top: 96px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 25; pointer-events: none; }
+  @media (min-width: 1120px) { #toast-area { top: 58px; } }
   .toast { background: rgba(15,19,27,0.94); border-left: 4px solid var(--accent); padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; }
   #perf-overlay { position: fixed; top: 56px; left: 50%; transform: translateX(-50%); background: rgba(8,10,14,0.88); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-family: var(--mono); font-size: 11px; z-index: 40; pointer-events: none; }
   #gp-debug { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: rgba(8,10,14,0.92); border: 1px solid var(--accent2); border-radius: 8px; padding: 10px; font-family: var(--mono); font-size: 11px; z-index: 41; max-width: 580px; width: 92vw; }
@@ -73,7 +75,7 @@
   #crosshair .dot { position: absolute; left: 9px; top: 9px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
   #crosshair.recoil { transform: translate(-50%, -50%) scale(1.38); }
   #interact-prompt { position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%); background: rgba(12,15,22,0.9); border: 1px solid var(--accent); padding: 7px 14px; border-radius: 7px; font-size: 13px; font-weight: 700; z-index: 14; pointer-events: none; }
-  #weapon-hud { position: absolute; right: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 4px; width: 205px; padding: 10px 13px; }
+  #weapon-hud { position: absolute; right: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 3px; width: 192px; padding: 9px 11px; }
   .wslot { display: flex; justify-content: space-between; font-size: 12px; padding: 5px 9px; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid transparent; color: var(--muted); }
   .wslot.active { background: rgba(244,140,37,0.2); border-color: var(--accent); color: #fff; font-weight: 700; }
   #wanted-stars { display: flex; gap: 5px; background: var(--bg); border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; font-size: 18px; line-height: 1; }
@@ -84,22 +86,22 @@
   #busted-screen { background: rgba(15,35,95,0.56); }
   #wasted-screen h1 { margin: 0; font-size: 64px; font-weight: 900; letter-spacing: 6px; color: #ff3b4e; text-shadow: 0 4px 24px rgba(0,0,0,0.85); }
   #busted-screen h1 { margin: 0; font-size: 64px; font-weight: 900; letter-spacing: 6px; color: #60a5fa; text-shadow: 0 4px 24px rgba(0,0,0,0.85); }
-  .map-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; max-width: 92vw; }
-  .map-bar button { font-size: 11px; padding: 6px 10px; }
+  .map-bar { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; justify-content: center; max-width: 96vw; }
+  .map-bar button { font-size: 11px; padding: 5px 9px; }
   #controls-legend { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 50; width: 340px; max-width: 90vw; pointer-events: auto; }
   .ctrl-row { display: flex; justify-content: space-between; font-size: 12px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
   .ctrl-row b { color: var(--accent); font-family: var(--mono); }
-  #full-map-overlay { position: fixed; inset: 0; z-index: 55; background: rgba(8,11,17,0.94); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
-  #full-map-canvas { border: 2px solid var(--accent); border-radius: 12px; background: #0f1621; cursor: crosshair; max-width: 92vw; max-height: 80vh; box-shadow: 0 20px 60px rgba(0,0,0,0.75); }
+  #full-map-overlay { position: fixed; inset: 0; z-index: 55; background: rgba(8,11,17,0.94); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 8px 12px; overflow-y: auto; }
+  #full-map-canvas { border: 2px solid var(--accent); border-radius: 12px; background: #0f1621; cursor: crosshair; max-width: min(720px, 92vw); max-height: calc(100vh - 172px); width: auto; height: auto; aspect-ratio: 720 / 520; box-shadow: 0 20px 60px rgba(0,0,0,0.75); }
   #damage-vignette { position: fixed; inset: 0; pointer-events: none; z-index: 12; background: radial-gradient(circle, transparent 52%, rgba(220,38,38,0.55) 100%); opacity: 0; transition: opacity 0.18s ease-out; }
   #hitmarker { position: fixed; left: 50%; top: 50%; width: 18px; height: 18px; transform: translate(-50%, -50%) rotate(45deg); pointer-events: none; z-index: 15; opacity: 0; transition: opacity 0.08s; }
   #hitmarker::before, #hitmarker::after { content: ''; position: absolute; background: #fbbf24; box-shadow: 0 0 4px #000; }
   #hitmarker::before { left: 8px; top: 0; width: 2px; height: 18px; }
   #hitmarker::after { top: 8px; left: 0; height: 2px; width: 18px; }
-  #top-bar-btns { position: absolute; top: 12px; left: 250px; display: flex; flex-wrap: wrap; gap: 8px; max-width: calc(100vw - 380px); pointer-events: auto; z-index: 20; }
-  .hud-btn { background: var(--bg); color: #f8fafc; border: 1px solid var(--border); height: 36px; padding: 0 13px; border-radius: 9999px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; cursor: pointer; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
+  #top-bar-btns { position: absolute; top: 12px; left: 244px; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100vw - 385px); pointer-events: auto; z-index: 20; }
+  .hud-btn { background: var(--bg); color: #f8fafc; border: 1px solid var(--border); height: 32px; padding: 0 11px; border-radius: 9999px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; cursor: pointer; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
   .hud-btn:hover, .hud-btn.on { border-color: var(--accent); background: rgba(244,140,37,0.22); }
-  #phone-modal { position: fixed; right: 16px; top: 64px; width: 236px; z-index: 45; pointer-events: auto; display: flex; flex-direction: column; gap: 6px; }
+  #phone-modal { position: fixed; right: 12px; top: 54px; width: 228px; max-height: calc(100vh - 70px); overflow-y: auto; z-index: 48; pointer-events: auto; display: flex; flex-direction: column; gap: 5px; }
   #phone-modal button { font-size: 12px; padding: 8px 10px; text-align: left; display: flex; justify-content: space-between; align-items: center; }
   #joy-zone { position: absolute; left: 22px; bottom: 26px; width: 122px; height: 122px; border-radius: 50%; background: rgba(15,19,27,0.52); border: 2px solid rgba(255,255,255,0.22); pointer-events: auto; touch-action: none; }
   #joy-knob { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(244,140,37,0.75); border: 2px solid #fff; pointer-events: none; }
@@ -2109,7 +2111,7 @@ function createAircraft({ x, z, yaw = 0, type = 'heli', name = 'RME Tactical Hel
   physWorld.addBody(chassisBody);
 
   const acObj = {
-    name, color, isAircraft: true, aircraftType: type, isBike: false, isPolice: false,
+    name, color, spawn: { x, z, yaw }, isAircraft: true, aircraftType: type, isBike: false, isPolice: false,
     chassisBody, vehicle: { wheelInfos: [], applyEngineForce() {}, setBrake() {}, setSteeringValue() {} },
     visual: { root, bodyGroup, mainRotor, tailRotor, headMat, tailMat, paintMat: bodyMat, wheelMeshes: [] },
     hp: type === 'heli' ? 180 : 140, maxHp: type === 'heli' ? 180 : 140, destroyed: false, fuel: 100,
@@ -2580,13 +2582,17 @@ let activeCar = null; // null when on foot, Vehicle object when driving
 let lastCar = vehicles[0];
 
 function resetCar(target = activeCar || lastCar || vehicles[0]) {
-  target.chassisBody.position.set(target.spawn.x, 1.5, target.spawn.z);
+  if (!target || !target.chassisBody) return;
+  const sp = target.spawn || { x: 0, z: 16, yaw: 0 };
+  target.chassisBody.position.set(sp.x, 1.5, sp.z);
   target.chassisBody.velocity.set(0, 0, 0);
   target.chassisBody.angularVelocity.set(0, 0, 0);
   target.chassisBody.angularFactor.set(1, 1, 1);
-  target.chassisBody.quaternion.setFromEuler(0, target.spawn.yaw, 0);
+  target.chassisBody.quaternion.setFromEuler(0, sp.yaw || 0, 0);
   target.flooded = false;
   target.floodToastShown = false;
+  target.destroyed = false;
+  target.hp = target.maxHp || 100;
   target.hpFloat = target.hp;
 }
 
@@ -3641,9 +3647,10 @@ const _normMat = new THREE.Matrix3();
 
 function updateHudVisibility() {
   const driving = (mode === 'driving');
-  document.getElementById('bottom-right').classList.toggle('hidden', !driving);
-  document.getElementById('weapon-hud').classList.toggle('hidden', driving);
-  document.getElementById('crosshair').classList.toggle('hidden', !playing || driving || currentWeapon === 0);
+  const phoneOpen = !document.getElementById('phone-modal')?.classList.contains('hidden');
+  document.getElementById('bottom-right').classList.toggle('hidden', !driving || phoneOpen);
+  document.getElementById('weapon-hud').classList.toggle('hidden', driving || phoneOpen);
+  document.getElementById('crosshair').classList.toggle('hidden', !playing || driving || currentWeapon === 0 || phoneOpen);
   document.getElementById('touch-ui').classList.toggle('hidden', !playing || !touchEnabled);
   document.getElementById('touch-onfoot').classList.toggle('hidden', !playing || !touchEnabled || driving);
   document.getElementById('touch-drive').classList.toggle('hidden', !playing || !touchEnabled || !driving);
@@ -3651,7 +3658,7 @@ function updateHudVisibility() {
 }
 
 // Top HUD, Map & Garage Phone Controls
-let gpsRoute = [], mapZoom = 1.0, mapPanX = 0, mapPanZ = 0, busted = false, reverseHold = 0, bustTimer = 0;
+let gpsRoute = [], mapZoom = 1.0, mapPanX = 0, mapPanZ = 0, busted = false, reverseHold = 0, bustTimer = 0, lastSelectedWaypoint = null;
 function toggleFullMap(force) {
   fullMapOpen = (force !== undefined) ? force : !fullMapOpen;
   document.getElementById('full-map-overlay').classList.toggle('hidden', !fullMapOpen);
@@ -3660,6 +3667,7 @@ function toggleFullMap(force) {
 }
 function setWaypoint(wx, wz, label) {
   waypoint = { x: wx, z: wz };
+  lastSelectedWaypoint = { x: wx, z: wz };
   waypointBeacon.position.set(wx, 35, wz);
   waypointBeacon.visible = true;
   const fp = (mode === 'driving' && activeCar) ? activeCar.chassisBody.position : playerBody.position;
@@ -3678,6 +3686,10 @@ function toggleHelpPopover(force) {
   const pop = document.getElementById('help-popover');
   if (!pop) return;
   const open = (force !== undefined) ? force : !pop.classList.contains('open');
+  if (open) {
+    document.getElementById('phone-modal')?.classList.add('hidden');
+    updateHudVisibility();
+  }
   pop.classList.toggle('open', open);
   pop.setAttribute('aria-hidden', open ? 'false' : 'true');
   try { window.__lgRefresh?.(); } catch {}
@@ -3697,25 +3709,33 @@ document.addEventListener('click', (e) => {
 document.getElementById('btn-map').onclick = () => toggleFullMap();
 document.getElementById('minimap-wrap').addEventListener('click', (e) => { e.stopPropagation(); toggleFullMap(true); });
 document.getElementById('btn-close-map').onclick = () => toggleFullMap(false);
-document.getElementById('btn-clear-wp').onclick = () => clearWaypoint('GPS Cleared');
+document.getElementById('btn-clear-wp').onclick = () => { lastSelectedWaypoint = null; clearWaypoint('GPS Cleared'); };
 document.getElementById('btn-teleport-wp').onclick = () => {
-  const tgt = waypoint || { x: 0, z: 22 };
+  const tgt = waypoint || lastSelectedWaypoint;
+  if (!tgt) { toast('Click a district POI or map point first!'); return; }
   const presets = [
     { match: [-112, -112], dest: [-112, -88, Math.PI] },
-    { match: [38, -112], dest: [34, -84, Math.PI] },
+    { match: [38, -112], dest: [34, -92, Math.PI] },
     { match: [172, 38], dest: [154, 38, Math.PI * 0.5] },
     { match: [112, 112], dest: [112, 142, Math.PI] },
-    { match: [112, -38], dest: [124, -10, Math.PI] }
+    { match: [112, -38], dest: [124, -10, Math.PI] },
+    { match: [-38, -38], dest: [-38, -18, Math.PI] },
+    { match: [0, 0], dest: [0, 18, 0] },
+    { match: [-520, -100], dest: [-520, -82, Math.PI / 2] },
+    { match: [-720, 620], dest: [-720, 600, 0] },
+    { match: [0, 680], dest: [0, 645, 0] },
+    { match: [1120, 0], dest: [1120, 18, 0] },
+    { match: [220, 0], dest: [215, 0, Math.PI / 2] }
   ];
   const hit = presets.find(p => Math.hypot(tgt.x - p.match[0], tgt.z - p.match[1]) < 14);
   const spot = hit ? { x: hit.dest[0], z: hit.dest[1], yaw: hit.dest[2] } : { ...findClearSpawnSpot({ x: tgt.x, z: tgt.z }, 0, 1, 2), yaw: 0 };
   if (mode === 'driving' && activeCar) {
-    activeCar.chassisBody.position.set(spot.x, 1.1, spot.z);
+    activeCar.chassisBody.position.set(spot.x, 1.15, spot.z);
     activeCar.chassisBody.velocity.set(0, 0, 0);
     activeCar.chassisBody.angularVelocity.set(0, 0, 0);
     activeCar.chassisBody.quaternion.setFromEuler(0, spot.yaw, 0);
   } else {
-    playerBody.position.set(spot.x, 1.05, spot.z);
+    playerBody.position.set(spot.x, 1.15, spot.z);
     playerBody.velocity.set(0, 0, 0);
     camYaw = spot.yaw + Math.PI;
   }
@@ -3743,9 +3763,10 @@ document.getElementById('btn-touch-toggle').onclick = () => {
 document.getElementById('btn-phone').onclick = () => {
   const pm = document.getElementById('phone-modal');
   pm.classList.toggle('hidden');
-  if (!pm.classList.contains('hidden')) document.exitPointerLock?.();
+  if (!pm.classList.contains('hidden')) { toggleHelpPopover(false); document.exitPointerLock?.(); }
+  updateHudVisibility();
 };
-document.getElementById('btn-phone-close').onclick = () => document.getElementById('phone-modal').classList.add('hidden');
+document.getElementById('btn-phone-close').onclick = () => { document.getElementById('phone-modal').classList.add('hidden'); updateHudVisibility(); };
 
 function findClearSpawnSpot(origin, fwdX, fwdZ, dist = 6.0) {
   const baseAngle = Math.atan2(fwdX, fwdZ);
@@ -3784,6 +3805,7 @@ function spawnNearPlayer(opts) {
   vehicles.push(v);
   if (opts.isPolice) policeCars.push(v);
   document.getElementById('phone-modal').classList.add('hidden');
+  updateHudVisibility();
   toast(`Spawned ${v.name}!`);
 }
 // Profile Modal, Garage Shop & Reset Save Listeners
@@ -4154,6 +4176,7 @@ function dialCheatCode(code) {
     ac.chassisBody.position.y = 1.2;
     vehicles.push(ac);
     document.getElementById('phone-modal').classList.add('hidden');
+    updateHudVisibility();
     toast(`Spawned ${spec.name}!`);
   } else {
     spawnNearPlayer(spec);
@@ -4765,7 +4788,8 @@ function animate(now) {
   if (playing && just.has('KeyP')) {
     const pm = document.getElementById('phone-modal');
     pm.classList.toggle('hidden');
-    if (!pm.classList.contains('hidden')) document.exitPointerLock?.();
+    if (!pm.classList.contains('hidden')) { toggleHelpPopover(false); document.exitPointerLock?.(); }
+    updateHudVisibility();
   }
   if (just.has('Slash')) {
     toggleHelpPopover();
@@ -5128,6 +5152,7 @@ function animate(now) {
       prevCarSpeedMs = speedMs;
       kmh = speedMs * 3.6;
 
+      if (activeCar && mode === 'driving') {
       // Speed Booster Pads
       for (const bp of boostPads) {
         if (Math.hypot(cb.position.x - bp.x, cb.position.z - bp.z) < 4.8) {
@@ -5411,6 +5436,7 @@ function animate(now) {
         cb.velocity.z *= (1 - 1.4 * rawDt);
       }
       }
+      }
     } else if (mode === 'onfoot' && !transition) {
       // Check grounding via cannon-es contacts
       playerGrounded = false;
@@ -5503,11 +5529,11 @@ function animate(now) {
     playerChar.glbGroup.visible = false;
     playerChar.proceduralGroup.visible = true;
     const isBike = activeCar.isBike;
-    const seatLocal = isBike ? _v1.set(0, -0.34, -0.26) : (activeCar.isAircraft ? _v1.set(0, 0.35, 1.35) : _v1.set(-0.30, -1.06, -0.15));
+    const seatLocal = isBike ? _v1.set(0, -0.34, -0.26) : (activeCar.isAircraft ? _v1.set(0, -0.08, 1.02) : _v1.set(-0.30, -1.06, -0.15));
     const seatWorld = seatLocal.applyQuaternion(activeCar.visual.root.quaternion).add(activeCar.visual.root.position);
     playerChar.root.position.copy(seatWorld);
     playerChar.root.quaternion.copy(activeCar.visual.root.quaternion);
-    playerChar.root.scale.setScalar(isBike ? 1.0 : 0.85);
+    playerChar.root.scale.setScalar(isBike ? 1.0 : (activeCar.isAircraft ? 0.78 : 0.85));
     playerChar.hips.position.y = isBike ? 0.82 : 0.42;
     playerChar.torso.rotation.x = isBike ? 0.26 : 0.05;
     playerChar.legL.hip.rotation.x = isBike ? -0.85 : -1.35; playerChar.legL.shin.rotation.x = isBike ? 1.1 : 1.35;
