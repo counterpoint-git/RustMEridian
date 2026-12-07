@@ -371,6 +371,7 @@
     <button id="map-zoom-in">Zoom +</button>
     <button id="map-zoom-out">Zoom -</button>
     <button id="btn-clear-wp" style="border-color:#ef4444;color:#fca5a5">Clear GPS</button>
+    <button id="btn-teleport-wp" style="border-color:#3dd5b0;color:#3dd5b0">&#9889; Fast Travel</button>
     <button id="btn-close-map" class="primary">Close (M)</button>
   </div>
 </div>
@@ -441,6 +442,7 @@ import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 // ============================================================================
 // 1. CONFIG
@@ -450,12 +452,12 @@ const CONFIG = {
   MAX_FRAME_DT: 0.05,
   CAR: {
     mass: 1450,
-    engineForce: 6800,
-    boostForce: 10500,
-    brakeForce: 76,
+    engineForce: 9600,
+    boostForce: 16500,
+    brakeForce: 82,
     hbBrakeForce: 85,
-    maxSteerLow: 0.34,
-    maxSteerHigh: 0.075,
+    maxSteerLow: 0.38,
+    maxSteerHigh: 0.14,
     suspStiff: 38,
     suspDampRelax: 4.2,
     suspDampComp: 4.2,
@@ -822,6 +824,7 @@ function isInOceanWater(x, y, z) {
 function addStaticBlock(x, y, z, w, h, d, mat, opts = {}) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   mesh.position.set(x, y, z);
+  mesh.rotation.order = 'YXZ';
   if (opts.rx) mesh.rotation.x = opts.rx;
   if (opts.ry) mesh.rotation.y = opts.ry;
   if (opts.rz) mesh.rotation.z = opts.rz;
@@ -1655,17 +1658,17 @@ function buildCoastalCityMap() {
     { x: -355, z: -80, yaw: Math.PI * 0.5, key: 'building_a', w: 18, h: 22, d: 18 },
     { x: -355, z: -20, yaw: Math.PI * 0.5, key: 'building_c', w: 16, h: 20, d: 16 }
   ];
-  // Dense Suburban + Industrial + Airport + Stunt Perimeter + East Bay Grid
-  for (let gx = -1480; gx <= 1520; gx += 125) {
-    for (let gz = -1480; gz <= 1480; gz += 125) {
-      const bx = gx + (sRand() - 0.5) * 32;
-      const bz = gz + (sRand() - 0.5) * 32;
-      const w = 16 + sRand() * 10;
-      const d = 16 + sRand() * 10;
+  // Dense Suburban + Industrial + Shipyard + Airport + Stunt Perimeter + East Bay Grid (~650 GLB lots)
+  for (let gx = -1440; gx <= 1480; gx += 64) {
+    for (let gz = -1440; gz <= 1440; gz += 64) {
+      const bx = gx + (sRand() - 0.5) * 16;
+      const bz = gz + (sRand() - 0.5) * 16;
+      const w = 22 + sRand() * 11;
+      const d = 22 + sRand() * 11;
       if (!isClearDistrictLot(bx, bz, w, d)) continue;
-      if (sRand() < 0.25) continue;
+      if (sRand() < 0.08) continue;
       const key = glbKeys[(sRand() * glbKeys.length) | 0];
-      const h = (bx > 800 || Math.abs(bx) > 850 || Math.abs(bz) > 850) ? (12 + sRand() * 18) : (18 + sRand() * 28);
+      const h = (bx > 800 || Math.abs(bx) > 950 || Math.abs(bz) > 950) ? (18 + sRand() * 24) : (24 + sRand() * 32);
       instancedCitySlots.push({ x: bx, z: bz, yaw: ((sRand() * 4) | 0) * Math.PI * 0.5, key, w, h, d });
     }
   }
@@ -2750,12 +2753,9 @@ function buildArticulatedCharacter(opts = {}) {
 const playerChar = buildArticulatedCharacter();
 function applyPlayerGLB(gltf) {
   if (!gltf || !gltf.scene || playerChar.glbLoaded) return;
-  const model = gltf.scene.clone(true);
-  // Orient rigged CesiumMan so facing direction matches +Z and scale height to 1.76m with feet on y=0
-  const b0 = new THREE.Box3().setFromObject(model);
-  const s0 = b0.getSize(new THREE.Vector3());
-  const sc = 1.76 / Math.max(0.2, s0.y);
-  model.scale.setScalar(sc);
+  const model = SkeletonUtils.clone(gltf.scene);
+  model.scale.setScalar(1.15); // CesiumMan is ~1.54m -> scale cleanly to 1.77m human height
+  model.position.set(0, 0, 0);
   model.updateMatrixWorld(true);
   let armLNode = null, armRNode = null;
   model.traverse(o => {
@@ -2768,27 +2768,25 @@ function applyPlayerGLB(gltf) {
     if (nm.includes('arm_joint_l')) armLNode = o;
     if (nm.includes('arm_joint_r')) armRNode = o;
   });
+  if (gltf.animations && gltf.animations.length > 0) {
+    const mixer = new THREE.AnimationMixer(model);
+    const act = mixer.clipAction(gltf.animations[0]);
+    act.play();
+    act.time = 0.25;
+    mixer.update(0);
+    playerChar.glbMixer = mixer;
+    playerChar.glbAction = act;
+  }
+  model.updateMatrixWorld(true);
   if (armLNode && armRNode) {
     const pL = new THREE.Vector3(), pR = new THREE.Vector3();
     armLNode.getWorldPosition(pL); armRNode.getWorldPosition(pR);
     const rightVec = pR.sub(pL).setY(0).normalize();
     const fwdVec = new THREE.Vector3(0, 1, 0).cross(rightVec).normalize();
+    // Face +Z: rotate fwdVec cleanly onto world +Z
     model.rotation.y = Math.atan2(-fwdVec.x, fwdVec.z);
-    model.updateMatrixWorld(true);
   }
-  const b1 = new THREE.Box3().setFromObject(model);
-  const c1 = b1.getCenter(new THREE.Vector3());
-  model.position.set(-c1.x, -b1.min.y, -c1.z);
   playerChar.glbGroup.add(model);
-  if (gltf.animations && gltf.animations.length > 0) {
-    const mixer = new THREE.AnimationMixer(model);
-    const act = mixer.clipAction(gltf.animations[0]);
-    act.play();
-    act.time = 0.28;
-    mixer.update(0);
-    playerChar.glbMixer = mixer;
-    playerChar.glbAction = act;
-  }
   playerChar.glbLoaded = true;
 }
 const playerBody = new CANNON.Body({
@@ -2823,12 +2821,16 @@ function setWeapon(idx) {
 
 function animateCharacter(dt, horizSpeed, sprinting, grounded, aimPitch) {
   const moving = horizSpeed > 0.35;
-  const useGLB = playerChar.glbLoaded && currentWeapon === 0 && grounded && moving;
+  const useGLB = playerChar.glbLoaded && currentWeapon === 0 && grounded;
   playerChar.glbGroup.visible = useGLB;
   playerChar.proceduralGroup.visible = !useGLB;
 
   if (useGLB && playerChar.glbMixer) {
-    playerChar.glbMixer.update(dt * (sprinting ? 1.55 : 1.0));
+    if (moving) playerChar.glbMixer.update(dt * (sprinting ? 1.6 : 1.05));
+    else if (playerChar.glbAction) {
+      playerChar.glbAction.time = 0.25;
+      playerChar.glbMixer.update(0);
+    }
     return;
   }
 
@@ -3696,6 +3698,30 @@ document.getElementById('btn-map').onclick = () => toggleFullMap();
 document.getElementById('minimap-wrap').addEventListener('click', (e) => { e.stopPropagation(); toggleFullMap(true); });
 document.getElementById('btn-close-map').onclick = () => toggleFullMap(false);
 document.getElementById('btn-clear-wp').onclick = () => clearWaypoint('GPS Cleared');
+document.getElementById('btn-teleport-wp').onclick = () => {
+  const tgt = waypoint || { x: 0, z: 22 };
+  const presets = [
+    { match: [-112, -112], dest: [-112, -88, Math.PI] },
+    { match: [38, -112], dest: [34, -84, Math.PI] },
+    { match: [172, 38], dest: [154, 38, Math.PI * 0.5] },
+    { match: [112, 112], dest: [112, 142, Math.PI] },
+    { match: [112, -38], dest: [124, -10, Math.PI] }
+  ];
+  const hit = presets.find(p => Math.hypot(tgt.x - p.match[0], tgt.z - p.match[1]) < 14);
+  const spot = hit ? { x: hit.dest[0], z: hit.dest[1], yaw: hit.dest[2] } : { ...findClearSpawnSpot({ x: tgt.x, z: tgt.z }, 0, 1, 2), yaw: 0 };
+  if (mode === 'driving' && activeCar) {
+    activeCar.chassisBody.position.set(spot.x, 1.1, spot.z);
+    activeCar.chassisBody.velocity.set(0, 0, 0);
+    activeCar.chassisBody.angularVelocity.set(0, 0, 0);
+    activeCar.chassisBody.quaternion.setFromEuler(0, spot.yaw, 0);
+  } else {
+    playerBody.position.set(spot.x, 1.05, spot.z);
+    playerBody.velocity.set(0, 0, 0);
+    camYaw = spot.yaw + Math.PI;
+  }
+  toggleFullMap(false);
+  toast('Fast-Traveled to Destination!');
+};
 document.getElementById('map-zoom-in').onclick = () => { mapZoom = clamp(mapZoom * 1.3, 0.5, 8.0); drawFullMap(); };
 document.getElementById('map-zoom-out').onclick = () => { mapZoom = clamp(mapZoom / 1.3, 0.5, 8.0); drawFullMap(); };
 document.querySelectorAll('[data-poi]').forEach(btn => {
@@ -5194,8 +5220,8 @@ function animate(now) {
         }
       }
 
-      // Speed-sensitive steering lock (0.34 rad at low speed -> 0.075 rad above 130 km/h) with gradual ramp-in
-      const spdFrac = clamp((kmh - 20) / 110, 0, 1);
+      // Speed-sensitive steering lock (0.38 rad at low speed -> 0.14 rad above 150 km/h) with crisp ramp-in
+      const spdFrac = clamp((kmh - 25) / 135, 0, 1);
       const maxSteer = lerp(CONFIG.CAR.maxSteerLow, CONFIG.CAR.maxSteerHigh, spdFrac);
       const steerRate = Math.abs(inp.steer) > 0.05 ? 6.0 : 12.0;
       smoothSteer = lerp(smoothSteer, -inp.steer * maxSteer, clamp(rawDt * steerRate, 0, 1));
@@ -5216,7 +5242,7 @@ function animate(now) {
       const surfMult = inWater ? 0.55 : (onBeach ? 0.78 : (onDirt ? 0.85 : 1.0));
 
       // 5-gear torque curve & instant brake-to-reverse shift at <= 2.5 m/s
-      const gearRatio = clamp(1.08 - Math.pow(clamp(kmh / 220, 0, 1), 1.5) * 0.65, 0.35, 1.08);
+      const gearRatio = clamp(1.15 - Math.pow(clamp(kmh / 260, 0, 1), 1.5) * 0.55, 0.45, 1.15);
       if (inp.brake <= 0.02 || fwdSpeed > 2.5) reverseHold = 0;
 
       if (activeCar.isBike) {
@@ -5272,6 +5298,9 @@ function animate(now) {
         veh.wheelInfos[2].frictionSlip = rearGrip;
         veh.wheelInfos[3].frictionSlip = rearGrip;
 
+        const awdFront = (activeCar.isSuper || activeCar.isMonster || boostOn) ? 0.58 : 0.25;
+        veh.applyEngineForce(-engF * awdFront, 0);
+        veh.applyEngineForce(-engF * awdFront, 1);
         veh.applyEngineForce(-engF, 2);
         veh.applyEngineForce(-engF, 3);
         veh.setBrake(brkF, 0); veh.setBrake(brkF, 1);
@@ -5344,9 +5373,9 @@ function animate(now) {
           cb.applyForce(new CANNON.Vec3(0, -downforce, 0), cb.position);
         }
         if (Math.abs(inp.steer) > 0.05 && Math.abs(fwdSpeed) > 1.5 && !inp.hb) {
-          const speedFactor = Math.min(1, Math.abs(fwdSpeed) / 6.0);
-          const yawTarget = -inp.steer * speedFactor * (activeCar.isBike ? 1.85 : 1.18) * (fwdSpeed >= 0 ? 1 : -1);
-          cb.angularVelocity.y = lerp(cb.angularVelocity.y, yawTarget, clamp(rawDt * 8.5, 0, 1));
+          const speedFactor = Math.min(1, Math.abs(fwdSpeed) / 5.0);
+          const yawTarget = -inp.steer * speedFactor * (activeCar.isBike ? 1.95 : 1.48) * (fwdSpeed >= 0 ? 1 : -1);
+          cb.angularVelocity.y = lerp(cb.angularVelocity.y, yawTarget, clamp(rawDt * 9.5, 0, 1));
         } else if (Math.abs(inp.steer) < 0.05 && !inp.hb) {
           cb.angularVelocity.y = lerp(cb.angularVelocity.y, 0, clamp(rawDt * 12.0, 0, 1));
         }
@@ -5474,11 +5503,12 @@ function animate(now) {
     playerChar.glbGroup.visible = false;
     playerChar.proceduralGroup.visible = true;
     const isBike = activeCar.isBike;
-    const seatLocal = isBike ? _v1.set(0, -0.34, -0.26) : (activeCar.isAircraft ? _v1.set(0, 0.72, 1.35) : _v1.set(-0.34, -0.48, -0.18));
+    const seatLocal = isBike ? _v1.set(0, -0.34, -0.26) : (activeCar.isAircraft ? _v1.set(0, 0.35, 1.35) : _v1.set(-0.30, -1.06, -0.15));
     const seatWorld = seatLocal.applyQuaternion(activeCar.visual.root.quaternion).add(activeCar.visual.root.position);
     playerChar.root.position.copy(seatWorld);
     playerChar.root.quaternion.copy(activeCar.visual.root.quaternion);
-    playerChar.hips.position.y = 0.86;
+    playerChar.root.scale.setScalar(isBike ? 1.0 : 0.85);
+    playerChar.hips.position.y = isBike ? 0.82 : 0.42;
     playerChar.torso.rotation.x = isBike ? 0.26 : 0.05;
     playerChar.legL.hip.rotation.x = isBike ? -0.85 : -1.35; playerChar.legL.shin.rotation.x = isBike ? 1.1 : 1.35;
     playerChar.legR.hip.rotation.x = isBike ? -0.85 : -1.35; playerChar.legR.shin.rotation.x = isBike ? 1.1 : 1.35;
@@ -5488,6 +5518,7 @@ function animate(now) {
     playerChar.armL.forearm.rotation.x = isBike ? -0.28 : -0.45;
     playerChar.armR.forearm.rotation.x = isBike ? -0.28 : -0.45;
   } else if (mode === 'onfoot' && (!transition || transition.type !== 'enter')) {
+    playerChar.root.scale.setScalar(1.0);
     playerChar.root.quaternion.setFromEuler(new THREE.Euler(0, playerChar.root.rotation.y, 0));
     playerChar.root.position.set(playerBody.position.x, playerBody.position.y - 0.82, playerBody.position.z);
     const hSpd = Math.hypot(playerBody.velocity.x, playerBody.velocity.z);
