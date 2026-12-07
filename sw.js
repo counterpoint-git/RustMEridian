@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rme-cache-v24';
+const CACHE_NAME = 'rme-cache-v25';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const PRECACHE_ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './manifest.json',
+  './models/Textures/colormap.png',
   './models/sedan.glb',
   './models/supercar.glb',
   './models/suv.glb',
