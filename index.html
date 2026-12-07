@@ -5143,9 +5143,9 @@ function animate(now) {
       const cb = activeCar.chassisBody, veh = activeCar.vehicle;
       speedMs = cb.velocity.length();
       const deltaSpd = prevCarSpeedMs - speedMs;
-      if (deltaSpd > 16 && !activeCar.destroyed) {
-        damageVehicle(activeCar, Math.round(deltaSpd * 1.4));
-        damagePlayer(Math.round((deltaSpd - 14) * 1.5));
+      if (deltaSpd > 11 && !activeCar.destroyed) {
+        damageVehicle(activeCar, Math.round(deltaSpd * 2.2));
+        damagePlayer(Math.round(Math.max(0, deltaSpd - 10) * 1.5));
         camShake = 0.45;
         audio.playCrash(Math.min(1, deltaSpd / 25));
       }
@@ -5180,8 +5180,8 @@ function animate(now) {
       boostBar = boostOn ? Math.max(0, boostBar - 26 * rawDt) : Math.min(100, boostBar + 9 * rawDt);
 
       if (activeCar.isAircraft) {
-        cb.angularFactor.set(1, 1, 1);
         const isHeli = activeCar.aircraftType === 'heli';
+        cb.angularFactor.set(isHeli ? 0.25 : 1, 1, isHeli ? 0.25 : 1);
         const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(activeCar.visual.root.quaternion);
         const climb = (keys.has('ShiftLeft') || keys.has('ShiftRight') || inp.boost) ? 1 : ((keys.has('ControlLeft') || keys.has('ControlRight') || inp.hb) ? -1 : 0);
         if (isHeli) {
@@ -5194,12 +5194,13 @@ function animate(now) {
           cb.applyForce(new CANNON.Vec3(fwd.x * thrust, 0, fwd.z * thrust), cb.position);
           const targetYawVel = Math.abs(inp.steer) > 0.05 ? clamp(-inp.steer * 1.6, -1.6, 1.6) : 0;
           cb.angularVelocity.y = lerp(cb.angularVelocity.y, targetYawVel, clamp(rawDt * 8, 0, 1));
-          cb.angularVelocity.x *= 0.82; cb.angularVelocity.z *= 0.82;
-          _e1.setFromQuaternion(activeCar.visual.root.quaternion, 'YXZ');
-          const targetPitch = (inp.brake - inp.throttle) * 0.16;
-          const targetRoll = -inp.steer * 0.18;
-          _q1.setFromEuler(new THREE.Euler(targetPitch, _e1.y, targetRoll, 'YXZ'));
-          cb.quaternion.slerp(new CANNON.Quaternion(_q1.x, _q1.y, _q1.z, _q1.w), clamp(rawDt * 6, 0, 1), cb.quaternion);
+          cb.angularVelocity.x *= 0.4; cb.angularVelocity.z *= 0.4;
+          _q1.set(cb.quaternion.x, cb.quaternion.y, cb.quaternion.z, cb.quaternion.w);
+          _e1.setFromQuaternion(_q1, 'YXZ');
+          const clampedX = lerp(clamp(_e1.x, -0.35, 0.35), (inp.throttle - inp.brake) * 0.14, clamp(rawDt * 8, 0, 1));
+          const clampedZ = lerp(clamp(_e1.z, -0.35, 0.35), -inp.steer * 0.16, clamp(rawDt * 8, 0, 1));
+          _q1.setFromEuler(new THREE.Euler(clampedX, _e1.y, clampedZ, 'YXZ'));
+          cb.quaternion.set(_q1.x, _q1.y, _q1.z, _q1.w);
         } else {
           const thrust = (inp.throttle > 0.05 ? 42 : (inp.brake > 0.05 ? -14 : 8)) * cb.mass;
           cb.applyForce(new CANNON.Vec3(fwd.x * thrust, 0, fwd.z * thrust), cb.position);
@@ -5523,18 +5524,20 @@ function animate(now) {
   }
   mouseJustDown = false;
 
-  // Sync character mesh & animations (on foot OR seated driving car / riding motorbike)
+  // Sync character mesh & animations (after syncing activeCar visual transform so zero high-speed lag!)
   if (mode === 'driving' && activeCar) {
+    activeCar.visual.root.position.copy(activeCar.chassisBody.position);
+    activeCar.visual.root.quaternion.copy(activeCar.chassisBody.quaternion);
     playerChar.root.visible = (camMode !== 2);
     playerChar.glbGroup.visible = false;
     playerChar.proceduralGroup.visible = true;
     const isBike = activeCar.isBike;
-    const seatLocal = isBike ? _v1.set(0, -0.34, -0.26) : (activeCar.isAircraft ? _v1.set(0, -0.08, 1.02) : _v1.set(-0.30, -1.06, -0.15));
+    const seatLocal = isBike ? _v1.set(0, -0.34, -0.26) : (activeCar.isAircraft ? (activeCar.aircraftType === 'heli' ? _v1.set(0, 0.28, 1.05) : _v1.set(0, 0.48, 1.35)) : _v1.set(-0.28, -0.78, 0.08));
     const seatWorld = seatLocal.applyQuaternion(activeCar.visual.root.quaternion).add(activeCar.visual.root.position);
     playerChar.root.position.copy(seatWorld);
     playerChar.root.quaternion.copy(activeCar.visual.root.quaternion);
-    playerChar.root.scale.setScalar(isBike ? 1.0 : (activeCar.isAircraft ? 0.78 : 0.85));
-    playerChar.hips.position.y = isBike ? 0.82 : 0.42;
+    playerChar.root.scale.setScalar(isBike ? 1.0 : (activeCar.isAircraft ? 0.65 : 0.72));
+    playerChar.hips.position.y = isBike ? 0.82 : (activeCar.isAircraft ? 0.36 : 0.40);
     playerChar.torso.rotation.x = isBike ? 0.26 : 0.05;
     playerChar.legL.hip.rotation.x = isBike ? -0.85 : -1.35; playerChar.legL.shin.rotation.x = isBike ? 1.1 : 1.35;
     playerChar.legR.hip.rotation.x = isBike ? -0.85 : -1.35; playerChar.legR.shin.rotation.x = isBike ? 1.1 : 1.35;
