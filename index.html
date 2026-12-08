@@ -41,20 +41,20 @@
     text-shadow: 0 1px 3px rgba(0,0,0,0.85); cursor: pointer;
   }
   #help-popover {
-    position: absolute; bottom: 56px; left: 50%; width: max-content; max-width: min(350px, calc(100vw - 440px));
-    padding: 10px 12px; border-radius: 16px; z-index: 30;
+    position: absolute; bottom: 54px; left: 50%; width: max-content; max-width: min(340px, calc(100vw - 445px));
+    padding: 9px 11px; border-radius: 16px; z-index: 30;
     transform-origin: bottom center;
     opacity: 0; pointer-events: none;
     transform: translateX(-50%) scale(0.82) translateY(10px);
     transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.20s ease;
   }
-  @media (max-width: 900px) { #help-popover { max-width: 78vw; z-index: 32; } }
+  @media (max-width: 640px) { #help-popover { max-width: 90vw; z-index: 32; } }
   #help-popover.open {
     opacity: 1; pointer-events: auto;
     transform: translateX(-50%) scale(1) translateY(0);
   }
-  #bottom-left { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-  .pill { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.28); padding: 4px 10px; border-radius: 9999px; font-size: 11px; color: #f8fafc; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
+  #bottom-left { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+  .pill { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.28); padding: 3px 9px; border-radius: 9999px; font-size: 10.5px; color: #f8fafc; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
   .pill b { color: var(--accent); font-family: var(--mono); }
   #toast-area { position: absolute; top: 96px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 25; pointer-events: none; }
   @media (min-width: 1120px) { #toast-area { top: 58px; } }
@@ -2807,6 +2807,7 @@ function attachSoldierRig(charObj, gltf, opts = {}) {
       else if (bn.endsWith('RightForeArm')) charObj.bones.forearmR = o;
       else if (bn.endsWith('RightHand')) charObj.bones.handR = o;
       else if (bn.endsWith('LeftArm')) charObj.bones.armL = o;
+      else if (bn.endsWith('LeftForeArm')) charObj.bones.forearmL = o;
       else if (bn.endsWith('LeftUpLeg')) charObj.bones.legL = o;
       else if (bn.endsWith('LeftLeg')) charObj.bones.kneeL = o;
       else if (bn.endsWith('RightUpLeg')) charObj.bones.legR = o;
@@ -5470,8 +5471,8 @@ function animate(now) {
 
       const wheelsTouching = veh.wheelInfos.filter(w => w.isInContact).length;
       const onRampSlope = !activeCar.isBike && (
-        (cb.position.y > 1.35) ||
-        Math.abs((veh.wheelInfos[0].suspensionLength + veh.wheelInfos[1].suspensionLength) - (veh.wheelInfos[2].suspensionLength + veh.wheelInfos[3].suspensionLength)) > 0.14
+        (cb.position.y > 1.65) ||
+        Math.abs((veh.wheelInfos[0].suspensionLength + veh.wheelInfos[1].suspensionLength) - (veh.wheelInfos[2].suspensionLength + veh.wheelInfos[3].suspensionLength)) > 0.32
       );
       if (!activeCar.isBike) {
         if (wheelsTouching >= 2 && !inp.hb) cb.angularFactor.set(onRampSlope ? 0.35 : 0, 1, 0);
@@ -5661,16 +5662,16 @@ function animate(now) {
         } else if (Math.abs(inp.steer) < 0.05) {
           cb.angularVelocity.y = lerp(cb.angularVelocity.y, 0, clamp(rawDt * 12.0, 0, 1));
         }
-        if (!activeCar.isBike && inp.hb) {
+        if (!activeCar.isBike && !onRampSlope) {
           const stEuler = _e1.setFromQuaternion(activeCar.visual.root.quaternion, 'YXZ');
-          if (Math.abs(stEuler.z) > 0.16 || Math.abs(stEuler.x) > 0.18) {
-            stEuler.z = clamp(stEuler.z, -0.18, 0.18);
-            stEuler.x = clamp(stEuler.x, -0.18, 0.18);
+          if (Math.abs(stEuler.z) > 0.14 || Math.abs(stEuler.x) > 0.14) {
+            stEuler.z = clamp(stEuler.z, -0.14, 0.14);
+            stEuler.x = clamp(stEuler.x, -0.14, 0.14);
             _q1.setFromEuler(stEuler);
             cb.quaternion.set(_q1.x, _q1.y, _q1.z, _q1.w);
           }
-          cb.angularVelocity.x *= 0.72;
-          cb.angularVelocity.z *= 0.72;
+          cb.angularVelocity.x *= 0.65;
+          cb.angularVelocity.z *= 0.65;
         }
       } else {
         // Mid-air Car & Bike Stunt Rotation (Air Control: A/D yaw spin, W/S front/back flip)
@@ -5828,8 +5829,9 @@ function animate(now) {
     applyBoneOffset(playerChar.bones.legR, isBike ? -0.82 : -1.25, 0, 0);
     applyBoneOffset(playerChar.bones.kneeR, isBike ? 1.15 : 1.38, 0, 0);
     const steerArm = smoothSteer * 0.45;
-    applyBoneOffset(playerChar.bones.armL, 0.72 + steerArm * 0.2, 0, -0.48);
-    applyBoneOffset(playerChar.bones.armR, 0.72 - steerArm * 0.2, 0, 0.48);
+    applyBoneOffset(playerChar.bones.armL, -0.72 - steerArm * 0.2, 0, 0.68);
+    applyBoneOffset(playerChar.bones.armR, 0.72 - steerArm * 0.2, 0, 0.68);
+    applyBoneOffset(playerChar.bones.forearmL, -0.35, 0, 0);
     applyBoneOffset(playerChar.bones.forearmR, 0.45, 0, 0);
   } else if (mode === 'onfoot' && (!transition || transition.type !== 'enter')) {
     playerChar.root.visible = true;
