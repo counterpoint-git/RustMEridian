@@ -56,9 +56,9 @@
   #bottom-left { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
   .pill { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.28); padding: 3px 9px; border-radius: 9999px; font-size: 10.5px; color: #f8fafc; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
   .pill b { color: var(--accent); font-family: var(--mono); }
-  #toast-area { position: absolute; top: 96px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 25; pointer-events: none; }
-  @media (min-width: 1120px) { #toast-area { top: 58px; } }
-  .toast { background: rgba(15,19,27,0.94); border-left: 4px solid var(--accent); padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+  #toast-area { position: absolute; top: 96px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 25; pointer-events: none; max-width: min(380px, calc(100vw - 480px)); }
+  @media (min-width: 1120px) { #toast-area { top: 56px; } }
+  .toast { background: rgba(15,19,27,0.94); border-left: 4px solid var(--accent); padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; text-align: center; }
   #perf-overlay { position: fixed; top: 56px; left: 50%; transform: translateX(-50%); background: rgba(8,10,14,0.88); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-family: var(--mono); font-size: 11px; z-index: 40; pointer-events: none; }
   #gp-debug { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: rgba(8,10,14,0.92); border: 1px solid var(--accent2); border-radius: 8px; padding: 10px; font-family: var(--mono); font-size: 11px; z-index: 41; max-width: 580px; width: 92vw; }
   .overlay { position: fixed; inset: 0; background: linear-gradient(90deg, rgba(8,10,15,0.9) 0%, rgba(8,10,15,0.58) 48%, rgba(8,10,15,0.15) 100%); display: flex; align-items: center; padding-left: 6vw; z-index: 25; }
@@ -68,6 +68,7 @@
   .tbtn { width: 60px; height: 60px; border-radius: 12px; background: rgba(15,19,27,0.72); border: 2px solid rgba(255,255,255,0.22); color: #fff; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; touch-action: none; }
   .tbtn.active { background: rgba(244,140,37,0.5); border-color: var(--accent); }
   body.touch-active #minimap-wrap { left: auto; bottom: auto; right: 12px; top: 50px; width: 96px; height: 96px; }
+  body.touch-active #alien-hud { position: fixed; top: 52px; right: 118px; margin-top: 0; max-width: 175px; }
   body.touch-active #weapon-hud { right: 12px; bottom: auto; top: 156px; width: 164px; padding: 7px 9px; }
   body.touch-active #weapon-hud .wslot { font-size: 10px; padding: 3px 6px; }
   body.touch-active #bottom-right { right: 12px; bottom: 215px; width: 164px; padding: 7px 9px; }
@@ -79,6 +80,7 @@
     .hud-btn { height: 28px; padding: 0 8px; font-size: 10px; }
     #wanted-stars { font-size: 14px; padding: 4px 7px; }
     #minimap-wrap { left: auto; bottom: auto; right: 12px; top: 50px; width: 96px; height: 96px; }
+    #alien-hud { position: fixed; top: 52px; right: 118px; margin-top: 0; max-width: 165px; }
     #joy-zone { left: 14px; bottom: 18px; width: 108px; height: 108px; }
     #weapon-hud { width: 164px; right: 12px; top: 156px; bottom: auto; padding: 7px 9px; }
     #weapon-hud .wslot { font-size: 10px; padding: 3px 6px; }
@@ -3975,12 +3977,11 @@ canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 canvas.addEventListener('mousedown', (e) => {
   if (!playing) return;
   if (e.button === 2) { rightMouseDrag = true; dragLastX = e.clientX; dragLastY = e.clientY; return; }
+  if (e.button === 0 && mode === 'onfoot') { mouseDown = true; mouseJustDown = true; }
   if (document.pointerLockElement !== canvas) {
     if (mode === 'driving') { rightMouseDrag = true; dragLastX = e.clientX; dragLastY = e.clientY; }
     else try { Promise.resolve(canvas.requestPointerLock?.()).catch(() => {}); } catch {}
-    return;
   }
-  if (e.button === 0) { mouseDown = true; mouseJustDown = true; }
 });
 window.addEventListener('mouseup', (e) => {
   if (e.button === 0) { mouseDown = false; rightMouseDrag = false; }
@@ -6658,12 +6659,12 @@ function animate(now) {
         }
       }
 
-      // Weapon firing (Desktop PointerLock OR Mobile Touch FIRE OR Gamepad RT Trigger)
+      // Weapon firing (Desktop PointerLock OR direct Canvas Click OR Mobile Touch FIRE OR Gamepad RT Trigger)
       fireCooldown = Math.max(0, fireCooldown - rawDt);
       recoilKick = lerp(recoilKick, 0, clamp(rawDt * 18, 0, 1));
-      if (currentWeapon > 0 && (document.pointerLockElement === canvas || touchEnabled || gpState.connected)) {
+      if (currentWeapon > 0 && !overlayOpen) {
         const isAutoGun = (currentWeapon === 2 || currentWeapon === 4);
-        const wantsFire = (isAutoGun ? mouseDown : mouseJustDown) || touch.fire || (isAutoGun ? (gpState.connected && !overlayOpen && gpState.rt > 0.35) : (gpState.connected && !overlayOpen && gpJustPressed('rt')));
+        const wantsFire = (isAutoGun ? mouseDown : mouseJustDown) || touch.fire || (isAutoGun ? (gpState.connected && gpState.rt > 0.35) : (gpState.connected && gpJustPressed('rt')));
         if (wantsFire && fireCooldown <= 0) fireWeapon();
       }
 
@@ -7182,7 +7183,10 @@ function animate(now) {
       }
     }
 
-    document.getElementById('hud-surface').textContent = `Surface: ${inWater ? 'Mediterranean Sea' : (onBeach ? 'Costa Sand' : 'City Asphalt')}`;
+    const inSeaCaveArea = Math.hypot(focusPos.x - 465, focusPos.z + 195) < 34;
+    const onMarinaPier = focusPos.x >= 246 && focusPos.x <= 334 && focusPos.z >= 120 && focusPos.z <= 190 && !inWater;
+    const onCobble = (focusPos.x >= 178 && focusPos.x <= 194 && Math.abs(focusPos.z) <= 330) || Math.hypot(focusPos.x - 28, focusPos.z - 38) < 20;
+    document.getElementById('hud-surface').textContent = `Surface: ${inWater ? 'Mediterranean Sea' : (inSeaCaveArea ? 'Sea Cave Stone' : (onMarinaPier ? 'Wooden Pier' : (onCobble ? 'Cobblestone' : (onBeach ? 'Costa Sand' : 'City Asphalt'))))}`;
     document.getElementById('hud-drift').textContent = `Drift: ${Math.round(driftScore)} pts | Best Jump: ${bestJump}m`;
     document.getElementById('hud-escape').textContent = (wantedLevel > 0 && escapeTimer > 0.2) ? `Escaping: ${Math.ceil(15 - escapeTimer)}s` : '';
     const distZone = (() => {
