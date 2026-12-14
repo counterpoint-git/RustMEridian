@@ -264,6 +264,7 @@
   <div id="top-bar-btns">
     <button class="hud-btn" id="btn-map">&#128506; Map</button>
     <button class="hud-btn" id="btn-phone">&#128241; Phone</button>
+    <button class="hud-btn" id="btn-story-hud" style="border-color:#38bdf8;color:#7dd3fc">&#128251; Story</button>
     <button class="hud-btn" id="btn-gfx">GFX: HIGH</button>
     <button class="hud-btn" id="btn-mute">&#128266; Sound</button>
     <button class="hud-btn" id="btn-touch-toggle">&#127918; Touch</button>
@@ -308,6 +309,18 @@
     <div class="bar-wrap"><div class="bar-lbl"><span>RPM</span><span id="rpm-num">850</span></div><div class="bar-bg"><div class="bar-fill" id="rpm-fill" style="width:12%;background:linear-gradient(90deg,#3dd5b0,#f48c25 75%,#e84855)"></div></div></div>
     <div class="bar-wrap"><div class="bar-lbl"><span>BOOST</span><span id="boost-num">100%</span></div><div class="bar-bg"><div class="bar-fill" id="boost-fill" style="width:100%;background:#38bdf8"></div></div></div>
     <div class="bar-wrap"><div class="bar-lbl"><span>VEHICLE HP</span><span id="vhp-num">100%</span></div><div class="bar-bg"><div class="bar-fill" id="vhp-fill" style="width:100%;background:#22c55e"></div></div></div>
+  </div>
+  <div id="story-card" class="card hidden" style="position:fixed;bottom:58px;left:50%;transform:translateX(-50%);width:min(540px,92vw);z-index:24;pointer-events:auto;border:1px solid rgba(56,189,248,0.45);box-shadow:0 12px 36px rgba(0,0,0,0.65)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <span id="story-ch-title" style="font-size:11px;font-weight:800;letter-spacing:0.6px;color:#38bdf8">CH 1: DEAD AIR</span>
+      <span style="display:flex;align-items:center;gap:6px">
+        <span id="story-obj-lbl" style="font-size:10px;font-family:var(--mono);color:#fbbf24">OBJ: 0m</span>
+        <button id="btn-story-close" style="padding:2px 7px;font-size:10px">&#10005;</button>
+      </span>
+    </div>
+    <div id="story-speaker" style="font-size:11px;font-weight:800;color:var(--accent);margin-bottom:2px">Elena (Shortwave Radio)</div>
+    <div id="story-text" style="font-size:12px;color:#e2e8f0;line-height:1.42;margin-bottom:8px"></div>
+    <div id="story-choices" style="display:flex;flex-direction:column;gap:5px"></div>
   </div>
   <div id="toast-area"></div>
 </div>
@@ -443,7 +456,8 @@
     <div id="menu-gp" style="font-size:12px;color:var(--accent2);margin-bottom:6px"></div>
     <div id="menu-stats" style="font-size:11px;color:#cbd5e1;font-family:var(--mono);margin-bottom:12px"></div>
     <div style="display:flex;flex-direction:column;gap:9px">
-      <button class="primary" id="btn-play">Hit the Road</button>
+      <button class="primary" id="btn-play">Hit the Road (Free Roam)</button>
+      <button id="btn-story-mode" style="background:rgba(56,189,248,0.18);border-color:#38bdf8;color:#7dd3fc">Story Mode: Vesper EMP (Ch 1–11)</button>
       <button id="btn-customize-char">Customize Character</button>
       <button id="btn-install-app" class="hidden" style="background:rgba(61,213,176,0.18);border-color:var(--accent2);color:var(--accent2)">INSTALL APP</button>
       <button id="btn-reset-car">Reset Car to Downtown</button>
@@ -672,7 +686,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: !isMo
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.10;
+renderer.toneMappingExposure = 1.12;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -5199,6 +5213,125 @@ document.querySelectorAll('#char-outfit-row [data-outfit]').forEach(b => b.oncli
 document.querySelectorAll('#char-head-row [data-head]').forEach(b => b.onclick = () => applyCharLook({ ...(saveData.charLook || { outfit: 0x2563eb, skin: 0xe0ac69, pants: 0x1e293b }), head: b.dataset.head }));
 document.querySelectorAll('#char-skin-row [data-skin]').forEach(b => b.onclick = () => applyCharLook({ ...(saveData.charLook || { outfit: 0x2563eb, head: 'natural', pants: 0x1e293b }), skin: Number(b.dataset.skin) }));
 document.querySelectorAll('#char-pants-row [data-pants]').forEach(b => b.onclick = () => applyCharLook({ ...(saveData.charLook || { outfit: 0x2563eb, head: 'natural', skin: 0xe0ac69 }), pants: Number(b.dataset.pants) }));
+
+const STORY_CHAPTERS = [
+  { ch: 1, title: 'CH 1: DEAD AIR', type: 'playable', x: -120, z: -114, speaker: 'Elena (Shortwave Radio)',
+    text: 'Sector 4 tin garage. Elena picks up a ping from Meridian Observatory while Vesper scout drones and ground patrols close in.',
+    reward: 1500, choices: [
+      { k: 'A', label: 'Smash straight through the chained tin doors onto the highway', msg: 'You floor the coupe through the chains onto the highway!' },
+      { k: 'B', label: 'Reverse through oil drums in the back alley', msg: 'Oil drums scatter as you slip out the back alley!' },
+      { k: 'C', label: 'Kill headlights and sneak through the dry irrigation ditch', msg: 'Headlights off—you glide unseen through the dry ditch.' }
+    ] },
+  { ch: 2, title: 'CH 2: THE OVERPASS', type: 'interlude', x: -40, z: -150, speaker: 'Lucas',
+    text: 'Collapsed interstate south of Sector 4. Lucas kills the engine under a concrete overpass behind a jackknifed fuel tanker while a Vesper hunter-killer sweeps past with thermal scanners.',
+    reward: 800, choices: [{ k: 'NEXT', label: 'Continue to Rust Town (Ch 3)', msg: 'Hunter-killer passes overhead. Moving out!' }] },
+  { ch: 3, title: 'CH 3: RUST TOWN', type: 'playable', x: -350, z: 40, speaker: 'Miller (Freight-Yard Mechanic)',
+    text: 'Red Creek freight yard. The coupe splits a coolant hose; Miller wants Elena\'s shortwave or Vance\'s generator alternator.',
+    reward: 2000, choices: [
+      { k: 'A', label: 'Sneak around containers to pull the spare hose off Vance\'s pickup', msg: 'Clean grab—hose clamped and pressurized!' },
+      { k: 'B', label: 'Trade your spare gasoline jerrycan honestly', msg: 'Fair trade with Miller. Coupe is back in action!' },
+      { k: 'C', label: 'Patch the hose with tape/scrap tin and tail Vance out the north gate', msg: 'Field patch holds! Tailing Vance north.' }
+    ] },
+  { ch: 4, title: 'CH 4: THE FLOODED BASIN', type: 'playable', x: -300, z: 180, speaker: 'Elena',
+    text: 'Foggy sunken industrial basin where a Vesper strip-miner and two ground skimmers sweep the drainage trench.',
+    reward: 2200, choices: [
+      { k: 'A', label: 'Crawl slowly into the foggy trench under their sensors', msg: 'Low RPM crawl—skimmers miss your heat signature.' },
+      { k: 'B', label: 'Swing east onto the exposed railroad embankment', msg: 'Tires bite the gravel embankment—clear of the basin!' },
+      { k: 'C', label: 'Toss a lit road flare toward the flooded warehouse as a decoy', msg: 'Skimmers chase the flare while you gun across!' }
+    ] },
+  { ch: 5, title: 'CH 5: SIGNAL INTERFERENCE', type: 'playable', x: 0, z: 520, speaker: 'Elena (Lookout Tower)',
+    text: 'Meridian Mountain switchbacks. Elena climbs a rusted forestry lookout tower to check the manual repeater while two Vesper interceptors lock onto Lucas\'s coupe below.',
+    reward: 2500, choices: [
+      { k: 'A', label: 'Peel back down the switchback to lure the drones away', msg: 'Drones chase your dust down the switchbacks!' },
+      { k: 'B', label: 'Wedge behind concrete and shoot the lead drone\'s optic with a flare gun', msg: 'Direct hit! Lead interceptor spins out!' },
+      { k: 'C', label: 'Gun it up the loose shale slope to trigger a rockslide', msg: 'Rockslide buries the pursuit—repeater is online!' }
+    ] },
+  { ch: 6, title: 'CH 6: THE BLOCKADE', type: 'playable', x: 150, z: -150, speaker: 'Vance',
+    text: 'Vesper blue barrier field and automated turret across Meridian Ridge; Vance\'s crew is pinned behind their wrecked pickup near a ditched fuel tanker.',
+    reward: 3000, choices: [
+      { k: 'A', label: 'Truce with Vance and winch the fuel tanker into the barrier pylon', msg: 'BOOM! Pylon shatters and the blue barrier drops!' },
+      { k: 'B', label: 'Force the coupe up the narrow 4-foot rocky cliff logging track', msg: 'Scraped doors, but you clear the ridge!' },
+      { k: 'C', label: 'Draw the turret beam in reverse while Vance rushes the generator', msg: 'Generator disabled! Ridge road is open!' }
+    ] },
+  { ch: 7, title: 'CH 7: THE DISH', type: 'playable', x: -420, z: -220, speaker: 'Lucas',
+    text: 'Meridian Observatory at 7,000 ft. Lucas hooks jumper cables from his coupe\'s alternator to power the vacuum-tube dish for 90 seconds while Vesper drop ships ascend.',
+    reward: 3500, choices: [
+      { k: 'A', label: 'Floor it near redline to charge in half the time', msg: 'Dish charged in 45s! Engine smoking but alive!' },
+      { k: 'B', label: 'Hold steady mid-range RPM while drop ships close in', msg: 'Steady voltage—packet ready to transmit!' },
+      { k: 'C', label: 'Bridge the coupe\'s cooling fan wire into the relay for a boost', msg: 'Smart bypass! Clean full-power dish lock!' }
+    ] },
+  { ch: 8, title: 'CH 8: OPEN FREQUENCY', type: 'interlude', x: -420, z: -220, speaker: 'Elena',
+    text: 'At 6:14 PM, Elena\'s distress packet clears the jamming field right as Lucas\'s engine throws a piston rod. Three Vesper drop ships land outside and burn through the steel door lock.',
+    reward: 1200, choices: [{ k: 'NEXT', label: 'Face the Breach (Ch 9)', msg: 'Steel door drops—someone is stepping through the smoke...' }] },
+  { ch: 9, title: 'CH 9: THE ESCAPE', type: 'playable', x: 186, z: 132, speaker: 'Rogue Vesper Scout',
+    text: 'The Rogue Vesper Scout (fractured amber visor) spares Lucas, slides him a gray targeting cylinder, opens a rock maintenance bay, and lets you launch a stolen EMP-shielded skimmer toward the border.',
+    reward: 4000, choices: [
+      { k: 'A', label: 'Skim 10 ft over the frozen river gorge to dodge two interceptors', msg: 'Canyon skim clears the interceptors!' },
+      { k: 'B', label: 'Cut the transponder early and glide dark over the perimeter fence', msg: 'Silent glide past the 100-mile EMP border!' },
+      { k: 'C', label: 'Dump heavy supply crates onto the interceptors over the blockade wall', msg: 'Crates crush the pursuit—you\'re clear!' }
+    ] },
+  { ch: 10, title: 'CH 10: THE COLOSSEUM', type: 'playable', x: 28, z: 38, speaker: 'Marco (Rome Resistance)',
+    text: 'NATO flies Lucas and Elena to Rome. Inside the Colosseum at 7:00 PM, Marco\'s troupe encodes the secret: fire at 407 MHz every 90s when the spire vents its blue crown. A Vesper recon drone drops in!',
+    reward: 4500, choices: [
+      { k: 'A', label: 'Kick over a lantern on stage as a distraction', msg: 'Drone locks onto the lantern—cover intact!' },
+      { k: 'B', label: 'Drop into the underground hypogeum tunnels with Marco', msg: 'Safe in the ancient tunnels with the 407 MHz key!' },
+      { k: 'C', label: 'Hide the cylinder under Lucas\'s denim jacket in the stands', msg: 'Recon sweep passes right over—zero detection!' }
+    ] },
+  { ch: 11, title: 'CH 11: BROKEN ORBIT (FINALE)', type: 'playable', x: 248, z: 35, speaker: 'Strike Command Alpha',
+    text: 'NATO glide-pods Lucas, Elena, and the Rogue Vesper Scout back to the eastern ridge. Bombers need a 15-second red laser lock on the spire\'s core during the 407 MHz venting window.',
+    reward: 25000, choices: [
+      { k: 'A', label: 'Climb the exposed granite ledge and paint the core yourself', msg: 'LOCK CONFIRMED! Bunker busters shatter the orbital anchor—Meridian Valley is FREE!' },
+      { k: 'B', label: 'Hand the cylinder to the Rogue Scout to paint at point-blank range', msg: 'THE ROGUE SCOUT HOLDS THE LOCK! Orbital anchor collapses—rescue choppers inbound!' },
+      { k: 'C', label: 'Mount the cylinder on the forestry truck\'s hood and hold still', msg: 'DIRECT HIT! The Vesper blockade collapses across the valley!' }
+    ] }
+];
+let storyActive = false;
+let storyIdx = 0;
+
+function renderStoryCard() {
+  const card = document.getElementById('story-card');
+  if (!storyActive) { card.classList.add('hidden'); return; }
+  const ch = STORY_CHAPTERS[storyIdx] || STORY_CHAPTERS[0];
+  card.classList.remove('hidden');
+  document.getElementById('story-ch-title').textContent = `${ch.title} (${storyIdx + 1}/${STORY_CHAPTERS.length})`;
+  document.getElementById('story-speaker').textContent = ch.speaker;
+  document.getElementById('story-text').textContent = ch.text;
+  waypoint = { x: ch.x, z: ch.z, name: ch.title };
+  const choicesEl = document.getElementById('story-choices');
+  choicesEl.innerHTML = '';
+  ch.choices.forEach(c => {
+    const btn = document.createElement('button');
+    btn.style.cssText = 'text-align:left;font-size:11.5px;padding:6px 10px;border-radius:8px;background:rgba(15,23,42,0.82);border:1px solid rgba(56,189,248,0.35);color:#f8fafc;cursor:pointer';
+    btn.innerHTML = `<b style="color:#38bdf8">[${c.k}]</b> ${c.label}`;
+    btn.onclick = () => {
+      addCash(ch.reward);
+      toast(`${c.msg} (+◈${ch.reward.toLocaleString('en-IN')})`);
+      if (storyIdx < STORY_CHAPTERS.length - 1) {
+        storyIdx++;
+        saveData.storyChapter = storyIdx;
+        saveGame();
+        renderStoryCard();
+      } else {
+        storyIdx = 0;
+        storyActive = false;
+        saveData.storyChapter = 0;
+        saveGame();
+        renderStoryCard();
+        toast('EPILOGUE: Rescue helicopters cross the ridge. Vesper EMP Story Complete!');
+      }
+    };
+    choicesEl.appendChild(btn);
+  });
+}
+
+document.getElementById('btn-story-close').onclick = () => { storyActive = false; renderStoryCard(); };
+document.getElementById('btn-story-hud').onclick = () => { storyActive = !storyActive; renderStoryCard(); };
+document.getElementById('btn-story-mode').onclick = () => {
+  storyIdx = clamp(saveData.storyChapter || 0, 0, STORY_CHAPTERS.length - 1);
+  storyActive = true;
+  document.getElementById('btn-play').click();
+  renderStoryCard();
+};
 
 document.getElementById('btn-play').onclick = () => {
   playing = true;
