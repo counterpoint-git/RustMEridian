@@ -18,7 +18,7 @@
   button { background: rgba(12,16,26,0.84); color: #f8fafc; border: 1px solid rgba(255,255,255,0.22); padding: 9px 16px; border-radius: 9999px; font: inherit; font-weight: 700; cursor: pointer; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
   button:hover { background: rgba(244,140,37,0.32); border-color: var(--accent); }
   button.primary { background: var(--accent); color: #f8fafc; border-color: var(--accent); }
-  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
   .card { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 10px 13px; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
   #top-left { position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 6px; max-width: 225px; width: 225px; }
   #top-right { position: absolute; top: 12px; right: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
@@ -63,7 +63,7 @@
   #gp-debug { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: rgba(8,10,14,0.92); border: 1px solid var(--accent2); border-radius: 8px; padding: 10px; font-family: var(--mono); font-size: 11px; z-index: 41; max-width: 580px; width: 92vw; }
   .overlay { position: fixed; inset: 0; background: linear-gradient(90deg, rgba(8,10,15,0.9) 0%, rgba(8,10,15,0.58) 48%, rgba(8,10,15,0.15) 100%); display: flex; align-items: center; padding-left: 6vw; z-index: 25; }
   .modal { background: rgba(16,20,28,0.92); border: 1px solid var(--border); border-radius: 12px; padding: 22px; max-width: 390px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
-  #touch-ui { position: fixed; inset: 0; pointer-events: none; z-index: 15; }
+  #touch-ui { position: fixed; inset: 0; pointer-events: none; z-index: 15; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
   .tgroup { position: absolute; bottom: 20px; display: flex; gap: 8px; pointer-events: auto; }
   .tbtn { width: 60px; height: 60px; border-radius: 12px; background: rgba(15,19,27,0.72); border: 2px solid rgba(255,255,255,0.22); color: #fff; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; touch-action: none; }
   .tbtn.active { background: rgba(244,140,37,0.5); border-color: var(--accent); }
@@ -267,9 +267,10 @@
     <button class="hud-btn" id="btn-gfx">GFX: HIGH</button>
     <button class="hud-btn" id="btn-mute">&#128266; Sound</button>
     <button class="hud-btn" id="btn-touch-toggle">&#127918; Touch</button>
+    <span class="hud-btn" id="hud-fps" style="font-family:var(--mono);font-size:10.5px;cursor:default;pointer-events:none;color:#3dd5b0">60 FPS | 16ms | MED</span>
   </div>
   <div id="top-right">
-    <div id="wanted-stars" title="GTA VI Player Status">
+    <div id="wanted-stars" title="Sol City Player Status">
       <div class="status-head">
         <span id="status-tier-lbl">CLEAN</span>
         <div class="status-pips"><span class="wstar">&#9733;</span><span class="wstar">&#9733;</span><span class="wstar">&#9733;</span><span class="wstar">&#9733;</span></div>
@@ -292,7 +293,7 @@
     <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);letter-spacing:0.6px;margin-bottom:2px"><span>ARSENAL (1-5)</span><span id="ammo-num" style="color:var(--accent);font-family:var(--mono)">INF</span></div>
     <div class="wslot active" data-w="0"><span>1. Unarmed</span><span>Fists</span></div>
     <div class="wslot" data-w="1"><span>2. 9mm Pistol</span><span>Semi</span></div>
-    <div class="wslot" data-w="2"><span>3. MP5 SMG</span><span>Rapid</span></div>
+    <div class="wslot" data-w="2"><span>3. Viper-9 SMG</span><span>Rapid</span></div>
     <div class="wslot" data-w="3"><span>4. Combat Shotgun</span><span>6-Pellet</span></div>
     <div class="wslot" data-w="4"><span>5. Assault Rifle</span><span>Auto</span></div>
     <div class="bar-wrap" style="margin-top:6px"><div class="bar-lbl"><span>HEALTH</span><span id="hp-num-foot">100</span></div><div class="bar-bg"><div class="bar-fill" id="hp-fill-foot" style="width:100%;background:#22c55e"></div></div></div>
@@ -383,7 +384,7 @@
   <button id="sp-repair"><span>Repair / Flip Vehicle</span><span style="color:var(--accent2)">FIX</span></button>
   <button id="sp-slowmo"><span>Slow-Mo Stunt Cam</span><span id="slowmo-lbl" style="color:var(--muted)">OFF</span></button>
   <div style="margin-top:4px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.12)">
-    <div style="font-size:10px;color:var(--muted);margin-bottom:4px">IBD3D CHEAT DIALER (OR CLICK)</div>
+    <div style="font-size:10px;color:var(--muted);margin-bottom:4px">SOLARIS CHEAT DIALER (OR CLICK)</div>
     <div style="display:flex;gap:4px;margin-bottom:5px">
       <input id="cheat-code-input" type="text" inputmode="numeric" maxlength="6" placeholder="Dial 1111–9999..." style="flex:1;min-width:0;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.2);border-radius:6px;color:#f8fafc;padding:6px 8px;font-size:12px;font-weight:700" />
       <button id="btn-dial-cheat" style="background:var(--accent);color:#fff;border:none;border-radius:6px;padding:6px 10px;font-weight:800;cursor:pointer">CALL</button>
@@ -395,9 +396,9 @@
       <button data-kp="del" style="color:#fca5a5">DEL</button><button data-kp="0">0</button><button data-kp="call" style="background:var(--accent);color:#fff">DIAL</button>
     </div>
     <div id="cheat-quick-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
-      <button data-cheat="1111" style="padding:4px 6px;font-size:10px"><span>1111 Hayabusa</span></button>
-      <button data-cheat="2222" style="padding:4px 6px;font-size:10px"><span>2222 Thar 4x4</span></button>
-      <button data-cheat="3333" style="padding:4px 6px;font-size:10px"><span>3333 Supercar</span></button>
+      <button data-cheat="1111" style="padding:4px 6px;font-size:10px"><span>1111 Falcon-R</span></button>
+      <button data-cheat="2222" style="padding:4px 6px;font-size:10px"><span>2222 Sierra 4x4</span></button>
+      <button data-cheat="3333" style="padding:4px 6px;font-size:10px"><span>3333 Valkyrie GT</span></button>
       <button data-cheat="4444" style="padding:4px 6px;font-size:10px"><span>4444 Monster</span></button>
       <button data-cheat="5555" style="padding:4px 6px;font-size:10px"><span>5555 Attack Heli</span></button>
       <button data-cheat="6666" style="padding:4px 6px;font-size:10px"><span>6666 Fighter Jet</span></button>
@@ -466,7 +467,7 @@
     <button data-poi="172,38">Railway Stn</button>
     <button data-poi="112,112">Exotic Motors</button>
     <button data-poi="112,-38">Parking Garage</button>
-    <button data-poi="-38,-38">Pay 'n' Spray</button>
+    <button data-poi="-38,-38">Sol Respray</button>
     <button data-poi="28,38">Plaza Mayor</button>
     <button data-poi="182,132">Tapas Café</button>
     <button data-poi="255,145">Marina Boats</button>
@@ -635,7 +636,21 @@ renderer.toneMappingExposure = 1.10;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-let gfxLevel = isMobileDevice ? 0 : 1; // 0=LOW (LAB), 1=MED, 2=HIGH, 3=ULTRA
+function detectHardwareGfxTier() {
+  if (isMobileDevice) return 0;
+  const cores = navigator.hardwareConcurrency || 4;
+  let gpuStr = '';
+  try {
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    if (dbg) gpuStr = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '').toLowerCase();
+  } catch {}
+  const isSwift = /swiftshader|llvmpipe|software|microsoft basic/.test(gpuStr);
+  if (isSwift || cores <= 2) return 0;
+  if (cores >= 8 && /rtx|radeon rx|apple m[1-9]|gtx 1[0678]|arc /.test(gpuStr)) return 3;
+  if (cores >= 6) return 2;
+  return 1;
+}
+let gfxLevel = detectHardwareGfxTier(); // 0=LOW (LAB), 1=MED, 2=HIGH, 3=ULTRA
 function applyGfxQuality(lvl) {
   gfxLevel = ((lvl % 4) + 4) % 4;
   const labels = ['LOW (LAB)', 'MED', 'HIGH', 'ULTRA'];
@@ -863,7 +878,7 @@ const pnsSignTex = makeTex(256, 64, (ctx, w, h) => {
   ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
   ctx.strokeStyle = '#3dd5b0'; ctx.lineWidth = 4; ctx.strokeRect(3, 3, w - 6, h - 6);
   ctx.fillStyle = '#3dd5b0'; ctx.font = 'bold 24px system-ui'; ctx.textAlign = 'center';
-  ctx.fillText("RME PAY 'N' SPRAY", w * 0.5, 41);
+  ctx.fillText("SOL RESPRAY & FIX", w * 0.5, 41);
 }, 1);
 
 const facadeEmissive = makeTex(128, 256, (ctx, w, h) => {
@@ -1254,12 +1269,12 @@ function buildCoastalCityMap() {
   const bldgData = [];
   const swData = [];
 
-  const tints = [0xf6efe6, 0xf0dec5, 0xe8c493, 0xe09f83, 0xe7dfd1, 0xf3e4d0];
+  const tints = [0xf7f2ea, 0xf0e2cc, 0xe8c48d, 0xdfa07b, 0xe7dbc6, 0xf2dcc4];
   for (let gx = -150; gx < 150; gx += blockSpan) {
     for (let gz = -150; gz < 150; gz += blockSpan) {
       const cx = gx + blockSpan * 0.5, cz = gz + blockSpan * 0.5;
       swData.push({ x: cx, z: cz });
-      // Leave blocks open for Stunt Plaza, Pay 'n' Spray, Hospital, Police HQ, Safe House, Showroom & Parking Garage
+      // Leave blocks open for Stunt Plaza, Sol Respray, Hospital, Police HQ, Safe House, Showroom & Parking Garage
       if (Math.abs(cx - 37.5) < 5 && Math.abs(cz - 37.5) < 5) continue;
       if (Math.abs(cx + 37.5) < 5 && Math.abs(cz + 37.5) < 5) continue;
       if (Math.abs(cx + 112.5) < 5 && Math.abs(cz - 37.5) < 5) continue;
@@ -1322,16 +1337,19 @@ function buildCoastalCityMap() {
   const wtGeo = new THREE.CylinderGeometry(1.1, 1.1, 2.2, 10);
   const wtMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5 });
   const wtIM = new THREE.InstancedMesh(wtGeo, wtMat, bldgData.length);
-  const tcCapGeo = new THREE.BoxGeometry(1.03, 0.55, 1.03);
+  const tcCapGeo = new THREE.ConeGeometry(0.73, 1.0, 4);
+  tcCapGeo.rotateY(Math.PI * 0.25);
+  tcCapGeo.translate(0, 0.5, 0);
   const tcCapIM = new THREE.InstancedMesh(tcCapGeo, awnMat, bldgData.length);
   bldgData.forEach((b, i) => {
-    _m1.compose(_v1.set(b.x + 2, b.h + 0.9, b.z - 2), _q1.identity(), _v2.set(1, 1, 1));
+    _m1.compose(_v1.set(b.x + 2, b.h + 1.8, b.z - 2), _q1.identity(), _v2.set(1, 1, 1));
     acIM.setMatrixAt(i, _m1);
     _m1.compose(_v1.set(b.x, 3.6, b.z), _q1.identity(), _v2.set(b.w, 1, b.d));
     awnIM.setMatrixAt(i, _m1);
-    _m1.compose(_v1.set(b.x, b.h + 0.35, b.z), _q1.identity(), _v2.set(b.w, 1, b.d));
+    const roofH = clamp(Math.min(b.w, b.d) * 0.23, 2.2, 4.4);
+    _m1.compose(_v1.set(b.x, b.h + 0.18, b.z), _q1.identity(), _v2.set(b.w * 1.05, roofH, b.d * 1.05));
     tcCapIM.setMatrixAt(i, _m1);
-    _m1.compose(_v1.set(b.x - 2.2, b.h + 1.4, b.z + 2.0), _q1.identity(), _v2.set(1, 1, 1));
+    _m1.compose(_v1.set(b.x - 2.2, b.h + 1.6, b.z + 2.0), _q1.identity(), _v2.set(1, 1, 1));
     wtIM.setMatrixAt(i, _m1);
   });
   acIM.instanceMatrix.needsUpdate = awnIM.instanceMatrix.needsUpdate = wtIM.instanceMatrix.needsUpdate = tcCapIM.instanceMatrix.needsUpdate = true;
@@ -1361,6 +1379,12 @@ function buildCoastalCityMap() {
     if (Math.abs(pz) < 18 || Math.abs(pz - 132) < 22) continue;
     addStaticBlock(193.5, 0.55, pz, 0.4, 1.1, 40, stuccoMat, { collider: false });
     addStaticBlock(193.5, 1.15, pz, 0.5, 0.12, 40, ironMat, { collider: false });
+    // Barceloneta Paseo sun pergola shade canopy & stanchions
+    addStaticBlock(186.0, 3.9, pz, 7.6, 0.24, 12.0, terraMat, { collider: false });
+    addStaticBlock(182.6, 1.9, pz - 4.8, 0.32, 3.8, 0.32, ironMat, { collider: false });
+    addStaticBlock(189.4, 1.9, pz - 4.8, 0.32, 3.8, 0.32, ironMat, { collider: false });
+    addStaticBlock(182.6, 1.9, pz + 4.8, 0.32, 3.8, 0.32, ironMat, { collider: false });
+    addStaticBlock(189.4, 1.9, pz + 4.8, 0.32, 3.8, 0.32, ironMat, { collider: false });
   }
   // Spanish Beachside Chiringuitos (Beach Bars at x=212, z=-45 & z=70)
   for (const cz of [-45, 70]) {
@@ -1697,7 +1721,7 @@ function buildCoastalCityMap() {
     pickups.push({ mesh: m, x: px, z: pz, type, cooldown: 0 });
   });
 
-  // 10. Pay 'n' Spray Garage (-38, -38), Hospital (-112, 38), Precinct (38, -112) & Shipyard Docks (z: 165..255)
+  // 10. Sol Respray Garage (-38, -38), Hospital (-112, 38), Precinct (38, -112) & Shipyard Docks (z: 165..255)
   const pnsPad = new THREE.Mesh(new THREE.PlaneGeometry(12, 14), new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.35 }));
   pnsPad.rotation.x = -Math.PI / 2; pnsPad.position.set(CONFIG.PAY_N_SPRAY.x, 0.06, CONFIG.PAY_N_SPRAY.z);
   const pnsMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.6 });
@@ -2086,8 +2110,9 @@ function buildCoastalCityMap() {
     boostPads.push({ x: rx, z: rz - 28, r: rw * 0.6, dirZ: 1 });
   });
 
-  // CITY-WIDE 3D BUILDINGS ACROSS ALL 6 DISTRICTS (~250 Instanced GLB Lots: Zero Empty Voids!)
-  const glbKeys = ['building_a', 'building_b', 'building_c'];
+  // CITY-WIDE 3D BUILDINGS ACROSS ALL 6 DISTRICTS (~250 Instanced GLB Lots + Google Earth Spain Coastal Models!)
+  const glbKeys = ['spanish_apartment', 'spanish_villa', 'spanish_tower', 'building_a', 'building_b', 'building_c'];
+  const spanishKeys = ['spanish_apartment', 'spanish_villa', 'spanish_tower'];
   const allRoadX = [-1350, -900, -520, -300, -150, -75, 0, 75, 150, 900, 1150, 1400];
   const allRoadZ = [-1400, -900, -500, -150, -75, 0, 75, 150, 225, 450, 750, 1150, 1400];
   function isClearDistrictLot(x, z, w, d) {
@@ -2105,16 +2130,23 @@ function buildCoastalCityMap() {
   let seed = 42;
   const sRand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   instancedCitySlots.push(
-    { x: 54, z: 54, yaw: Math.PI, key: 'building_a', w: 16, h: 28, d: 16 },
-    { x: 20, z: 54, yaw: Math.PI * 0.5, key: 'building_b', w: 14, h: 32, d: 14 },
-    { x: -126, z: 52, yaw: Math.PI * 0.5, key: 'building_c', w: 15, h: 26, d: 15 },
-    { x: 54, z: -98, yaw: -Math.PI * 0.5, key: 'building_b', w: 14, h: 24, d: 14 },
-    { x: -172, z: 36, yaw: Math.PI * 0.5, key: 'building_a', w: 16, h: 30, d: 16 },
-    { x: -172, z: -38, yaw: Math.PI * 0.5, key: 'building_c', w: 16, h: 34, d: 16 },
+    { x: 54, z: 54, yaw: Math.PI, key: 'spanish_villa', w: 16, h: 18, d: 16 },
+    { x: 20, z: 54, yaw: Math.PI * 0.5, key: 'spanish_tower', w: 14, h: 28, d: 14 },
+    { x: -126, z: 52, yaw: Math.PI * 0.5, key: 'spanish_apartment', w: 15, h: 24, d: 15 },
+    { x: 54, z: -98, yaw: -Math.PI * 0.5, key: 'spanish_villa', w: 14, h: 16, d: 14 },
+    { x: -172, z: 36, yaw: Math.PI * 0.5, key: 'spanish_apartment', w: 16, h: 26, d: 16 },
+    { x: -172, z: -38, yaw: Math.PI * 0.5, key: 'spanish_tower', w: 16, h: 30, d: 16 },
     { x: -355, z: -80, yaw: Math.PI * 0.5, key: 'building_a', w: 18, h: 22, d: 18 },
-    { x: -355, z: -20, yaw: Math.PI * 0.5, key: 'building_c', w: 16, h: 20, d: 16 }
+    { x: -355, z: -20, yaw: Math.PI * 0.5, key: 'building_c', w: 16, h: 20, d: 16 },
+    // Paseo Maritimo / Barceloneta Beachfront Spanish Coastal Villas & Apartments
+    { x: 204, z: -135, yaw: -Math.PI * 0.5, key: 'spanish_apartment', w: 15, h: 22, d: 20 },
+    { x: 204, z: -96, yaw: -Math.PI * 0.5, key: 'spanish_villa', w: 15, h: 14, d: 18 },
+    { x: 204, z: -68, yaw: -Math.PI * 0.5, key: 'spanish_tower', w: 14, h: 24, d: 16 },
+    { x: 204, z: 16, yaw: -Math.PI * 0.5, key: 'spanish_apartment', w: 15, h: 22, d: 19 },
+    { x: 204, z: 164, yaw: -Math.PI * 0.5, key: 'spanish_villa', w: 15, h: 15, d: 18 },
+    { x: 204, z: 202, yaw: -Math.PI * 0.5, key: 'spanish_apartment', w: 15, h: 21, d: 20 }
   );
-  // Dense Suburban + Industrial + Shipyard + Airport + Stunt Perimeter + East Bay Grid (~650 GLB lots)
+  // Dense Suburban + Spanish Waterfront + Industrial + Shipyard + Airport + East Bay Grid
   for (let gx = -1440; gx <= 1480; gx += 64) {
     for (let gz = -1440; gz <= 1440; gz += 64) {
       const bx = gx + (sRand() - 0.5) * 16;
@@ -2123,8 +2155,10 @@ function buildCoastalCityMap() {
       const d = 22 + sRand() * 11;
       if (!isClearDistrictLot(bx, bz, w, d)) continue;
       if (sRand() < 0.08) continue;
-      const key = glbKeys[(sRand() * glbKeys.length) | 0];
-      const h = (bx > 800 || Math.abs(bx) > 950 || Math.abs(bz) > 950) ? (18 + sRand() * 24) : (24 + sRand() * 32);
+      const key = (bx > -220 || sRand() < 0.65)
+        ? spanishKeys[(sRand() * spanishKeys.length) | 0]
+        : glbKeys[(sRand() * glbKeys.length) | 0];
+      const h = (bx > 800 || Math.abs(bx) > 950 || Math.abs(bz) > 950) ? (18 + sRand() * 24) : (20 + sRand() * 26);
       instancedCitySlots.push({ x: bx, z: bz, yaw: ((sRand() * 4) | 0) * Math.PI * 0.5, key, w, h, d });
     }
   }
@@ -2159,7 +2193,10 @@ const MODEL_PATHS = {
   train_coach: './models/train_coach.glb',
   building_a: './models/building_a.glb',
   building_b: './models/building_b.glb',
-  building_c: './models/building_c.glb'
+  building_c: './models/building_c.glb',
+  spanish_villa: './models/spanish_villa.glb',
+  spanish_apartment: './models/spanish_apartment.glb',
+  spanish_tower: './models/spanish_tower.glb'
 };
 const loadingManager = new THREE.LoadingManager();
 let loadProgressTarget = 0.08;
@@ -2170,10 +2207,10 @@ loadingManager.onProgress = (url, loaded, total) => {
   const frac = total > 0 ? clamp(loaded / total, 0, 1) : 1;
   loadProgressTarget = Math.max(loadProgressTarget, 0.10 + frac * 0.85);
   const u = (url || '').toLowerCase();
-  if (u.includes('supercar') || u.includes('sedan') || u.includes('bike') || u.includes('police') || u.includes('suv')) loadStatusMsg = 'Loading 3D Vehicles & Ferrari...';
+  if (u.includes('supercar') || u.includes('sedan') || u.includes('bike') || u.includes('police') || u.includes('suv')) loadStatusMsg = 'Loading 3D Vehicles & Hypercars...';
   else if (u.includes('player')) loadStatusMsg = 'Loading Rigged Humanoid (player.glb)...';
-  else if (u.includes('building')) loadStatusMsg = 'Building 4000m 3D Architecture...';
-  else if (u.includes('train')) loadStatusMsg = 'Preparing Indian Express Railway...';
+  else if (u.includes('building') || u.includes('spanish_')) loadStatusMsg = 'Building Spanish Coastal Architecture...';
+  else if (u.includes('train')) loadStatusMsg = 'Preparing Costa Express Railway...';
   else if (u.includes('helicopter') || u.includes('jet')) loadStatusMsg = 'Initializing Aircraft Fleet...';
 };
 const glbCache = {};
@@ -2445,7 +2482,7 @@ function createBoat({ x, z, yaw = 0, name = 'Costa Blanca 28', color = 0xf8fafc 
 
 const vehicles = [
   createVehicle({ x: 3.4, z: 22, yaw: 0, color: 0xd93829, name: 'Crimson GT', isSuper: true }),
-  createVehicle({ x: 6.2, z: 22, yaw: 0, color: 0xf97316, name: 'Hayabusa Stunt Bike', isBike: true }),
+  createVehicle({ x: 6.2, z: 22, yaw: 0, color: 0xf97316, name: 'Falcon-R Stunt Bike', isBike: true }),
   createVehicle({ x: 0, z: -42, yaw: Math.PI, color: 0x2563eb, name: 'Cobalt Coupe' }),
   createVehicle({ x: 75, z: 14, yaw: Math.PI / 2, color: 0xeab308, name: 'Meridian Taxi' }),
   createVehicle({ x: -75, z: -22, yaw: -Math.PI / 2, color: 0x10b981, name: 'Emerald V8' }),
@@ -2456,11 +2493,11 @@ const vehicles = [
   (() => { const p = createVehicle({ x: 54, z: -108, yaw: 0, color: 0x11151d, name: 'Police Interceptor', isPolice: true }); p.sirenOn = false; return p; })(),
   (() => { const p = createVehicle({ x: 54, z: -122, yaw: 0, color: 0x11151d, name: 'Police Interceptor', isPolice: true }); p.sirenOn = false; return p; })(),
   // 2 Drivable Showcase Supercars inside Costa Exotic Motors Showroom (112.5, 112.5)
-  createVehicle({ x: 104, z: 111, yaw: 0, color: 0xf59e0b, name: 'Bugatti Gold Edition', isSuper: true }),
+  createVehicle({ x: 104, z: 111, yaw: 0, color: 0xf59e0b, name: 'Solarix Gold Edition', isSuper: true }),
   createVehicle({ x: 121, z: 111, yaw: 0, color: 0x06b6d4, name: 'Meridian Hyper GT', isSuper: true }),
   // Docked Spanish Marina Speedboats (x: 288..312, z: 125..185)
   createBoat({ x: 292, z: 127, yaw: Math.PI * 0.5, name: 'Costa Blanca 28', color: 0xf8fafc }),
-  createBoat({ x: 312, z: 143, yaw: Math.PI * 0.5, name: 'Marbella Riva', color: 0xd93829 }),
+  createBoat({ x: 312, z: 143, yaw: Math.PI * 0.5, name: 'Marbella Corsair', color: 0xd93829 }),
   createBoat({ x: 296, z: 167, yaw: Math.PI * 0.5, name: 'Sol Express Boat', color: 0x0284c7 })
 ];
 
@@ -2498,11 +2535,11 @@ function getModelKeyForEntity(obj) {
   if (!obj) return 'sedan';
   if (obj.isAircraft) return obj.aircraftType === 'heli' ? 'helicopter' : 'jet';
   const n = (obj.name || '').toLowerCase();
-  if (obj.isBike) return (n.includes('super') || n.includes('hayabusa') || n.includes('heavy')) ? 'superbike' : 'bike';
+  if (obj.isBike) return (n.includes('super') || n.includes('falcon') || n.includes('heavy')) ? 'superbike' : 'bike';
   if (obj.isMonster) return 'truck';
   if (obj.isPolice) return 'police';
-  if (n.includes('crimson') || n.includes('hyper') || n.includes('supercar') || n.includes('bugatti') || n.includes('lambo') || n.includes('ferrari') || n.includes(' gt')) return 'supercar';
-  if (n.includes('beach') || n.includes('suv') || n.includes('thar')) return 'suv';
+  if (n.includes('crimson') || n.includes('hyper') || n.includes('supercar') || n.includes('solarix') || n.includes('valkyrie') || n.includes('apex') || n.includes(' gt')) return 'supercar';
+  if (n.includes('beach') || n.includes('suv') || n.includes('sierra')) return 'suv';
   return 'sedan';
 }
 
@@ -2788,7 +2825,12 @@ function applyInstancedCityGLBs(key, gltfScene) {
       geo.applyMatrix4(o.matrixWorld);
       geo.translate(-c0.x, -b0.min.y, -c0.z);
       const mat = o.material ? o.material.clone() : new THREE.MeshStandardMaterial({ color: 0x94a3b8 });
-      mat.roughness = 0.58; mat.metalness = 0.16; mat.envMapIntensity = 1.15;
+      if (!o.material) { mat.roughness = 0.58; mat.metalness = 0.16; }
+      else {
+        if (typeof mat.roughness !== 'number') mat.roughness = 0.58;
+        if (typeof mat.metalness !== 'number') mat.metalness = 0.16;
+      }
+      mat.envMapIntensity = 1.15;
       parts.push({ geo, mat });
     }
   });
@@ -2811,7 +2853,7 @@ function applyInstancedCityGLBs(key, gltfScene) {
   }
 }
 
-// ACTIVE ANALYTICAL RAILWAY LOOP + MERIDIAN JUNCTION STATION + KINEMATIC 5-CAR INDIAN EXPRESS TRAIN
+// ACTIVE ANALYTICAL RAILWAY LOOP + MERIDIAN JUNCTION STATION + KINEMATIC 5-CAR COSTA EXPRESS TRAIN
 function buildRailwaySystem() {
   const { xMin, xMax, zMin, zMax, R } = RAIL_BOUNDS;
   const lv = (zMax - R) - (zMin + R);
@@ -2899,7 +2941,7 @@ function buildRailwaySystem() {
     scene.add(post);
   });
 
-  // 5-Car Moving Indian Express Train (1 Locomotive + 4 Passenger Coaches + Steel Couplers & Rideable Roofs)
+  // 5-Car Moving Costa Express Train (1 Locomotive + 4 Passenger Coaches + Steel Couplers & Rideable Roofs)
   const cars = [];
   const couplerGeo = new THREE.BoxGeometry(0.42, 0.28, 1.15);
   const couplerMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.85 });
@@ -2974,6 +3016,8 @@ function preloadLocalGLBs() {
     if (worldAssetsLoaded) return;
     worldAssetsLoaded = true;
     loadProgressTarget = 1.0;
+    loadStatusMsg = 'Compiling 3D Shaders...';
+    try { renderer.compile(scene, camera); } catch {}
     loadStatusMsg = 'All 3D Models Ready!';
     setTimeout(() => {
       const ls = document.getElementById('loading-screen');
@@ -3003,7 +3047,7 @@ function preloadLocalGLBs() {
         if (typeof pedNPCs !== 'undefined') pedNPCs.forEach(pd => attachSoldierRig(pd.rig, gltf, pd.rig.opts));
         if (typeof copNPCs !== 'undefined') copNPCs.forEach(cp => attachSoldierRig(cp.rig, gltf, cp.rig.opts));
       }
-      if ((key === 'building_a' || key === 'building_b' || key === 'building_c') && typeof applyInstancedCityGLBs === 'function') applyInstancedCityGLBs(key, gltf.scene);
+      if ((key.startsWith('building_') || key.startsWith('spanish_')) && typeof applyInstancedCityGLBs === 'function') applyInstancedCityGLBs(key, gltf.scene);
       if ((key === 'train' || key === 'train_coach') && typeof applyTrainGLB === 'function') applyTrainGLB(key, gltf.scene);
       resolve();
     }, undefined, () => { loadedCount++; resolve(); });
@@ -3194,7 +3238,7 @@ physWorld.addBody(playerBody);
 
 let playerGrounded = true, prevCarSpeedMs = 0, prevPlayerVy = 0;
 let walkPhase = 0;
-let currentWeapon = 0; // 0=Unarmed, 1=9mm Pistol, 2=MP5 SMG, 3=Combat Shotgun, 4=Assault Rifle
+let currentWeapon = 0; // 0=Unarmed, 1=9mm Pistol, 2=Viper-9 SMG, 3=Combat Shotgun, 4=Assault Rifle
 let fireCooldown = 0;
 let muzzleTimer = 0;
 let recoilKick = 0;
@@ -3229,9 +3273,15 @@ function setCharClip(charObj, name, speedScale = 1.0, dt = 0) {
   if (!charObj || !charObj.glbMixer) return;
   const target = charObj.actions[name] ? name : 'Idle';
   if (charObj.activeActionName !== target) {
-    Object.entries(charObj.actions).forEach(([k, act]) => {
-      if (act) act.setEffectiveWeight(k === target ? 1 : 0);
-    });
+    const prevAct = charObj.actions[charObj.activeActionName];
+    const nextAct = charObj.actions[target];
+    if (nextAct) {
+      nextAct.enabled = true;
+      nextAct.setEffectiveTimeScale(1);
+      nextAct.setEffectiveWeight(1);
+      nextAct.play();
+      if (prevAct && prevAct !== nextAct) prevAct.crossFadeTo(nextAct, 0.22, true);
+    }
     charObj.activeActionName = target;
   }
   charObj.glbMixer.update(dt * speedScale);
@@ -4923,7 +4973,7 @@ document.querySelectorAll('#phone-modal [data-shop]').forEach(btn => {
   };
 });
 
-// IBD3D Phone Cheat Dialer (1111–9999 + legacy aliases)
+// Solaris Phone Cheat Dialer (1111–9999 + legacy aliases)
 let superJumpMode = false, moonGravityMode = false;
 function dialCheatCode(code) {
   const c = String(code || '').trim();
@@ -4958,13 +5008,13 @@ function dialCheatCode(code) {
     return;
   }
   const map = {
-    '1111': { name: 'Hayabusa Superbike', color: 0xf97316, isBike: true },
-    '2222': { name: 'Thar 4x4 Off-Roader', color: 0x16a34a, isMonster: false },
-    '3333': { name: 'Bugatti Supercar', color: 0x2563eb, isSuper: true },
+    '1111': { name: 'Falcon-R Superbike', color: 0xf97316, isBike: true },
+    '2222': { name: 'Sierra 4x4 Off-Roader', color: 0x16a34a, isMonster: false },
+    '3333': { name: 'Valkyrie Apex Hypercar', color: 0x2563eb, isSuper: true },
     '4444': { ...SHOP_CATALOG.monster.opts, color: 0x16a34a },
     '5555': { isAircraft: true, aircraftType: 'heli', name: 'Attack Helicopter', color: 0x334155 },
     '6666': { isAircraft: true, aircraftType: 'jet', name: 'Fighter Jet', color: 0xd93829 },
-    '2020': { isBoat: true, name: 'Marbella Speedboat', color: 0xf8fafc },
+    '2020': { isBoat: true, name: 'Marbella Corsair', color: 0xf8fafc },
     '8000': { isAircraft: true, aircraftType: 'heli', name: 'RME Tactical Helicopter', color: 0x334155 },
     '555': { isAircraft: true, aircraftType: 'jet', name: 'RME Stunt Jet', color: 0xd93829 },
     '7000': { ...SHOP_CATALOG.heavybike.opts, color: saveData.selectedPaint },
@@ -5118,7 +5168,7 @@ function boardTrain(car) {
   document.getElementById('interact-prompt').classList.add('hidden');
   updateHudVisibility();
   renderPromptBar();
-  toast(car.isLoco ? 'Driving Indian Express Locomotive! W/S speed, Space horn, F exit' : `Boarded Express Coach #${car.idx} (F to Exit)`);
+  toast(car.isLoco ? 'Driving Costa Express Locomotive! W/S speed, Space horn, F exit' : `Boarded Costa Express Coach #${car.idx} (F to Exit)`);
 }
 
 function exitTrain() {
@@ -5137,7 +5187,7 @@ function exitTrain() {
   mode = 'onfoot';
   updateHudVisibility();
   renderPromptBar();
-  toast('Stepped off Indian Express');
+  toast('Stepped off Costa Express');
 }
 
 function renderPromptBar() {
@@ -5146,7 +5196,7 @@ function renderPromptBar() {
   const bl = document.getElementById('bottom-left');
   const isGP = !!(typeof gpState !== 'undefined' && gpState.connected);
   if (mode === 'train') {
-    if (titleEl) titleEl.textContent = boardedTrainCar?.isLoco ? 'INDIAN EXPRESS LOCOMOTIVE' : 'INDIAN EXPRESS PASSENGER';
+    if (titleEl) titleEl.textContent = boardedTrainCar?.isLoco ? 'COSTA EXPRESS LOCOMOTIVE' : 'COSTA EXPRESS PASSENGER';
     bl.innerHTML = isGP
       ? `<span class="pill"><b>[RT/LT]</b> Speed/Brake</span><span class="pill"><b>[A]</b> Horn</span><span class="pill"><b>[LB/RB]</b> Cam (${cams[camMode]})</span><span class="pill"><b>[Y]</b> Exit Train</span>`
       : (boardedTrainCar?.isLoco
@@ -5532,7 +5582,7 @@ function drawMinimap() {
   ctx.fillStyle = '#f48c25';
   for (const r of minimapRamps) ctx.fillRect((r.x - px) * sc - 3, (r.z - pz) * sc - 3, 6, 6);
 
-  // Pay 'n' Spray, Sea Cave & Alien Threat markers on Minimap
+  // Sol Respray, Sea Cave & Alien Threat markers on Minimap
   ctx.fillStyle = '#10b981';
   ctx.beginPath(); ctx.arc((CONFIG.PAY_N_SPRAY.x - px) * sc, (CONFIG.PAY_N_SPRAY.z - pz) * sc, 6, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#22d3ee';
@@ -5549,7 +5599,7 @@ function drawMinimap() {
     }
   }
 
-  // Glowing GTA Purple/Cyan GPS Route Line
+  // Glowing Neon Purple/Cyan GPS Route Line
   if (waypoint && gpsRoute.length > 0) {
     ctx.strokeStyle = '#c084fc';
     ctx.lineWidth = 4;
@@ -5816,11 +5866,25 @@ function clampCameraObstruction(tx, ty, tz, desiredCam) {
   }
 }
 
+let fpsAccumT = 0, fpsFrames = 0, aiFarAccum = 0;
 function animate(now) {
   requestAnimationFrame(animate);
-  const rawDt = Math.min((now - lastT) * 0.001, CONFIG.MAX_FRAME_DT);
+  const rawDt = Math.min((now - lastT) * 0.001, 0.05);
   lastT = now;
   avgDt = lerp(avgDt, rawDt, 0.06);
+  fpsAccumT += rawDt;
+  fpsFrames++;
+  if (fpsAccumT >= 0.4) {
+    const fps = Math.round(fpsFrames / fpsAccumT);
+    const ms = Math.round(avgDt * 1000);
+    const tierLbl = ['LOW', 'MED', 'HIGH', 'ULTRA'][gfxLevel] || 'MED';
+    const fpsEl = document.getElementById('hud-fps');
+    if (fpsEl) fpsEl.textContent = `${fps} FPS | ${ms}ms | ${tierLbl}`;
+    fpsAccumT = 0; fpsFrames = 0;
+  }
+  aiFarAccum += rawDt;
+  const runFarAI = aiFarAccum >= 0.10;
+  if (runFarAI) aiFarAccum = 0;
 
   const lsEl = document.getElementById('loading-screen');
   if (lsEl && !lsEl.classList.contains('hidden')) {
@@ -5895,7 +5959,7 @@ function animate(now) {
   }
   just.clear();
 
-  // Bright Sunny IBD3D Daytime / Sunset / Night Cycle
+  // Bright Sunny Mediterranean Daytime / Sunset / Night Cycle
   dayTime = (dayTime + rawDt * 0.004) % 1;
   const sunAngle = dayTime * Math.PI * 2;
   const sunY = Math.sin(sunAngle);
@@ -5939,7 +6003,7 @@ function animate(now) {
   }
   if (lighthouseBeacon) lighthouseBeacon.rotation.y += rawDt * 1.1;
 
-  // Active Looping 5-Car Indian Express Train + Locomotive Throttle + Coach/Roof Riding
+  // Active Looping 5-Car Costa Express Train + Locomotive Throttle + Coach/Roof Riding
   if (trainSystem) {
     const locoSample = sampleTrackAt(trainSystem, trainSystem.s);
     const nearStation = Math.abs(locoSample.x - 166) < 6 && Math.abs(locoSample.z - 38) < 28;
@@ -6528,7 +6592,7 @@ function animate(now) {
           }
           wantedLevel = 0; wantedHeat = 0; escapeTimer = 0; updateWantedUI(); clearPolice();
           audio.playPickup();
-          toast("Pay 'n' Spray: Repaired, Resprayed & Wanted Cleared!");
+          toast("Sol Respray: Repaired, Resprayed & Status Cleared!");
         }
       }
 
@@ -6691,8 +6755,8 @@ function animate(now) {
         promptEl.classList.remove('hidden');
       } else if (nearTrain) {
         promptEl.innerHTML = nearTrain.isLoco
-          ? `Press <b>${keyBadge}</b> to Drive Indian Express Locomotive`
-          : `Press <b>${keyBadge}</b> to Board Express Coach #${nearTrain.idx}`;
+          ? `Press <b>${keyBadge}</b> to Drive Costa Express Locomotive`
+          : `Press <b>${keyBadge}</b> to Board Costa Express Coach #${nearTrain.idx}`;
         promptEl.classList.remove('hidden');
       } else {
         promptEl.classList.add('hidden');
@@ -6720,6 +6784,10 @@ function animate(now) {
       setCharClip(playerChar, 'Idle', 1.0, rawDt);
     }
   } else if (mode === 'driving' && activeCar) {
+    if (playerBody.type !== CANNON.Body.KINEMATIC) playerBody.type = CANNON.Body.KINEMATIC;
+    playerBody.collisionResponse = false;
+    playerBody.position.set(activeCar.chassisBody.position.x, activeCar.chassisBody.position.y + 0.4, activeCar.chassisBody.position.z);
+    playerBody.velocity.set(0, 0, 0);
     activeCar.visual.root.position.copy(activeCar.chassisBody.position);
     activeCar.visual.root.quaternion.copy(activeCar.chassisBody.quaternion);
     const isBike = activeCar.isBike;
@@ -6755,6 +6823,7 @@ function animate(now) {
   const gunRecent = (now * 0.001 - lastGunshotTime) < 2.2;
   const speedingCarPos = (mode === 'driving' && activeCar && speedMs > 10) ? activeCar.chassisBody.position : null;
   for (const ped of pedNPCs) {
+    if (!ped.dead && !runFarAI && Math.hypot(ped.x - focusPos.x, ped.z - focusPos.z) > 180) continue;
     if (ped.dead) {
       ped.respawnTimer -= rawDt;
       if (ped.respawnTimer <= 0) {
