@@ -27,28 +27,30 @@
       --ink-muted: #4b5563;
       --border: #dcd6c8;
       --accent: #d94e1f;
-      --card-bg: #111318;
+      --orbital: #0284c7;
+      --card-bg: #0b0e14;
       --card-text: #f8fafc;
       --card-muted: #9ca3af;
-      --card-border: rgba(255, 255, 255, 0.12);
-      --card-subsurface: rgba(255, 255, 255, 0.06);
-      --shadow: 0 24px 50px rgba(17, 19, 24, 0.14);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --card-subsurface: rgba(11, 14, 20, 0.72);
+      --shadow: 0 24px 50px rgba(17, 19, 24, 0.18);
     }
 
     [data-theme="dark"] {
-      --bg: #0c0e12;
-      --header-bg: rgba(12, 14, 18, 0.88);
-      --surface: #151820;
+      --bg: #07090e;
+      --header-bg: rgba(7, 9, 14, 0.86);
+      --surface: #11151f;
       --ink: #f3f4f6;
       --ink-muted: #9ca3af;
-      --border: #262b36;
+      --border: #202634;
       --accent: #f06435;
-      --card-bg: #161a23;
+      --orbital: #38bdf8;
+      --card-bg: #0d111a;
       --card-text: #f8fafc;
       --card-muted: #9ca3af;
-      --card-border: #2a303d;
-      --card-subsurface: rgba(255, 255, 255, 0.04);
-      --shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+      --card-border: #262e40;
+      --card-subsurface: rgba(13, 17, 26, 0.74);
+      --shadow: 0 24px 55px rgba(0, 0, 0, 0.65);
     }
 
     * {
@@ -122,7 +124,7 @@
     }
 
     header.scrolled {
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
     }
 
     .scroll-progress {
@@ -262,6 +264,7 @@
     .hero {
       padding: 64px 0 52px;
       text-align: center;
+      position: relative;
     }
 
     .hero-copy {
@@ -303,9 +306,16 @@
       font-weight: 500;
     }
 
-    /* Release Card */
+    /* Release Card with earth.png Orbital Backdrop */
     .release-card {
-      background: var(--card-bg);
+      position: relative;
+      overflow: hidden;
+      background-color: var(--card-bg);
+      background-image:
+        linear-gradient(180deg, rgba(11, 14, 20, 0.78) 0%, rgba(11, 14, 20, 0.88) 100%),
+        url("earth.png");
+      background-size: cover;
+      background-position: center 42%;
       color: var(--card-text);
       border: 1px solid var(--card-border);
       border-radius: 18px;
@@ -314,7 +324,7 @@
       box-shadow: var(--shadow);
       margin-bottom: 16px;
       will-change: transform;
-      transition: box-shadow 0.35s ease, background-color 0.35s ease, border-color 0.35s ease;
+      transition: box-shadow 0.35s ease, border-color 0.35s ease;
     }
 
     .release-top {
@@ -344,7 +354,7 @@
     }
 
     .countdown-inline strong {
-      color: var(--card-text);
+      color: #38bdf8;
     }
 
     .platforms {
@@ -355,6 +365,8 @@
 
     .platform-box {
       background: var(--card-subsurface);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--card-border);
       border-radius: 12px;
       padding: 16px 18px;
@@ -366,7 +378,7 @@
     }
 
     .platform-box:hover {
-      border-color: rgba(255, 255, 255, 0.28);
+      border-color: rgba(255, 255, 255, 0.3);
       transform: translateY(-2px);
     }
 
@@ -396,7 +408,7 @@
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      background: rgba(217, 78, 31, 0.22);
+      background: rgba(217, 78, 31, 0.24);
       color: #ff8a65;
       padding: 5px 11px;
       border-radius: 999px;
@@ -449,6 +461,45 @@
       font-size: 1.04rem;
       color: var(--ink-muted);
       margin-bottom: 14px;
+    }
+
+    /* Satellite Orbital Frame */
+    .orbital-frame {
+      margin: 28px 0;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #07090e;
+      position: relative;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.16);
+    }
+
+    .orbital-frame img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    .orbital-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 18px;
+      background: #0b0e14;
+      color: #9ca3af;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 0.76rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .orbital-caption strong {
+      color: #38bdf8;
+      font-weight: 700;
     }
 
     .pillars {
@@ -652,7 +703,6 @@
         padding: 0 16px;
       }
 
-      /* Single compact header row on phones */
       .nav {
         height: 56px;
         gap: 8px;
@@ -686,7 +736,6 @@
         display: none;
       }
 
-      /* Above-the-fold Hero Fit for Phones */
       .hero {
         padding: 28px 0 36px;
       }
@@ -759,6 +808,16 @@
 
       .story-section p {
         font-size: 0.97rem;
+      }
+
+      .orbital-frame {
+        margin: 20px 0;
+        border-radius: 12px;
+      }
+
+      .orbital-caption {
+        padding: 10px 14px;
+        font-size: 0.68rem;
       }
 
       .pillars {
@@ -868,6 +927,1192 @@
             Play as Lucas alongside field tech Elena, Miller, Marco, and a Rogue Vesper Scout as you drive, fight, and decode ancient sea-cave murals before the Orbital Anchor finishes charging.
           </p>
         </div>
+
+        <figure class="orbital-frame reveal">
+          <img src="satellite.png" alt="Orbital relay satellite hovering above the Mediterranean coast" onerror="this.parentElement.style.display='none'" />
+          <figcaption class="orbital-caption">
+            <span><strong>Orbital Telemetry // Sector 04</strong></span>
+            <span>Mediterranean Basin &bull; 41.8902&deg; N, 12.4922&deg; E</span>
+          </figcaption>
+        </figure>
+
+        <div class="pillars">
+          <div class="pillar reveal delay-1">
+            <h3>11-Chapter Campaign</h3>
+            <p>Follow a connected storyline spanning coastal highways, mountain observatories, and the Roman Colosseum.</p>
+          </div>
+          <div class="pillar reveal delay-2">
+            <h3>Land, Sea &amp; Extraterrestrial Craft</h3>
+            <p>Tune classic carbureted cars, pilot coastal speedboats, and hijack Vesper hover-skimmers.</p>
+          </div>
+          <div class="pillar reveal delay-3">
+            <h3>Smooth 60 FPS</h3>
+            <p>Engineered in Godot 4 with a clean tactical HUD, 5 weapon classes, and Solari upgrades on Windows and Android.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="story-section">
+      <div class="wide-container">
+        <div class="reveal">
+          <span class="section-tag">The Team</span>
+          <h2>Built by RME Development.</h2>
+          <p>
+            Rust MEridian is created by a four-person student development team under Altrex Media Group (AMG).
+          </p>
+        </div>
+
+        <div class="team-grid">
+          <div class="member reveal delay-1">
+            <span class="member-role">Founder, Lead Dev &amp; Direction</span>
+            <div class="member-name">Ayush Shelake</div>
+            <p class="member-desc">Project Lead, Godot 4 Programming, Systems &amp; Story Direction</p>
+          </div>
+
+          <div class="member reveal delay-2">
+            <span class="member-role">3D Modeling</span>
+            <div class="member-name">Shlok Dhonde</div>
+            <p class="member-desc">3D Vehicles, Weapons &amp; Hard-Surface Models</p>
+          </div>
+
+          <div class="member reveal delay-3">
+            <span class="member-role">Story &amp; 3D Modeling</span>
+            <div class="member-name">Swayam Shettigar</div>
+            <p class="member-desc">Story Writing, 3D Environments &amp; World Props</p>
+          </div>
+
+          <div class="member reveal delay-4">
+            <span class="member-role">Testing &amp; QA</span>
+            <div class="member-name">Atharv Gaur</div>
+            <p class="member-desc">Playtesting, Bug Hunting &amp; Build Verification</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wide-container footer-inner">
+      <div>
+        <div class="footer-brand">
+          <span>Rust MEridian</span>
+          <span>&bull;</span>
+          <span>Altrex Media Group (AMG)</span>
+          <span class="origin-badge">Made in India</span>
+        </div>
+        <p class="footer-sub">
+          An indie open-world action-driving game built with Godot Engine 4 for Windows and Android. Launching April 30, 2027.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="https://youtube.com/@AltrexMedia" target="_blank" rel="noopener noreferrer">YouTube (@AltrexMedia)</a>
+        <a href="#">Back to top &uarr;</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Wait until fonts and assets finish downloading before revealing the page
+    function revealPage() {
+      document.documentElement.classList.add("page-ready");
+    }
+
+    const windowLoaded = new Promise((resolve) => {
+      if (document.readyState === "complete") {
+        resolve();
+      } else {
+        window.addEventListener("load", resolve, { once: true });
+      }
+    });
+
+    const fontsLoaded = document.fonts ? document.fonts.ready : Promise.resolve();
+    const safetyFallback = new Promise((resolve) => setTimeout(resolve, 1500));
+
+    Promise.race([
+      Promise.all([windowLoaded, fontsLoaded]),
+      safetyFallback
+    ]).then(revealPage);
+
+    // Animated Theme Toggle (defaults to OS system preference on first visit)
+    const root = document.documentElement;
+    const toggleBtn = document.getElementById("themeToggle");
+    const themeLabel = document.getElementById("themeLabel");
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function syncButtonLabel() {
+      const current = root.getAttribute("data-theme");
+      themeLabel.textContent = current === "dark" ? "Light Mode" : "Dark Mode";
+    }
+
+    syncButtonLabel();
+
+    function applyTheme(next) {
+      root.setAttribute("data-theme", next);
+      localStorage.setItem("rme_theme", next);
+      syncButtonLabel();
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+
+      // Circular ripple expand from the toggle button if supported
+      if (!document.startViewTransition || prefersReducedMotion) {
+        applyTheme(next);
+        return;
+      }
+
+      const rect = toggleBtn.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+
+      const transition = document.startViewTransition(() => {
+        applyTheme(next);
+      });
+
+      transition.ready.then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`
+            ]
+          },
+          {
+            duration: 520,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            pseudoElement: "::view-transition-new(root)"
+          }
+        );
+      });
+    });
+
+    mediaQuery.addEventListener("change", (e) => {
+      if (!localStorage.getItem("rme_theme")) {
+        root.setAttribute("data-theme", e.matches ? "dark" : "light");
+        syncButtonLabel();
+      }
+    });
+
+    // Countdown to Friday, April 30, 2027
+    const launchDate = new Date("2027-04-30T12:00:00+05:30").getTime();
+    const countdownEl = document.getElementById("countdownText");
+
+    function updateCountdown() {
+      const diff = Math.max(0, launchDate - Date.now());
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      countdownEl.innerHTML = `<strong>${days}d ${hours}h ${mins}m</strong> remaining`;
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 30000);
+
+    // Apple-style Scroll Reveals via IntersectionObserver
+    const revealEls = document.querySelectorAll(".reveal");
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in-view");
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: "0px 0px -24px 0px" }
+    );
+
+    revealEls.forEach((el) => revealObserver.observe(el));
+
+    // Scroll-Linked Parallax & Progress Bar (Desktop parallax only so mobile never overlaps)
+    const header = document.getElementById("siteHeader");
+    const progressBar = document.getElementById("scrollProgress");
+    const heroCopy = document.getElementById("heroCopy");
+    const releaseCard = document.getElementById("releaseCard");
+
+    let ticking = false;
+
+    function onScrollFrame() {
+      const scrollY = window.scrollY || window.pageYOffset;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? Math.min(1, Math.max(0, scrollY / docHeight)) : 0;
+
+      progressBar.style.transform = `scaleX(${progress})`;
+      header.classList.toggle("scrolled", scrollY > 12);
+
+      if (!prefersReducedMotion && window.innerWidth > 768 && scrollY < 700) {
+        const ratio = Math.min(1, scrollY / 480);
+        heroCopy.style.transform = `translate3d(0, ${scrollY * 0.16}px, 0) scale(${1 - ratio * 0.04})`;
+        heroCopy.style.opacity = String(Math.max(0.15, 1 - ratio * 0.85));
+        releaseCard.style.transform = `translate3d(0, ${-scrollY * 0.04}px, 0)`;
+      } else {
+        heroCopy.style.transform = "";
+        heroCopy.style.opacity = "";
+        releaseCard.style.transform = "";
+      }
+
+      ticking = false;
+    }
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          window.requestAnimationFrame(onScrollFrame);
+          ticking = true;
+        }
+      },
+      { passive: true }
+    );
+
+    window.addEventListener("resize", onScrollFrame, { passive: true });
+    onScrollFrame();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rust MEridian</title>
+  <meta name="description" content="Rust MEridian is an open-world post-EMP coastal sci-fi action-driving game for Windows and Android, launching Friday, April 30, 2027." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111318'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23d94e1f'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=block" rel="stylesheet" />
+  <script>
+    // Apply saved theme or system preference before first paint to prevent flash
+    (function () {
+      const saved = localStorage.getItem("rme_theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const theme = saved || (prefersDark ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --header-bg: rgba(246, 243, 236, 0.88);
+      --surface: #ffffff;
+      --ink: #111318;
+      --ink-muted: #4b5563;
+      --border: #dcd6c8;
+      --accent: #d94e1f;
+      --orbital: #0284c7;
+      --card-bg: #0b0e14;
+      --card-text: #f8fafc;
+      --card-muted: #9ca3af;
+      --card-border: rgba(255, 255, 255, 0.14);
+      --card-subsurface: rgba(11, 14, 20, 0.72);
+      --shadow: 0 24px 50px rgba(17, 19, 24, 0.18);
+    }
+
+    [data-theme="dark"] {
+      --bg: #07090e;
+      --header-bg: rgba(7, 9, 14, 0.86);
+      --surface: #11151f;
+      --ink: #f3f4f6;
+      --ink-muted: #9ca3af;
+      --border: #202634;
+      --accent: #f06435;
+      --orbital: #38bdf8;
+      --card-bg: #0d111a;
+      --card-text: #f8fafc;
+      --card-muted: #9ca3af;
+      --card-border: #262e40;
+      --card-subsurface: rgba(13, 17, 26, 0.74);
+      --shadow: 0 24px 55px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      opacity: 0;
+      transition: opacity 0.28s ease, background-color 0.35s ease, color 0.35s ease;
+      overflow-x: hidden;
+    }
+
+    html.page-ready body {
+      opacity: 1;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .wide-container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* View Transitions API Circular Ripple */
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+
+    ::view-transition-old(root) {
+      z-index: 1;
+    }
+
+    ::view-transition-new(root) {
+      z-index: 9999;
+    }
+
+    /* Top Bar + Scroll Progress Line */
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--header-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.25s ease;
+    }
+
+    header.scrolled {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .scroll-progress {
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      height: 2px;
+      width: 100%;
+      background: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+      pointer-events: none;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+      gap: 10px;
+    }
+
+    .brand {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 1.12rem;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Animated Theme Toggle Button */
+    .theme-btn {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 13px 6px 10px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: border-color 0.2s ease, background-color 0.35s ease, color 0.35s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .theme-btn:active {
+      transform: scale(0.95);
+    }
+
+    .theme-icon-wrap {
+      position: relative;
+      width: 16px;
+      height: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .theme-icon {
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+    }
+
+    .icon-sun {
+      opacity: 0;
+      transform: rotate(-90deg) scale(0.4);
+      color: #fbbf24;
+    }
+
+    .icon-moon {
+      opacity: 1;
+      transform: rotate(0deg) scale(1);
+      color: var(--accent);
+    }
+
+    [data-theme="dark"] .icon-sun {
+      opacity: 1;
+      transform: rotate(0deg) scale(1);
+    }
+
+    [data-theme="dark"] .icon-moon {
+      opacity: 0;
+      transform: rotate(90deg) scale(0.4);
+    }
+
+    .yt-link {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 13px;
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      transition: background 0.18s, color 0.18s, transform 0.18s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .yt-link:hover {
+      background: var(--ink);
+      color: var(--bg);
+      transform: translateY(-1px);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 64px 0 52px;
+      text-align: center;
+      position: relative;
+    }
+
+    .hero-copy {
+      will-change: transform, opacity;
+      transform-origin: center top;
+    }
+
+    .kicker {
+      display: inline-block;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: clamp(2.55rem, 7.5vw, 5.1rem);
+      font-weight: 400;
+      line-height: 0.98;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+      color: var(--ink);
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .lead {
+      font-size: 1.12rem;
+      color: var(--ink-muted);
+      max-width: 620px;
+      margin: 0 auto 32px;
+      font-weight: 500;
+    }
+
+    /* Release Card with earth.png Orbital Backdrop */
+    .release-card {
+      position: relative;
+      overflow: hidden;
+      background-color: var(--card-bg);
+      background-image:
+        linear-gradient(180deg, rgba(11, 14, 20, 0.78) 0%, rgba(11, 14, 20, 0.88) 100%),
+        url("earth.png");
+      background-size: cover;
+      background-position: center 42%;
+      color: var(--card-text);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 28px;
+      text-align: left;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      will-change: transform;
+      transition: box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    .release-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .release-pill {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #fbbf24;
+    }
+
+    .countdown-inline {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 0.88rem;
+      color: var(--card-muted);
+    }
+
+    .countdown-inline strong {
+      color: #38bdf8;
+    }
+
+    .platforms {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .platform-box {
+      background: var(--card-subsurface);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .platform-box:hover {
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .platform-info {
+      min-width: 0;
+    }
+
+    .platform-name {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      line-height: 1.25;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .platform-sub {
+      font-size: 0.8rem;
+      color: var(--card-muted);
+      line-height: 1.35;
+      display: block;
+    }
+
+    .soon-tag {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(217, 78, 31, 0.24);
+      color: #ff8a65;
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .release-note {
+      margin-top: 18px;
+      font-size: 0.86rem;
+      color: var(--card-muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .release-note a {
+      color: #fbbf24;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Editorial Sections */
+    .story-section {
+      padding: 60px 0;
+      border-top: 1px solid var(--border);
+      transition: border-color 0.35s ease;
+    }
+
+    .section-tag {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    h2 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: clamp(2rem, 4.8vw, 3rem);
+      font-weight: 400;
+      line-height: 1.08;
+      margin-bottom: 16px;
+    }
+
+    .story-section p {
+      font-size: 1.04rem;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+    }
+
+    /* Satellite Orbital Frame */
+    .orbital-frame {
+      margin: 28px 0;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #07090e;
+      position: relative;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.16);
+    }
+
+    .orbital-frame img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    .orbital-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 18px;
+      background: #0b0e14;
+      color: #9ca3af;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 0.76rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .orbital-caption strong {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 28px;
+    }
+
+    .pillar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      transition: background-color 0.35s ease, border-color 0.35s ease, transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .pillar h3 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 1.06rem;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    .pillar p {
+      font-size: 0.93rem;
+      line-height: 1.55;
+      margin-bottom: 0;
+    }
+
+    /* Team Credits: 4 cards side by side on desktop */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 26px;
+    }
+
+    .member {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      transition: background-color 0.35s ease, border-color 0.35s ease, transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .member-role {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      line-height: 1.35;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .member-name {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .member-desc {
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: var(--ink-muted);
+    }
+
+    /* Apple-style Scroll Reveal States */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px) scale(0.98);
+      transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.35s ease, border-color 0.35s ease;
+    }
+
+    .reveal.in-view {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .delay-1 { transition-delay: 0.05s; }
+    .delay-2 { transition-delay: 0.12s; }
+    .delay-3 { transition-delay: 0.19s; }
+    .delay-4 { transition-delay: 0.26s; }
+
+    /* Hover lift once revealed */
+    .pillar.in-view:hover,
+    .member.in-view:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px) scale(1);
+      transition-delay: 0s;
+      transition-duration: 0.25s;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 0;
+      margin-top: 16px;
+      transition: border-color 0.35s ease;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-brand {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--ink);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .origin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .footer-sub {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+
+    /* Respect OS Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      body {
+        opacity: 1 !important;
+        transition: none !important;
+      }
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      .hero-copy,
+      .release-card {
+        transform: none !important;
+        opacity: 1 !important;
+      }
+      .theme-icon {
+        transition: none !important;
+      }
+    }
+
+    /* Tablet Breakpoint */
+    @media (max-width: 900px) {
+      .team-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .pillars {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Mobile Breakpoint */
+    @media (max-width: 680px) {
+      .container,
+      .wide-container {
+        padding: 0 16px;
+      }
+
+      .nav {
+        height: 56px;
+        gap: 8px;
+      }
+
+      .brand {
+        font-size: 0.98rem;
+        gap: 7px;
+      }
+
+      .brand-dot {
+        width: 8px;
+        height: 8px;
+      }
+
+      .theme-btn {
+        padding: 7px;
+        gap: 0;
+      }
+
+      .theme-text {
+        display: none;
+      }
+
+      .yt-link {
+        padding: 6px 11px;
+        font-size: 0.76rem;
+      }
+
+      .yt-handle {
+        display: none;
+      }
+
+      .hero {
+        padding: 28px 0 36px;
+      }
+
+      .kicker {
+        font-size: 0.72rem;
+        margin-bottom: 10px;
+      }
+
+      h1 {
+        font-size: clamp(2.25rem, 10vw, 3rem);
+        margin-bottom: 12px;
+      }
+
+      .lead {
+        font-size: 0.96rem;
+        line-height: 1.55;
+        margin-bottom: 22px;
+      }
+
+      .release-card {
+        padding: 18px 16px;
+        border-radius: 14px;
+      }
+
+      .release-top {
+        padding-bottom: 12px;
+        margin-bottom: 14px;
+        gap: 4px 12px;
+      }
+
+      .release-pill {
+        font-size: 0.75rem;
+      }
+
+      .countdown-inline {
+        font-size: 0.8rem;
+      }
+
+      .platforms {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .platform-box {
+        padding: 13px 14px;
+      }
+
+      .platform-name {
+        font-size: 0.98rem;
+      }
+
+      .platform-sub {
+        font-size: 0.76rem;
+      }
+
+      .soon-tag {
+        font-size: 0.66rem;
+        padding: 4px 9px;
+      }
+
+      .release-note {
+        margin-top: 14px;
+        font-size: 0.78rem;
+      }
+
+      .story-section {
+        padding: 42px 0;
+      }
+
+      .story-section p {
+        font-size: 0.97rem;
+      }
+
+      .orbital-frame {
+        margin: 20px 0;
+        border-radius: 12px;
+      }
+
+      .orbital-caption {
+        padding: 10px 14px;
+        font-size: 0.68rem;
+      }
+
+      .pillars {
+        margin-top: 22px;
+        gap: 12px;
+      }
+
+      .pillar {
+        padding: 18px;
+      }
+
+      .team-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-top: 20px;
+      }
+
+      .member {
+        padding: 16px 18px;
+      }
+
+      footer {
+        padding: 32px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header id="siteHeader">
+    <div class="wide-container nav">
+      <a href="#" class="brand">
+        <span class="brand-dot"></span>
+        <span>Rust MEridian</span>
+      </a>
+      <div class="nav-actions">
+        <button type="button" class="theme-btn" id="themeToggle" aria-label="Toggle color theme" title="Toggle color theme">
+          <span class="theme-icon-wrap" aria-hidden="true">
+            <svg class="theme-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="theme-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </span>
+          <span class="theme-text" id="themeLabel">Theme</span>
+        </button>
+        <a href="https://youtube.com/@AltrexMedia" target="_blank" rel="noopener noreferrer" class="yt-link">
+          YouTube <span class="yt-handle">@AltrexMedia</span> &rarr;
+        </a>
+      </div>
+    </div>
+    <div class="scroll-progress" id="scrollProgress"></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-copy" id="heroCopy">
+          <span class="kicker">Launching Friday, April 30, 2027</span>
+          <h1>When the grid dies, <em>analog</em> survives.</h1>
+          <p class="lead">
+            An open-world post-EMP coastal sci-fi action-driving game across 11 story chapters, from Meridian Valley to the Roman Colosseum. Built in Godot 4 for Windows and Android.
+          </p>
+        </div>
+
+        <div class="release-card" id="releaseCard">
+          <div class="release-top">
+            <span class="release-pill">Release Date: Friday, April 30, 2027</span>
+            <span class="countdown-inline" id="countdownText">Calculating countdown...</span>
+          </div>
+
+          <div class="platforms">
+            <div class="platform-box">
+              <div class="platform-info">
+                <span class="platform-name">Windows</span>
+                <span class="platform-sub">64-bit Build (Keyboard &amp; Controller)</span>
+              </div>
+              <span class="soon-tag">Coming Soon</span>
+            </div>
+
+            <div class="platform-box">
+              <div class="platform-info">
+                <span class="platform-name">Android</span>
+                <span class="platform-sub">APK Build (Touch HUD &amp; Gamepad)</span>
+              </div>
+              <span class="soon-tag">Coming Soon</span>
+            </div>
+          </div>
+
+          <p class="release-note">
+            Direct download links unlock right here on launch day. Follow development updates on <a href="https://youtube.com/@AltrexMedia" target="_blank" rel="noopener noreferrer">youtube.com/@AltrexMedia</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="story-section">
+      <div class="wide-container">
+        <div class="reveal">
+          <span class="section-tag">The World</span>
+          <h2>Modern electronics fried in seconds. Old iron kept running.</h2>
+          <p>
+            When the Vesper Orbital Anchors dropped into Meridian Valley, a massive electromagnetic pulse wiped out every modern vehicle, drone, and communications grid on the coast. Only carbureted engines, mechanical gauges, and analog shortwave radios survived.
+          </p>
+          <p>
+            Play as Lucas alongside field tech Elena, Miller, Marco, and a Rogue Vesper Scout as you drive, fight, and decode ancient sea-cave murals before the Orbital Anchor finishes charging.
+          </p>
+        </div>
+
+        <figure class="orbital-frame reveal">
+          <img src="satellite.png" alt="Orbital relay satellite hovering above the Mediterranean coast" onerror="this.parentElement.style.display='none'" />
+          <figcaption class="orbital-caption">
+            <span><strong>Orbital Telemetry // Sector 04</strong></span>
+            <span>Mediterranean Basin &bull; 41.8902&deg; N, 12.4922&deg; E</span>
+          </figcaption>
+        </figure>
 
         <div class="pillars">
           <div class="pillar reveal delay-1">
