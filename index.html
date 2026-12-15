@@ -205,7 +205,6 @@
       transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
     }
 
-    /* Light theme shows Moon (to switch to Dark); Dark theme shows Sun (to switch to Light) */
     .icon-sun {
       opacity: 0;
       transform: rotate(-90deg) scale(0.4);
@@ -536,7 +535,7 @@
     /* Footer */
     footer {
       border-top: 1px solid var(--border);
-      padding: 40px 0;
+      padding: 44px 0;
       margin-top: 20px;
       transition: border-color 0.35s ease;
     }
@@ -544,15 +543,50 @@
     .footer-inner {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       flex-wrap: wrap;
-      gap: 16px;
+      gap: 24px;
       font-size: 0.9rem;
       color: var(--ink-muted);
     }
 
+    .footer-brand {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--ink);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .origin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .footer-sub {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
     .footer-links {
       display: flex;
+      align-items: center;
       gap: 20px;
       font-weight: 600;
       color: var(--ink);
@@ -725,7 +759,7 @@
             <p>Follow a connected storyline spanning coastal highways, mountain observatories, and the Roman Colosseum.</p>
           </div>
           <div class="pillar reveal delay-2">
-            <h3>Land, Sea &amp; Alien Craft</h3>
+            <h3>Land, Sea &amp; Extraterrestrial Craft</h3>
             <p>Tune classic carbureted cars, pilot coastal speedboats, and hijack Vesper hover-skimmers.</p>
           </div>
           <div class="pillar reveal delay-3">
@@ -777,9 +811,20 @@
 
   <footer>
     <div class="wide-container footer-inner">
-      <div>Rust MEridian &bull; Altrex Media Group (AMG)</div>
+      <div>
+        <div class="footer-brand">
+          <span>Rust MEridian</span>
+          <span>&bull;</span>
+          <span>Altrex Media Group (AMG)</span>
+          <span class="origin-badge">Made in India</span>
+        </div>
+        <p class="footer-sub">
+          An indie open-world action-driving game built with Godot Engine 4 for Windows and Android. Launching April 30, 2027.
+        </p>
+      </div>
       <div class="footer-links">
         <a href="https://youtube.com/@AltrexMedia" target="_blank" rel="noopener noreferrer">YouTube (@AltrexMedia)</a>
+        <a href="#">Back to top &uarr;</a>
       </div>
     </div>
   </footer>
