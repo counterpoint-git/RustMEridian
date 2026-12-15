@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rust MEridian</title>
   <meta name="description" content="Rust MEridian is an open-world post-EMP coastal sci-fi action-driving game for Windows and Android, launching Friday, April 30, 2027." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111318'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23d94e1f'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -20,7 +21,7 @@
   <style>
     :root {
       --bg: #f6f3ec;
-      --header-bg: rgba(246, 243, 236, 0.92);
+      --header-bg: rgba(246, 243, 236, 0.85);
       --surface: #ffffff;
       --ink: #111318;
       --ink-muted: #4b5563;
@@ -36,7 +37,7 @@
 
     [data-theme="dark"] {
       --bg: #0c0e12;
-      --header-bg: rgba(12, 14, 18, 0.9);
+      --header-bg: rgba(12, 14, 18, 0.85);
       --surface: #151820;
       --ink: #f3f4f6;
       --ink-muted: #9ca3af;
@@ -56,13 +57,18 @@
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       background-color: var(--bg);
       color: var(--ink);
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       line-height: 1.65;
       -webkit-font-smoothing: antialiased;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
     }
 
     a {
@@ -71,26 +77,43 @@
     }
 
     .container {
-      max-width: 820px;
+      max-width: 860px;
       margin: 0 auto;
       padding: 0 24px;
     }
 
     .wide-container {
-      max-width: 1020px;
+      max-width: 1060px;
       margin: 0 auto;
       padding: 0 24px;
     }
 
-    /* Top Bar */
+    /* Top Bar + Scroll Progress Line */
     header {
       border-bottom: 1px solid var(--border);
       background: var(--header-bg);
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       position: sticky;
       top: 0;
-      z-index: 20;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
+      z-index: 30;
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    header.scrolled {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    }
+
+    .scroll-progress {
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      height: 2px;
+      width: 100%;
+      background: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+      pointer-events: none;
     }
 
     .nav {
@@ -138,11 +161,12 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: border-color 0.18s, background-color 0.18s;
+      transition: border-color 0.18s, background-color 0.18s, transform 0.18s;
     }
 
     .theme-btn:hover {
       border-color: var(--accent);
+      transform: translateY(-1px);
     }
 
     .yt-link {
@@ -151,7 +175,7 @@
       padding: 7px 14px;
       border: 1px solid var(--ink);
       border-radius: 999px;
-      transition: background 0.18s, color 0.18s;
+      transition: background 0.18s, color 0.18s, transform 0.18s;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -160,12 +184,18 @@
     .yt-link:hover {
       background: var(--ink);
       color: var(--bg);
+      transform: translateY(-1px);
     }
 
-    /* Hero Section */
+    /* Hero Section with Scroll-Reactive Layers */
     .hero {
-      padding: 72px 0 48px;
+      padding: 72px 0 56px;
       text-align: center;
+    }
+
+    .hero-copy {
+      will-change: transform, opacity;
+      transform-origin: center top;
     }
 
     .kicker {
@@ -198,7 +228,7 @@
       font-size: 1.16rem;
       color: var(--ink-muted);
       max-width: 620px;
-      margin: 0 auto 36px;
+      margin: 0 auto 38px;
       font-weight: 500;
     }
 
@@ -207,11 +237,13 @@
       background: var(--card-bg);
       color: var(--card-text);
       border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 32px;
+      border-radius: 18px;
+      padding: 30px;
       text-align: left;
       box-shadow: var(--shadow);
       margin-bottom: 20px;
+      will-change: transform;
+      transition: box-shadow 0.3s ease;
     }
 
     .release-top {
@@ -220,8 +252,8 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      padding-bottom: 20px;
-      margin-bottom: 22px;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
       border-bottom: 1px solid var(--card-border);
     }
 
@@ -246,30 +278,45 @@
 
     .platforms {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
     }
 
     .platform-box {
       background: var(--card-subsurface);
       border: 1px solid var(--card-border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 18px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 14px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .platform-box:hover {
+      border-color: rgba(255, 255, 255, 0.28);
+      transform: translateY(-2px);
+    }
+
+    .platform-info {
+      min-width: 0;
     }
 
     .platform-name {
       font-family: "Space Grotesk", sans-serif;
       font-weight: 700;
       font-size: 1.08rem;
+      line-height: 1.25;
       display: block;
+      margin-bottom: 2px;
     }
 
     .platform-sub {
       font-size: 0.82rem;
       color: var(--card-muted);
+      line-height: 1.35;
+      display: block;
     }
 
     .soon-tag {
@@ -280,12 +327,14 @@
       text-transform: uppercase;
       background: rgba(217, 78, 31, 0.22);
       color: #ff8a65;
-      padding: 5px 10px;
+      padding: 6px 12px;
       border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .release-note {
-      margin-top: 18px;
+      margin-top: 20px;
       font-size: 0.88rem;
       color: var(--card-muted);
       text-align: center;
@@ -300,7 +349,7 @@
 
     /* Editorial Sections */
     .story-section {
-      padding: 52px 0;
+      padding: 64px 0;
       border-top: 1px solid var(--border);
     }
 
@@ -331,17 +380,17 @@
 
     .pillars {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 18px;
-      margin-top: 28px;
+      margin-top: 32px;
     }
 
     .pillar {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 22px;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
+      border-radius: 14px;
+      padding: 24px;
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .pillar h3 {
@@ -353,46 +402,75 @@
 
     .pillar p {
       font-size: 0.94rem;
+      line-height: 1.55;
       margin-bottom: 0;
     }
 
-    /* Team Credits */
+    /* Team Credits: 4 cards side by side on desktop */
     .team-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 16px;
-      margin-top: 26px;
+      margin-top: 30px;
     }
 
     .member {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 20px;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .member-role {
       font-family: "Space Grotesk", sans-serif;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.07em;
       color: var(--accent);
+      line-height: 1.35;
       display: block;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .member-name {
       font-family: "Space Grotesk", sans-serif;
-      font-size: 1.12rem;
+      font-size: 1.08rem;
       font-weight: 700;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
     .member-desc {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
+      line-height: 1.5;
       color: var(--ink-muted);
+    }
+
+    /* Apple-style Scroll Reveal States */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px) scale(0.975);
+      transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .reveal.in-view {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .delay-1 { transition-delay: 0.06s; }
+    .delay-2 { transition-delay: 0.14s; }
+    .delay-3 { transition-delay: 0.22s; }
+    .delay-4 { transition-delay: 0.30s; }
+
+    /* Hover lift once revealed */
+    .pillar.in-view:hover,
+    .member.in-view:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px) scale(1);
+      transition-delay: 0s;
+      transition-duration: 0.25s;
     }
 
     /* Footer */
@@ -423,7 +501,40 @@
       color: var(--accent);
     }
 
-    /* Mobile Adjustments */
+    /* Respect OS Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      .hero-copy,
+      .release-card {
+        transform: none !important;
+        opacity: 1 !important;
+      }
+    }
+
+    /* Tablet & Mobile Adjustments */
+    @media (max-width: 900px) {
+      .team-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .pillars {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .platforms {
+        grid-template-columns: 1fr;
+      }
+    }
+
     @media (max-width: 600px) {
       .container,
       .wide-container {
@@ -454,11 +565,15 @@
       .release-card {
         padding: 22px 18px;
       }
+
+      .team-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
-  <header>
+  <header id="siteHeader">
     <div class="wide-container nav">
       <a href="#" class="brand">
         <span class="brand-dot"></span>
@@ -473,18 +588,21 @@
         </a>
       </div>
     </div>
+    <div class="scroll-progress" id="scrollProgress"></div>
   </header>
 
   <main>
     <section class="hero">
       <div class="container">
-        <span class="kicker">Launching Friday, April 30, 2027</span>
-        <h1>When the grid dies, <em>analog</em> survives.</h1>
-        <p class="lead">
-          An open-world post-EMP coastal sci-fi action-driving game across 11 story chapters, from Meridian Valley to the Roman Colosseum. Built in Godot 4 for Windows and Android.
-        </p>
+        <div class="hero-copy" id="heroCopy">
+          <span class="kicker">Launching Friday, April 30, 2027</span>
+          <h1>When the grid dies, <em>analog</em> survives.</h1>
+          <p class="lead">
+            An open-world post-EMP coastal sci-fi action-driving game across 11 story chapters, from Meridian Valley to the Roman Colosseum. Built in Godot 4 for Windows and Android.
+          </p>
+        </div>
 
-        <div class="release-card">
+        <div class="release-card" id="releaseCard">
           <div class="release-top">
             <span class="release-pill">Release Date: Friday, April 30, 2027</span>
             <span class="countdown-inline" id="countdownText">Calculating countdown...</span>
@@ -492,7 +610,7 @@
 
           <div class="platforms">
             <div class="platform-box">
-              <div>
+              <div class="platform-info">
                 <span class="platform-name">Windows</span>
                 <span class="platform-sub">64-bit Build (Keyboard &amp; Controller)</span>
               </div>
@@ -500,7 +618,7 @@
             </div>
 
             <div class="platform-box">
-              <div>
+              <div class="platform-info">
                 <span class="platform-name">Android</span>
                 <span class="platform-sub">APK Build (Touch HUD &amp; Gamepad)</span>
               </div>
@@ -516,26 +634,28 @@
     </section>
 
     <section class="story-section">
-      <div class="container">
-        <span class="section-tag">The World</span>
-        <h2>Modern electronics fried in seconds. Old iron kept running.</h2>
-        <p>
-          When the Vesper Orbital Anchors dropped into Meridian Valley, a massive electromagnetic pulse wiped out every modern vehicle, drone, and communications grid on the coast. Only carbureted engines, mechanical gauges, and analog shortwave radios survived.
-        </p>
-        <p>
-          Play as Lucas alongside field tech Elena, Miller, Marco, and a Rogue Vesper Scout as you drive, fight, and decode ancient sea-cave murals before the Orbital Anchor finishes charging.
-        </p>
+      <div class="wide-container">
+        <div class="reveal">
+          <span class="section-tag">The World</span>
+          <h2>Modern electronics fried in seconds. Old iron kept running.</h2>
+          <p>
+            When the Vesper Orbital Anchors dropped into Meridian Valley, a massive electromagnetic pulse wiped out every modern vehicle, drone, and communications grid on the coast. Only carbureted engines, mechanical gauges, and analog shortwave radios survived.
+          </p>
+          <p>
+            Play as Lucas alongside field tech Elena, Miller, Marco, and a Rogue Vesper Scout as you drive, fight, and decode ancient sea-cave murals before the Orbital Anchor finishes charging.
+          </p>
+        </div>
 
         <div class="pillars">
-          <div class="pillar">
+          <div class="pillar reveal delay-1">
             <h3>11-Chapter Campaign</h3>
             <p>Follow a connected storyline spanning coastal highways, mountain observatories, and the Roman Colosseum.</p>
           </div>
-          <div class="pillar">
+          <div class="pillar reveal delay-2">
             <h3>Land, Sea &amp; Alien Craft</h3>
             <p>Tune classic carbureted cars, pilot coastal speedboats, and hijack Vesper hover-skimmers.</p>
           </div>
-          <div class="pillar">
+          <div class="pillar reveal delay-3">
             <h3>Smooth 60 FPS</h3>
             <p>Engineered in Godot 4 with a clean tactical HUD, 5 weapon classes, and Solari upgrades on Windows and Android.</p>
           </div>
@@ -544,33 +664,35 @@
     </section>
 
     <section class="story-section">
-      <div class="container">
-        <span class="section-tag">The Team</span>
-        <h2>Built by RME Development.</h2>
-        <p>
-          Rust MEridian is created by a four-person student development team under Altrex Media Group (AMG).
-        </p>
+      <div class="wide-container">
+        <div class="reveal">
+          <span class="section-tag">The Team</span>
+          <h2>Built by RME Development.</h2>
+          <p>
+            Rust MEridian is created by a four-person student development team under Altrex Media Group (AMG).
+          </p>
+        </div>
 
         <div class="team-grid">
-          <div class="member">
+          <div class="member reveal delay-1">
             <span class="member-role">Founder, Lead Dev &amp; Direction</span>
             <div class="member-name">Ayush Shelake</div>
             <p class="member-desc">Project Lead, Godot 4 Programming, Systems &amp; Story Direction</p>
           </div>
 
-          <div class="member">
+          <div class="member reveal delay-2">
             <span class="member-role">3D Modeling</span>
             <div class="member-name">Shlok Dhonde</div>
             <p class="member-desc">3D Vehicles, Weapons &amp; Hard-Surface Models</p>
           </div>
 
-          <div class="member">
+          <div class="member reveal delay-3">
             <span class="member-role">Story &amp; 3D Modeling</span>
             <div class="member-name">Swayam Shettigar</div>
             <p class="member-desc">Story Writing, 3D Environments &amp; World Props</p>
           </div>
 
-          <div class="member">
+          <div class="member reveal delay-4">
             <span class="member-role">Testing &amp; QA</span>
             <div class="member-name">Atharv Gaur</div>
             <p class="member-desc">Playtesting, Bug Hunting &amp; Build Verification</p>
@@ -610,7 +732,6 @@
       syncButtonLabel();
     });
 
-    // Follow OS theme changes live if user hasn't manually overridden it
     mediaQuery.addEventListener("change", (e) => {
       if (!localStorage.getItem("rme_theme")) {
         root.setAttribute("data-theme", e.matches ? "dark" : "light");
@@ -632,6 +753,62 @@
 
     updateCountdown();
     setInterval(updateCountdown, 30000);
+
+    // Apple-style Scroll Reveals via IntersectionObserver
+    const revealEls = document.querySelectorAll(".reveal");
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in-view");
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.14, rootMargin: "0px 0px -40px 0px" }
+    );
+
+    revealEls.forEach((el) => revealObserver.observe(el));
+
+    // Scroll-Linked Parallax & Progress Bar (GPU-accelerated via rAF)
+    const header = document.getElementById("siteHeader");
+    const progressBar = document.getElementById("scrollProgress");
+    const heroCopy = document.getElementById("heroCopy");
+    const releaseCard = document.getElementById("releaseCard");
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let ticking = false;
+
+    function onScrollFrame() {
+      const scrollY = window.scrollY || window.pageYOffset;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? Math.min(1, Math.max(0, scrollY / docHeight)) : 0;
+
+      progressBar.style.transform = `scaleX(${progress})`;
+      header.classList.toggle("scrolled", scrollY > 12);
+
+      if (!prefersReducedMotion && scrollY < 700) {
+        const ratio = Math.min(1, scrollY / 480);
+        heroCopy.style.transform = `translate3d(0, ${scrollY * 0.16}px, 0) scale(${1 - ratio * 0.04})`;
+        heroCopy.style.opacity = String(Math.max(0.15, 1 - ratio * 0.85));
+        releaseCard.style.transform = `translate3d(0, ${-scrollY * 0.04}px, 0)`;
+      }
+
+      ticking = false;
+    }
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          window.requestAnimationFrame(onScrollFrame);
+          ticking = true;
+        }
+      },
+      { passive: true }
+    );
+
+    onScrollFrame();
   </script>
 </body>
 </html>
