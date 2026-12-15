@@ -21,7 +21,7 @@
   <style>
     :root {
       --bg: #f6f3ec;
-      --header-bg: rgba(246, 243, 236, 0.85);
+      --header-bg: rgba(246, 243, 236, 0.88);
       --surface: #ffffff;
       --ink: #111318;
       --ink-muted: #4b5563;
@@ -37,7 +37,7 @@
 
     [data-theme="dark"] {
       --bg: #0c0e12;
-      --header-bg: rgba(12, 14, 18, 0.85);
+      --header-bg: rgba(12, 14, 18, 0.88);
       --surface: #151820;
       --ink: #f3f4f6;
       --ink-muted: #9ca3af;
@@ -141,32 +141,36 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      height: 68px;
-      gap: 12px;
+      height: 64px;
+      gap: 10px;
     }
 
     .brand {
       font-family: "Space Grotesk", sans-serif;
       font-weight: 700;
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       letter-spacing: -0.02em;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .brand-dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: var(--accent);
       display: inline-block;
+      flex-shrink: 0;
     }
 
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     /* Animated Theme Toggle Button */
@@ -175,14 +179,15 @@
       color: var(--ink);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 6px 14px 6px 10px;
+      padding: 6px 13px 6px 10px;
       font-family: "Space Grotesk", sans-serif;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      white-space: nowrap;
       transition: border-color 0.2s ease, background-color 0.35s ease, color 0.35s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
@@ -197,17 +202,18 @@
 
     .theme-icon-wrap {
       position: relative;
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .theme-icon {
       position: absolute;
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
     }
 
@@ -234,15 +240,16 @@
     }
 
     .yt-link {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
-      padding: 7px 14px;
+      padding: 6px 13px;
       border: 1px solid var(--ink);
       border-radius: 999px;
       transition: background 0.18s, color 0.18s, transform 0.18s;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      white-space: nowrap;
     }
 
     .yt-link:hover {
@@ -251,9 +258,9 @@
       transform: translateY(-1px);
     }
 
-    /* Hero Section with Scroll-Reactive Layers */
+    /* Hero Section */
     .hero {
-      padding: 72px 0 56px;
+      padding: 64px 0 52px;
       text-align: center;
     }
 
@@ -265,21 +272,21 @@
     .kicker {
       display: inline-block;
       font-family: "Space Grotesk", sans-serif;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--accent);
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     h1 {
       font-family: "Instrument Serif", Georgia, serif;
-      font-size: clamp(3.1rem, 7.5vw, 5.2rem);
+      font-size: clamp(2.55rem, 7.5vw, 5.1rem);
       font-weight: 400;
       line-height: 0.98;
       letter-spacing: -0.02em;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
       color: var(--ink);
     }
 
@@ -289,10 +296,10 @@
     }
 
     .lead {
-      font-size: 1.16rem;
+      font-size: 1.12rem;
       color: var(--ink-muted);
       max-width: 620px;
-      margin: 0 auto 38px;
+      margin: 0 auto 32px;
       font-weight: 500;
     }
 
@@ -302,10 +309,10 @@
       color: var(--card-text);
       border: 1px solid var(--card-border);
       border-radius: 18px;
-      padding: 30px;
+      padding: 28px;
       text-align: left;
       box-shadow: var(--shadow);
-      margin-bottom: 20px;
+      margin-bottom: 16px;
       will-change: transform;
       transition: box-shadow 0.35s ease, background-color 0.35s ease, border-color 0.35s ease;
     }
@@ -315,15 +322,15 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
-      padding-bottom: 18px;
-      margin-bottom: 20px;
+      gap: 8px 14px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
       border-bottom: 1px solid var(--card-border);
     }
 
     .release-pill {
       font-family: "Space Grotesk", sans-serif;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -332,7 +339,7 @@
 
     .countdown-inline {
       font-family: "Space Grotesk", sans-serif;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       color: var(--card-muted);
     }
 
@@ -343,18 +350,18 @@
     .platforms {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
+      gap: 12px;
     }
 
     .platform-box {
       background: var(--card-subsurface);
       border: 1px solid var(--card-border);
       border-radius: 12px;
-      padding: 18px 20px;
+      padding: 16px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       transition: border-color 0.2s ease, transform 0.2s ease;
     }
 
@@ -370,14 +377,14 @@
     .platform-name {
       font-family: "Space Grotesk", sans-serif;
       font-weight: 700;
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       line-height: 1.25;
       display: block;
       margin-bottom: 2px;
     }
 
     .platform-sub {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--card-muted);
       line-height: 1.35;
       display: block;
@@ -385,23 +392,24 @@
 
     .soon-tag {
       font-family: "Space Grotesk", sans-serif;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       background: rgba(217, 78, 31, 0.22);
       color: #ff8a65;
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: 999px;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
     .release-note {
-      margin-top: 20px;
-      font-size: 0.88rem;
+      margin-top: 18px;
+      font-size: 0.86rem;
       color: var(--card-muted);
       text-align: center;
+      line-height: 1.5;
     }
 
     .release-note a {
@@ -413,14 +421,14 @@
 
     /* Editorial Sections */
     .story-section {
-      padding: 64px 0;
+      padding: 60px 0;
       border-top: 1px solid var(--border);
       transition: border-color 0.35s ease;
     }
 
     .section-tag {
       font-family: "Space Grotesk", sans-serif;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       letter-spacing: 0.12em;
       text-transform: uppercase;
@@ -431,42 +439,42 @@
 
     h2 {
       font-family: "Instrument Serif", Georgia, serif;
-      font-size: clamp(2.1rem, 4.5vw, 3rem);
+      font-size: clamp(2rem, 4.8vw, 3rem);
       font-weight: 400;
       line-height: 1.08;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .story-section p {
-      font-size: 1.06rem;
+      font-size: 1.04rem;
       color: var(--ink-muted);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .pillars {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
-      margin-top: 32px;
+      gap: 16px;
+      margin-top: 28px;
     }
 
     .pillar {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 24px;
+      padding: 22px;
       transition: background-color 0.35s ease, border-color 0.35s ease, transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .pillar h3 {
       font-family: "Space Grotesk", sans-serif;
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       margin-bottom: 8px;
       color: var(--ink);
     }
 
     .pillar p {
-      font-size: 0.94rem;
+      font-size: 0.93rem;
       line-height: 1.55;
       margin-bottom: 0;
     }
@@ -476,7 +484,7 @@
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 16px;
-      margin-top: 30px;
+      margin-top: 26px;
     }
 
     .member {
@@ -515,8 +523,8 @@
     /* Apple-style Scroll Reveal States */
     .reveal {
       opacity: 0;
-      transform: translateY(28px) scale(0.975);
-      transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.35s ease, border-color 0.35s ease;
+      transform: translateY(24px) scale(0.98);
+      transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.35s ease, border-color 0.35s ease;
     }
 
     .reveal.in-view {
@@ -524,10 +532,10 @@
       transform: translateY(0) scale(1);
     }
 
-    .delay-1 { transition-delay: 0.06s; }
-    .delay-2 { transition-delay: 0.14s; }
-    .delay-3 { transition-delay: 0.22s; }
-    .delay-4 { transition-delay: 0.30s; }
+    .delay-1 { transition-delay: 0.05s; }
+    .delay-2 { transition-delay: 0.12s; }
+    .delay-3 { transition-delay: 0.19s; }
+    .delay-4 { transition-delay: 0.26s; }
 
     /* Hover lift once revealed */
     .pillar.in-view:hover,
@@ -541,8 +549,8 @@
     /* Footer */
     footer {
       border-top: 1px solid var(--border);
-      padding: 44px 0;
-      margin-top: 20px;
+      padding: 40px 0;
+      margin-top: 16px;
       transition: border-color 0.35s ease;
     }
 
@@ -551,7 +559,7 @@
       justify-content: space-between;
       align-items: flex-start;
       flex-wrap: wrap;
-      gap: 24px;
+      gap: 20px;
       font-size: 0.9rem;
       color: var(--ink-muted);
     }
@@ -573,7 +581,7 @@
       align-items: center;
       gap: 6px;
       font-family: "Space Grotesk", sans-serif;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -593,7 +601,7 @@
     .footer-links {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 18px;
       font-weight: 600;
       color: var(--ink);
     }
@@ -626,7 +634,7 @@
       }
     }
 
-    /* Tablet & Mobile Adjustments */
+    /* Tablet Breakpoint */
     @media (max-width: 900px) {
       .team-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -637,45 +645,143 @@
       }
     }
 
+    /* Mobile Breakpoint */
     @media (max-width: 680px) {
-      .platforms {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 600px) {
       .container,
       .wide-container {
         padding: 0 16px;
       }
 
+      /* Single compact header row on phones */
       .nav {
-        height: auto;
-        padding: 12px 0;
-        flex-wrap: wrap;
-        gap: 10px;
+        height: 56px;
+        gap: 8px;
       }
 
       .brand {
-        font-size: 1.05rem;
+        font-size: 0.98rem;
+        gap: 7px;
       }
 
-      .yt-link,
+      .brand-dot {
+        width: 8px;
+        height: 8px;
+      }
+
       .theme-btn {
-        padding: 6px 11px;
-        font-size: 0.78rem;
+        padding: 7px;
+        gap: 0;
       }
 
+      .theme-text {
+        display: none;
+      }
+
+      .yt-link {
+        padding: 6px 11px;
+        font-size: 0.76rem;
+      }
+
+      .yt-handle {
+        display: none;
+      }
+
+      /* Above-the-fold Hero Fit for Phones */
       .hero {
-        padding: 44px 0 36px;
+        padding: 28px 0 36px;
+      }
+
+      .kicker {
+        font-size: 0.72rem;
+        margin-bottom: 10px;
+      }
+
+      h1 {
+        font-size: clamp(2.25rem, 10vw, 3rem);
+        margin-bottom: 12px;
+      }
+
+      .lead {
+        font-size: 0.96rem;
+        line-height: 1.55;
+        margin-bottom: 22px;
       }
 
       .release-card {
-        padding: 22px 18px;
+        padding: 18px 16px;
+        border-radius: 14px;
+      }
+
+      .release-top {
+        padding-bottom: 12px;
+        margin-bottom: 14px;
+        gap: 4px 12px;
+      }
+
+      .release-pill {
+        font-size: 0.75rem;
+      }
+
+      .countdown-inline {
+        font-size: 0.8rem;
+      }
+
+      .platforms {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .platform-box {
+        padding: 13px 14px;
+      }
+
+      .platform-name {
+        font-size: 0.98rem;
+      }
+
+      .platform-sub {
+        font-size: 0.76rem;
+      }
+
+      .soon-tag {
+        font-size: 0.66rem;
+        padding: 4px 9px;
+      }
+
+      .release-note {
+        margin-top: 14px;
+        font-size: 0.78rem;
+      }
+
+      .story-section {
+        padding: 42px 0;
+      }
+
+      .story-section p {
+        font-size: 0.97rem;
+      }
+
+      .pillars {
+        margin-top: 22px;
+        gap: 12px;
+      }
+
+      .pillar {
+        padding: 18px;
       }
 
       .team-grid {
         grid-template-columns: 1fr;
+        gap: 12px;
+        margin-top: 20px;
+      }
+
+      .member {
+        padding: 16px 18px;
+      }
+
+      footer {
+        padding: 32px 0;
       }
     }
   </style>
@@ -688,7 +794,7 @@
         <span>Rust MEridian</span>
       </a>
       <div class="nav-actions">
-        <button type="button" class="theme-btn" id="themeToggle" aria-label="Toggle color theme">
+        <button type="button" class="theme-btn" id="themeToggle" aria-label="Toggle color theme" title="Toggle color theme">
           <span class="theme-icon-wrap" aria-hidden="true">
             <svg class="theme-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="4"></circle>
@@ -698,10 +804,10 @@
               <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
             </svg>
           </span>
-          <span id="themeLabel">Theme</span>
+          <span class="theme-text" id="themeLabel">Theme</span>
         </button>
         <a href="https://youtube.com/@AltrexMedia" target="_blank" rel="noopener noreferrer" class="yt-link">
-          YouTube @AltrexMedia &rarr;
+          YouTube <span class="yt-handle">@AltrexMedia</span> &rarr;
         </a>
       </div>
     </div>
@@ -952,12 +1058,12 @@
           }
         });
       },
-      { threshold: 0.14, rootMargin: "0px 0px -40px 0px" }
+      { threshold: 0.1, rootMargin: "0px 0px -24px 0px" }
     );
 
     revealEls.forEach((el) => revealObserver.observe(el));
 
-    // Scroll-Linked Parallax & Progress Bar (GPU-accelerated via rAF)
+    // Scroll-Linked Parallax & Progress Bar (Desktop parallax only so mobile never overlaps)
     const header = document.getElementById("siteHeader");
     const progressBar = document.getElementById("scrollProgress");
     const heroCopy = document.getElementById("heroCopy");
@@ -973,11 +1079,15 @@
       progressBar.style.transform = `scaleX(${progress})`;
       header.classList.toggle("scrolled", scrollY > 12);
 
-      if (!prefersReducedMotion && scrollY < 700) {
+      if (!prefersReducedMotion && window.innerWidth > 768 && scrollY < 700) {
         const ratio = Math.min(1, scrollY / 480);
         heroCopy.style.transform = `translate3d(0, ${scrollY * 0.16}px, 0) scale(${1 - ratio * 0.04})`;
         heroCopy.style.opacity = String(Math.max(0.15, 1 - ratio * 0.85));
         releaseCard.style.transform = `translate3d(0, ${-scrollY * 0.04}px, 0)`;
+      } else {
+        heroCopy.style.transform = "";
+        heroCopy.style.opacity = "";
+        releaseCard.style.transform = "";
       }
 
       ticking = false;
@@ -994,6 +1104,7 @@
       { passive: true }
     );
 
+    window.addEventListener("resize", onScrollFrame, { passive: true });
     onScrollFrame();
   </script>
 </body>
