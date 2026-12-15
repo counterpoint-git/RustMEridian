@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rust MEridian | Official Site by Altrex Media Group</title>
+  <meta name="description" content="Rust MEridian is an open-world post-EMP coastal sci-fi action-driving game for Windows PC and Android, launching April 30, 2027 from Altrex Media Group." />
+  <style>
+    :root {
+      --bg-deep: #070a10;
+      --bg-panel: #0b0f17;
+      --bg-card: #111827;
+      --border: #243044;
+      --amber: #f59e0b;
+      --amber-glow: rgba(245, 158, 11, 0.25);
+      --cyan: #38bdf8;
+      --cyan-glow: rgba(56, 189, 248, 0.2);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 18% 15%, rgba(56, 189, 248, 0.08), transparent 42%),
+        radial-gradient(circle at 82% 25%, rgba(245, 158, 11, 0.08), transparent 45%),
+        linear-gradient(to bottom, rgba(11, 15, 23, 0.92), var(--bg-deep));
+    }
+
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      background-size: 48px 48px;
+      background-image:
+        linear-gradient(to right, rgba(36, 48, 68, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(36, 48, 68, 0.22) 1px, transparent 1px);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 10, 16, 0.88);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 68px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 1.05rem;
+    }
+
+    .brand-badge {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.82); }
+    }
+
+    .hero {
+      padding: 72px 0 52px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(2.6rem, 6vw, 4.4rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+      margin-bottom: 18px;
+    }
+
+    h1 span {
+      color: var(--amber);
+    }
+
+    .subtitle {
+      max-width: 660px;
+      margin: 0 auto 28px;
+      color: var(--text-muted);
+      font-size: 1.12rem;
+    }
+
+    /* Countdown */
+    .countdown-wrap {
+      display: inline-flex;
+      gap: 12px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .time-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 18px;
+      min-width: 82px;
+    }
+
+    .time-num {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    .time-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .release-panel {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .release-date-banner {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      color: var(--amber);
+      margin-bottom: 18px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .platform-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .platform-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      color: var(--text-main);
+      text-align: left;
+      cursor: not-allowed;
+      opacity: 0.9;
+      transition: border-color 0.2s;
+    }
+
+    .platform-btn:hover {
+      border-color: var(--amber);
+    }
+
+    .plat-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      display: block;
+    }
+
+    .plat-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .plat-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .notify-form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .notify-form input {
+      flex: 1;
+      min-width: 220px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .notify-form input:focus {
+      border-color: var(--cyan);
+    }
+
+    .notify-form button {
+      background: var(--amber);
+      color: #090d16;
+      font-weight: 800;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: filter 0.15s;
+    }
+
+    .notify-form button:hover {
+      filter: brightness(1.1);
+    }
+
+    .notify-feedback {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--cyan);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      min-height: 20px;
+    }
+
+    .section {
+      padding: 44px 0;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .section-header h2 {
+      font-size: 1.35rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 22px;
+    }
+
+    .card-kicker {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      color: var(--cyan);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.93rem;
+    }
+
+    /* Credits Grid */
+    .credits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .credit-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      transition: border-color 0.2s;
+    }
+
+    .credit-card:hover {
+      border-color: var(--amber);
+    }
+
+    .credit-card.lead {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.06), var(--bg-panel));
+    }
+
+    .credit-role {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--amber);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .credit-card:not(.lead) .credit-role {
+      color: var(--cyan);
+    }
+
+    .credit-name {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .credit-detail {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .roadmap {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+    }
+
+    .step {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(36, 48, 68, 0.6);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .step:last-child {
+      border-bottom: none;
+    }
+
+    .step-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 4px;
+    }
+
+    .done { background: rgba(34, 197, 94, 0.14); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .active { background: rgba(56, 189, 248, 0.14); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .upcoming { background: rgba(245, 158, 11, 0.12); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      margin-top: 40px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    footer strong {
+      color: var(--text-main);
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <span>Rust MEridian</span>
+        <span class="brand-badge">AMG</span>
+      </div>
+      <div class="status-pill">
+        <span class="pulse-dot"></span>
+        <span>GLOBAL DROP // APR 30, 2027</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">An Altrex Media Group Production</div>
+      <h1>When the Grid Dies, <span>Analog Survives.</span></h1>
+      <p class="subtitle">
+        An open-world post-EMP coastal sci-fi action-driving adventure spanning 11 story chapters from Meridian Valley to the Roman Colosseum. Built for smooth 60 FPS on PC and Android.
+      </p>
+
+      <div class="countdown-wrap" aria-label="Launch countdown">
+        <div class="time-box">
+          <span class="time-num" id="cd-days">---</span>
+          <span class="time-label">Days</span>
+        </div>
+        <div class="time-box">
+          <span class="time-num" id="cd-hours">--</span>
+          <span class="time-label">Hours</span>
+        </div>
+        <div class="time-box">
+          <span class="time-num" id="cd-mins">--</span>
+          <span class="time-label">Mins</span>
+        </div>
+        <div class="time-box">
+          <span class="time-num" id="cd-secs">--</span>
+          <span class="time-label">Secs</span>
+        </div>
+      </div>
+
+      <div class="release-panel">
+        <div class="release-date-banner">Official Release Date: Friday, April 30, 2027</div>
+
+        <div class="platform-grid">
+          <div class="platform-btn" title="Builds unlock on April 30, 2027">
+            <div>
+              <span class="plat-title">Windows PC (64-bit)</span>
+              <span class="plat-meta">Godot 4 &bull; Keyboard &amp; Controller</span>
+            </div>
+            <span class="plat-tag">APR 30, 2027</span>
+          </div>
+
+          <div class="platform-btn" title="Builds unlock on April 30, 2027">
+            <div>
+              <span class="plat-title">Android APK</span>
+              <span class="plat-meta">Touch HUD + Gamepad Support</span>
+            </div>
+            <span class="plat-tag">APR 30, 2027</span>
+          </div>
+        </div>
+
+        <form class="notify-form" id="notifyForm">
+          <input type="email" id="emailInput" placeholder="Enter your email for launch alert &amp; beta builds..." required />
+          <button type="submit">Notify Me on April 30</button>
+        </form>
+        <div class="notify-feedback" id="notifyFeedback"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>Core Experience</h2>
+        <span class="plat-meta">LAUNCH: FRIDAY, APRIL 30, 2027</span>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <div class="card-kicker">01 // Analog Survival</div>
+          <h3>Carbureted Steel vs. Alien Tech</h3>
+          <p>Modern electronics fried when the Vesper Orbital Anchors dropped. Tune your classic coupe, pilot coastal speedboats, and hijack alien hover-skimmers.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-kicker">02 // 11-Chapter Campaign</div>
+          <h3>Meridian Valley to Rome</h3>
+          <p>Team up with Elena, Miller, Marco, and a Rogue Vesper Scout to decode ancient sea-cave murals and breach the Orbital Anchor spire.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-kicker">03 // Cross-Platform Performance</div>
+          <h3>60 FPS PC &amp; Mobile</h3>
+          <p>Engineered in Godot 4 with crisp tactical HUD design, Solari economy progression, 5 weapon classes, and full controller or touch play.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>Production Telemetry</h2>
+        <span class="plat-meta">ROAD TO LAUNCH</span>
+      </div>
+
+      <div class="roadmap">
+        <div class="step">
+          <span><strong>Phase 1:</strong> Core Godot 4 Engine, 11-Chapter Story, Combat, Driving &amp; Solari Economy</span>
+          <span class="step-badge done">COMPLETE</span>
+        </div>
+        <div class="step">
+          <span><strong>Phase 2:</strong> Tactical HUD Overhaul &amp; Custom 3D Character / Vehicle Integration</span>
+          <span class="step-badge active">IN PROGRESS</span>
+        </div>
+        <div class="step">
+          <span><strong>Phase 3:</strong> Pre-Rendered Cinematic Cutscenes &amp; Closed Playtest Optimization</span>
+          <span class="step-badge upcoming">Q1 2027</span>
+        </div>
+        <div class="step">
+          <span><strong>Phase 4:</strong> Public v1.0 Windows &amp; Android Download Release</span>
+          <span class="step-badge upcoming">FRIDAY, APRIL 30, 2027</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>Development Team &amp; Credits</h2>
+        <span class="plat-meta">RME DEVELOPMENT // AMG</span>
+      </div>
+
+      <div class="credits-grid">
+        <div class="credit-card lead">
+          <span class="credit-role">Founder, Lead Dev &amp; Direction</span>
+          <div class="credit-name">Ayush Shelake</div>
+          <p class="credit-detail">Project Lead, Godot 4 Programming, Systems &amp; Story Direction (AMG)</p>
+        </div>
+
+        <div class="credit-card">
+          <span class="credit-role">3D Modeling</span>
+          <div class="credit-name">Shlok Dhonde</div>
+          <p class="credit-detail">3D Vehicles, Weapons &amp; Hard-Surface Assets</p>
+        </div>
+
+        <div class="credit-card">
+          <span class="credit-role">Story &amp; 3D Modeling</span>
+          <div class="credit-name">Swayam Shettigar</div>
+          <p class="credit-detail">Story Development, 3D Environments &amp; Props</p>
+        </div>
+
+        <div class="credit-card">
+          <span class="credit-role">QA &amp; Testing</span>
+          <div class="credit-name">Atharv Gaur</div>
+          <p class="credit-detail">Playtesting, Bug Reporting &amp; Build Verification</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p><strong>Rust MEridian</strong> is an <strong>Altrex Media Group (AMG)</strong> production by <strong>Ayush Shelake</strong>, <strong>Shlok Dhonde</strong>, <strong>Swayam Shettigar</strong>, and <strong>Atharv Gaur</strong>.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Live Countdown to Friday, April 30, 2027 (12:00 PM IST)
+    const launchTime = new Date("2027-04-30T12:00:00+05:30").getTime();
+
+    function updateCountdown() {
+      const now = Date.now();
+      const diff = Math.max(0, launchTime - now);
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("cd-days").textContent = String(days).padStart(3, "0");
+      document.getElementById("cd-hours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("cd-mins").textContent = String(mins).padStart(2, "0");
+      document.getElementById("cd-secs").textContent = String(secs).padStart(2, "0");
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // Waitlist Form
+    const form = document.getElementById("notifyForm");
+    const emailInput = document.getElementById("emailInput");
+    const feedback = document.getElementById("notifyFeedback");
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = emailInput.value.trim();
+      if (!val) return;
+      localStorage.setItem("rme_waitlist_email", val);
+      feedback.textContent = `[SIGNAL LOCKED] ${val} queued for the April 30, 2027 launch dispatch.`;
+      emailInput.value = "";
+    });
+  </script>
+</body>
+</html>
