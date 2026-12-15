@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111318'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23d94e1f'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=block" rel="stylesheet" />
   <script>
     // Apply saved theme or system preference before first paint to prevent flash
     (function () {
@@ -59,6 +59,7 @@
 
     html {
       scroll-behavior: smooth;
+      background-color: var(--bg);
     }
 
     body {
@@ -67,8 +68,13 @@
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       line-height: 1.65;
       -webkit-font-smoothing: antialiased;
-      transition: background-color 0.35s ease, color 0.35s ease;
+      opacity: 0;
+      transition: opacity 0.28s ease, background-color 0.35s ease, color 0.35s ease;
       overflow-x: hidden;
+    }
+
+    html.page-ready body {
+      opacity: 1;
     }
 
     a {
@@ -601,6 +607,10 @@
       html {
         scroll-behavior: auto;
       }
+      body {
+        opacity: 1 !important;
+        transition: none !important;
+      }
       .reveal {
         opacity: 1 !important;
         transform: none !important;
@@ -830,6 +840,27 @@
   </footer>
 
   <script>
+    // Wait until fonts and assets finish downloading before revealing the page
+    function revealPage() {
+      document.documentElement.classList.add("page-ready");
+    }
+
+    const windowLoaded = new Promise((resolve) => {
+      if (document.readyState === "complete") {
+        resolve();
+      } else {
+        window.addEventListener("load", resolve, { once: true });
+      }
+    });
+
+    const fontsLoaded = document.fonts ? document.fonts.ready : Promise.resolve();
+    const safetyFallback = new Promise((resolve) => setTimeout(resolve, 1500));
+
+    Promise.race([
+      Promise.all([windowLoaded, fontsLoaded]),
+      safetyFallback
+    ]).then(revealPage);
+
     // Animated Theme Toggle (defaults to OS system preference on first visit)
     const root = document.documentElement;
     const toggleBtn = document.getElementById("themeToggle");
